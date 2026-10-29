@@ -1,0 +1,169 @@
+---
+tipo: checklist
+tags: [faro, progreso]
+---
+
+# PROGRESS — Faro a la Deriva
+
+> Checklist maestra del proyecto. La editan el orquestador (Claude Code) y tú desde Obsidian (por ejemplo, para marcar las tareas `@humano` que terminaste).
+> Fuente de diseño: [[GDD]]. Índice: [[00 Inicio]]. Entrega: **10 de diciembre de 2026**.
+> Cada tarea lleva la etiqueta del agente que la hace (ver tabla en `CLAUDE.md`).
+
+## Estado actual
+
+- **Fase actual:** F0 — Preparación
+- **Tarea actual:** F0-02
+- **Última sesión:** (sin sesiones todavía)
+- **Bloqueos:** ninguno
+
+### Cómo se usa
+
+- `[ ]` pendiente · `[~]` en progreso · `[x]` terminada · `[!]` bloqueada (explicar en "Bloqueos")
+- Una tarea está terminada solo si cumple su **"Hecho cuando"** (o la descripción), pasó la revisión de `qa` y, si toca la red, se probó con 2 instancias.
+- Trabajar **en orden**. No empezar una fase sin cerrar la anterior.
+
+---
+
+## F0 — Preparación (29 oct – 31 oct)
+
+- [x] **F0-01** `@humano` Instalar Unity 6 LTS + Windows Build Support. *Hecho cuando:* Unity Hub abre un proyecto 3D URP vacío.
+- [~] **F0-02** `@humano` Crear proyecto `FaroALaDeriva` (plantilla 3D URP) y repositorio Git con `.gitignore` de Unity y Git LFS para binarios. *Hecho cuando:* primer commit subido.
+- [ ] **F0-03** `@humano` Instalar Claude Code + plugin oficial de Unity + caveman; copiar `CLAUDE.md`, `docs/PROGRESS.md` y `.claude/agents/` a la raíz del proyecto. *Hecho cuando:* Claude Code ve el Editor por MCP y `/agents` lista los 7 agentes.
+- [ ] **F0-04** `@humano` Crear cuenta Photon, App ID de Fusion 2 e importar Fusion 2 SDK. *Hecho cuando:* el App ID está en Photon App Settings y el proyecto compila.
+- [ ] **F0-05** `@red` Activar Multiplayer Play Mode (o ParrelSync). *Hecho cuando:* 2 jugadores virtuales arrancan a la vez.
+- [ ] **F0-06** `@red` Crear carpetas `Assets/_Game/{Scripts,Prefabs,Scenes,Art,Audio,UI,Data}` y `docs/design/characters/`. *Hecho cuando:* carpetas creadas y commiteadas.
+- [ ] **F0-07** `@humano` Elegir y descargar pack(s) low-poly del Asset Store (islas, mar, personaje, barcos), un solo estilo. *Hecho cuando:* importados en `Art/ThirdParty`.
+- [ ] **F0-08** `@humano` Confirmar que `docs/GDD.md` (incluido en el paquete) está en el repositorio y commiteado.
+- [ ] **F0-09** `@personajes` Guía visual: paleta global (día, noche, luz), presupuesto de polígonos y reglas de silueta en `docs/design/style.md`.
+
+## F1 — Prototipo en red (1 nov – 4 nov) · Hito: 2 jugadores se mueven alrededor de un faro
+
+- [ ] **F1-01** `@red` Escena `Bootstrap` + `NetworkRunner` en modo Host con menú mínimo: Crear partida / Unirse con código.
+- [ ] **F1-02** `@personajes` Ficha del guardafaros + prefab visual con 4 variantes de color y Animator (Speed, IsGrounded, Jump).
+- [ ] **F1-03** `@red` Prefab de jugador en red con movimiento en 3ª persona (caminar, correr, saltar) usando `FixedUpdateNetwork` y el prefab visual de F1-02.
+- [ ] **F1-04** `@red` Cámara en 3ª persona local (solo sigue al jugador propio).
+- [ ] **F1-05** `@mundo` Escena `Mar`: plano de agua, skybox, niebla básica de URP.
+- [ ] **F1-06** `@red` Faro placeholder (piso 1) flotando con balanceo suave, sincronizado.
+- [ ] **F1-07** `@red` Spawn de jugadores en el faro; nombre visible sobre cada jugador.
+- [ ] **F1-08** `@red` Nadar: al caer al agua, movimiento lento + consumo de estamina.
+- [ ] **F1-09** `@qa` Prueba de hito con 2 instancias. *Hecho cuando:* ambos jugadores se ven moverse sin tirones en las 2 ventanas.
+
+## F2 — Sistemas base (5 nov – 11 nov) · Hito: recolectar, craftear y ciclo día/noche
+
+- [ ] **F2-01** `@red` `PlayerStats` en red: Vida (100) y Estamina (100) como `[Networked]`.
+- [ ] **F2-02** `@red` Muerte → estado Alma → reaparición en el faro a los 15 s.
+- [ ] **F2-03** `@red` Items con ScriptableObjects (`ItemData`): Madera, Piedra, Metal, Fibra, Aceite de Luz, Cristal, Perla de Bruma.
+- [ ] **F2-04** `@red` Inventario en red: 16 espacios + barra rápida de 6, apilado hasta 50.
+- [ ] **F2-05** `@mundo` Nodos de recursos (árbol, roca, restos flotantes) como prefabs visuales colocables.
+- [ ] **F2-06** `@red` Lógica de nodos de recursos: estado agotado/regenerado sincronizado.
+- [ ] **F2-07** `@red` Herramientas hacha, pico y red (nivel madera) con animación de golpe.
+- [ ] **F2-08** `@red` Recetas con ScriptableObjects (`RecipeData`) + mesa de trabajo en el piso 1.
+- [ ] **F2-09** `@red` Cofre compartido en el faro.
+- [ ] **F2-10** `@ui` HUD provisional (vida, estamina, barra rápida) + ventana simple de inventario y crafteo.
+- [ ] **F2-11** `@red` `DayNightCycle` en red: amanecer 1 min, día 8 min, atardecer 1 min, noche 5 min (valores en un ScriptableObject).
+- [ ] **F2-12** `@mundo` Perfiles de iluminación y niebla por fase (cálido de día, azul de noche) que reaccionan al ciclo.
+- [ ] **F2-13** `@red` `LighthouseState` en red: combustible e integridad; consumo de combustible por noche.
+- [ ] **F2-14** `@red` Cargar Aceite de Luz en la lámpara (interacción).
+- [ ] **F2-15** `@qa` Prueba de hito con 2 instancias. *Hecho cuando:* un jugador recolecta, el otro craftea con el cofre compartido y pasa un ciclo completo.
+
+## F3 — Zona 1 jugable (12 nov – 18 nov) · Hito: Zona 1 de principio a fin en multijugador
+
+- [ ] **F3-01** `@red` Haz de luz giratorio que daña a enemigos dentro del cono.
+- [ ] **F3-02** `@personajes` Shader/material compartido de "niebla" para los ecos + fichas y prefabs visuales de Chispa Gris y Trepador.
+- [ ] **F3-03** `@ia` IA base reutilizable (`EnemyBrain`: buscar → moverse → atacar → aturdido → morir), solo en el Host.
+- [ ] **F3-04** `@ia` Enemigo Chispa Gris (ataca jugadores en grupo).
+- [ ] **F3-05** `@ia` Enemigo Trepador (escala el faro y daña integridad).
+- [ ] **F3-06** `@ia` Spawner de oleadas nocturnas por datos (`WaveData`), límite 40 enemigos activos.
+- [ ] **F3-07** `@red` Combate cuerpo a cuerpo: remo-garrote y arpón; daño doble a ecos dentro del haz.
+- [ ] **F3-08** `@red` Arma de luz: linterna (cono que aturde, gasta Aceite de Luz).
+- [ ] **F3-09** `@red` Derrota: combustible 0 → daño continuo; integridad 0 → repetir la noche desde el amanecer.
+- [ ] **F3-10** `@red` Bote de remos (1–2 jugadores) sincronizado.
+- [ ] **F3-11** `@mundo` 2 islas fijas de la Zona 1 (playa tropical, arrecife) con recursos y cofres.
+- [ ] **F3-12** `@red` Piso 2 del faro (Taller) construible + herramientas/armas de metal.
+- [ ] **F3-13** `@personajes` Ficha y prefab visual de la Medusa Madre y de Vela.
+- [ ] **F3-14** `@ia` Jefe 1: La Medusa Madre (noche 5), 2 fases de ataque.
+- [ ] **F3-15** `@ui` Vela: tutorial con mensajes en pantalla en la primera partida.
+- [ ] **F3-16** `@qa` Prueba de hito con 2 instancias. *Hecho cuando:* se juegan las noches 1–5 y se derrota al jefe sin errores de red.
+
+## F4 — Zona 2 y exploración (19 nov – 25 nov) · Hito: navegación, procedural y Zona 2
+
+- [ ] **F4-01** `@mundo` Generador de islas procedural por semilla (piezas de layout + puntos de recurso + cofres). Solo se sincroniza la semilla.
+- [ ] **F4-02** `@red` Piso 3 (Timón): elegir hacia qué isla va el faro.
+- [ ] **F4-03** `@ui` Mapa de navegación del Timón.
+- [ ] **F4-04** `@mundo` Transición entre zonas (cambio de bioma, niebla y spawns).
+- [ ] **F4-05** `@mundo` 2 islas fijas de la Zona 2: ruinas y la mina del Tío.
+- [ ] **F4-06** `@personajes` Fichas y prefabs visuales de Bebedor de Luz, Ahogado, Capitán de Niebla y el Tío.
+- [ ] **F4-07** `@ia` Enemigo Bebedor de Luz (roba combustible).
+- [ ] **F4-08** `@ia` Enemigo Ahogado (sale del agua, lento y resistente).
+- [ ] **F4-09** `@red` Trampas: púas y redes colocables en plataformas del faro.
+- [ ] **F4-10** `@red` Armas: bengalas (área) y ballesta de cristal.
+- [ ] **F4-11** `@ia` Jefe 2: El Capitán de Niebla (noche 10).
+- [ ] **F4-12** `@ia` El Tío: altar con ofrendas → bendición temporal por una noche; robarle → noche más dura.
+- [ ] **F4-13** `@red` Guardado al amanecer (host): faro, inventarios, noche, semilla. Cargar partida desde el menú.
+- [ ] **F4-14** `@red` Reconexión: un jugador que se cae puede volver a la misma sesión.
+- [ ] **F4-15** `@qa` Prueba de hito con 2 instancias. *Hecho cuando:* se guarda en Zona 2, se cierra, se carga y se sigue jugando.
+
+## F5 — Zona 3, final y Vigilia (26 nov – 2 dic) · Hito: contenido congelado
+
+- [ ] **F5-01** `@red` Piso 4 (Sala del haz): control manual del haz + mejoras de alcance/velocidad/daño.
+- [ ] **F5-02** `@mundo` 2 islas fijas de la Zona 3 (volcánica, cristal).
+- [ ] **F5-03** `@mundo` Silueta del Cerro Tunari en el horizonte desde la Zona 1, que se acerca en cada zona; cima del Tunari como escenario final.
+- [ ] **F5-04** `@personajes` Fichas y prefabs visuales de Gaviota de Bruma y Guardián Ahogado.
+- [ ] **F5-05** `@ia` Enemigo Gaviota de Bruma (voladora).
+- [ ] **F5-06** `@ia` Humores de la noche: Marea alta, Niebla espesa, Calma; Vela los anuncia al atardecer.
+- [ ] **F5-07** `@ia` Jefe final: El Guardián Ahogado (noche 15) en la cima del Tunari.
+- [ ] **F5-08** `@red` Encendido del Primer Faro + pantalla de final.
+- [ ] **F5-09** `@ia` Modo Vigilia: noches infinitas con dificultad creciente y récord.
+- [ ] **F5-10** `@mundo` 15 bitácoras repartidas por las islas (texto + receta).
+- [ ] **F5-11** `@qa` Balance: duración de noches y costes para que la campaña dure 6–7 h.
+- [ ] **F5-12** `@humano` **Congelar contenido.** Desde aquí solo arreglos y pulido.
+
+## F6 — UI, audio, pulido y entrega (3 dic – 10 dic)
+
+- [ ] **F6-01** `@ui` HUD final: vida, estamina, barra rápida, indicador del faro (combustible, integridad, reloj).
+- [ ] **F6-02** `@ui` Ventana final de inventario + crafteo unificada.
+- [ ] **F6-03** `@ui` Menús: principal, lobby (personaje y color), pausa, ajustes (audio, gráficos, controles), victoria/derrota.
+- [ ] **F6-04** `@ui` Avisos en pantalla e indicadores de compañeros.
+- [ ] **F6-05** `@audio` Música dinámica (día, atardecer, combate, jefes) y sonidos clave (campana, susurros, haz).
+- [ ] **F6-06** `@audio` Efectos visuales: niebla final, impactos del haz, muerte de ecos, bendiciones del Tío, encendido del Primer Faro.
+- [ ] **F6-07** `@qa` Optimización: 60 FPS con 4 jugadores y 40 enemigos en un PC medio.
+- [ ] **F6-08** `@humano` Prueba completa con otra persona en otra red.
+- [ ] **F6-09** `@qa` Corregir bugs encontrados (cada uno en la tabla Bugs).
+- [ ] **F6-10** `@qa` Build final de Windows + README con cómo jugar y controles.
+- [ ] **F6-11** `@humano` Video o capturas para la presentación.
+- [ ] **F6-12** `@humano` **Entrega — 10 de diciembre.**
+
+## Si sobra tiempo (no tocar antes de F5-12)
+
+- [ ] **X-01** `@ui` Logros
+- [ ] **X-02** `@personajes` Cosméticos (sombreros, colores de lámpara)
+- [ ] **X-03** `@red` Photon Voice
+- [ ] **X-04** `@ui` Soporte de mando
+- [ ] **X-05** `@mundo` Más islas especiales
+
+---
+
+## Bugs
+
+Bugs graves o difíciles: además de la fila, una nota en `bugs/` con la plantilla Bug.
+
+| ID | Descripción | Área | Estado |
+| --- | --- | --- | --- |
+| | | | |
+
+## Decisiones tomadas
+
+Cada decisión tiene su nota en `decisiones/`:
+
+- [[Fusion 2 en modo Host]]
+- [[Destino final en el Cerro Tunari]]
+- [[Agentes por área]]
+- Estilo low-poly con assets del Asset Store; sin modelado 3D propio.
+
+## Registro de sesiones
+
+Detalle de cada día en `devlog/` (una nota por fecha, ej. [[2026-10-29]]).
+
+| Fecha | Tarea | Agente | Notas |
+| --- | --- | --- | --- |
+| 2026-10-29 | — | — | Planificación: GDD, checklist, agentes y bóveda de Obsidian |
