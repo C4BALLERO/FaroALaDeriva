@@ -13,8 +13,8 @@ tags: [faro, progreso]
 
 - **Fase actual:** F0 — Preparación
 - **Tarea actual:** F0-02
-- **Última sesión:** (sin sesiones todavía)
-- **Bloqueos:** ninguno
+- **Última sesión:** 2026-10-29 — F0-01 cerrada; F0-02 con commit local, falta subirlo
+- **Bloqueos:** F0-02 y F0-03 esperan permiso del usuario para crear el repo en GitHub e instalar el plugin de Unity
 
 ### Cómo se usa
 
@@ -167,3 +167,4 @@ Detalle de cada día en `devlog/` (una nota por fecha, ej. [[2026-10-29]]).
 | Fecha | Tarea | Agente | Notas |
 | --- | --- | --- | --- |
 | 2026-10-29 | — | — | Planificación: GDD, checklist, agentes y bóveda de Obsidian |
+| 2026-10-29 | F0-01 | — (humano, verificado por orquestador) | Unity 6000.5.6f1 + Windows Build Support; el proyecto abre sin errores de compilación |
