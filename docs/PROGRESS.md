@@ -12,8 +12,8 @@ tags: [faro, progreso]
 ## Estado actual
 
 - **Fase actual:** F0 — Preparación
-- **Tarea actual:** F0-09 (F0-04 bloqueada; F0-07 pendiente del usuario)
-- **Última sesión:** 2026-11-03 — F0-05 y F0-06 cerradas
+- **Tarea actual:** F0-04 (bloqueada: falta descargar el SDK) · F0-07 pendiente del usuario
+- **Última sesión:** 2026-11-03 — F0-05, F0-06 y F0-09 cerradas
 - **Bloqueos:** F0-04 — app Fusion 2 `FaroALaDeriva` creada en Photon (20 CCU); falta descargar el SDK 2.1.4 (la descarga no arranca desde el navegador del agente ni el usuario puede por ahora), importarlo y pegar el App ID en el Fusion Hub
 - **Pendiente para F1-01 (@red):** decidir activar Run In Background en Player Settings; sin él la instancia sin foco se congela en Play y Fusion lo necesita para Host/cliente.
 
@@ -35,7 +35,7 @@ tags: [faro, progreso]
 - [x] **F0-06** `@red` Crear carpetas `Assets/_Game/{Scripts,Prefabs,Scenes,Art,Audio,UI,Data}` y `docs/design/characters/`. *Hecho cuando:* carpetas creadas y commiteadas.
 - [ ] **F0-07** `@humano` Elegir y descargar pack(s) low-poly del Asset Store (islas, mar, personaje, barcos), un solo estilo. *Hecho cuando:* importados en `Art/ThirdParty`.
 - [x] **F0-08** `@humano` Confirmar que `docs/GDD.md` (incluido en el paquete) está en el repositorio y commiteado.
-- [~] **F0-09** `@personajes` Guía visual: paleta global (día, noche, luz), presupuesto de polígonos y reglas de silueta en `docs/design/style.md`.
+- [x] **F0-09** `@personajes` Guía visual: paleta global (día, noche, luz), presupuesto de polígonos y reglas de silueta en `docs/design/style.md`.
 
 ## F1 — Prototipo en red (1 nov – 4 nov) · Hito: 2 jugadores se mueven alrededor de un faro
 
@@ -150,7 +150,7 @@ Bugs graves o difíciles: además de la fila, una nota en `bugs/` con la plantil
 
 | ID | Descripción | Área | Estado |
 | --- | --- | --- | --- |
-| | | | |
+| B-01 | Notas vacías `docs/style.md`, `docs/Vela.md` y `docs/Chispa Gris.md` (commit 72669b7) capturan los enlaces [[style]], [[Vela]] y [[Chispa Gris]]: el índice no abre la guía visual. Arreglo: borrarlas (con permiso del usuario) | Docs/Obsidian | Abierto |
 
 ## Decisiones tomadas
 
@@ -174,3 +174,4 @@ Detalle de cada día en `devlog/` (una nota por fecha, ej. [[2026-10-29]]).
 | 2026-10-29 | F0-08 | — | GDD.md incluido en el primer commit y subido |
 | 2026-11-03 | F0-05 | red-gameplay + qa | MPPM 2.0.2, escenario `Assets/Settings/PlayMode/DosJugadores.asset` (Main Editor + Player 2); ambas instancias arrancan y avanzan; captura ![[mppm-dos-jugadores.png]]. Escenario activo vive en UserSettings: elegirlo a mano en clones nuevos |
 | 2026-11-03 | F0-06 | red-gameplay + qa | `Assets/_Game/{Scripts,Prefabs,Scenes,Art,Art/ThirdParty,Audio,UI,Data}` con .meta y .gitkeep; `docs/design/characters/` ya existía |
+| 2026-11-03 | F0-09 | personajes + qa (2 vueltas) | [[style]] en `docs/design/style.md`: paleta HEX con amarillo reservado a la luz, presupuesto de tris y límites de escena, siluetas, criterios de packs y de modelos IA. Ver bug B-01 |
