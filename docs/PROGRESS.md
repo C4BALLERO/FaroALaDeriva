@@ -12,9 +12,10 @@ tags: [faro, progreso]
 ## Estado actual
 
 - **Fase actual:** F0 — Preparación
-- **Tarea actual:** F0-04
-- **Última sesión:** 2026-10-29 — F0-01, F0-02, F0-03 y F0-08 cerradas; F0-04 esperando cuenta Photon
-- **Bloqueos:** F0-04 necesita que el usuario cree la cuenta Photon y el App ID de Fusion 2 (el agente no crea cuentas)
+- **Tarea actual:** F0-06 (F0-04 bloqueada)
+- **Última sesión:** 2026-11-03 — F0-05 cerrada (MPPM con escenario DosJugadores)
+- **Bloqueos:** F0-04 — app Fusion 2 `FaroALaDeriva` creada en Photon (20 CCU); falta descargar el SDK 2.1.4 (la descarga no arranca desde el navegador del agente ni el usuario puede por ahora), importarlo y pegar el App ID en el Fusion Hub
+- **Pendiente para F1-01 (@red):** decidir activar Run In Background en Player Settings; sin él la instancia sin foco se congela en Play y Fusion lo necesita para Host/cliente.
 
 ### Cómo se usa
 
@@ -29,8 +30,8 @@ tags: [faro, progreso]
 - [x] **F0-01** `@humano` Instalar Unity 6 LTS + Windows Build Support. *Hecho cuando:* Unity Hub abre un proyecto 3D URP vacío.
 - [x] **F0-02** `@humano` Crear proyecto `FaroALaDeriva` (plantilla 3D URP) y repositorio Git con `.gitignore` de Unity y Git LFS para binarios. *Hecho cuando:* primer commit subido.
 - [x] **F0-03** `@humano` Instalar Claude Code + plugin oficial de Unity + caveman; copiar `CLAUDE.md`, `docs/PROGRESS.md` y `.claude/agents/` a la raíz del proyecto. *Hecho cuando:* Claude Code ve el Editor por MCP y `/agents` lista los 7 agentes.
-- [~] **F0-04** `@humano` Crear cuenta Photon, App ID de Fusion 2 e importar Fusion 2 SDK. *Hecho cuando:* el App ID está en Photon App Settings y el proyecto compila.
-- [ ] **F0-05** `@red` Activar Multiplayer Play Mode (o ParrelSync). *Hecho cuando:* 2 jugadores virtuales arrancan a la vez.
+- [!] **F0-04** `@humano` Crear cuenta Photon, App ID de Fusion 2 e importar Fusion 2 SDK. *Hecho cuando:* el App ID está en Photon App Settings y el proyecto compila.
+- [x] **F0-05** `@red` Activar Multiplayer Play Mode (o ParrelSync). *Hecho cuando:* 2 jugadores virtuales arrancan a la vez.
 - [ ] **F0-06** `@red` Crear carpetas `Assets/_Game/{Scripts,Prefabs,Scenes,Art,Audio,UI,Data}` y `docs/design/characters/`. *Hecho cuando:* carpetas creadas y commiteadas.
 - [ ] **F0-07** `@humano` Elegir y descargar pack(s) low-poly del Asset Store (islas, mar, personaje, barcos), un solo estilo. *Hecho cuando:* importados en `Art/ThirdParty`.
 - [x] **F0-08** `@humano` Confirmar que `docs/GDD.md` (incluido en el paquete) está en el repositorio y commiteado.
@@ -171,3 +172,4 @@ Detalle de cada día en `devlog/` (una nota por fecha, ej. [[2026-10-29]]).
 | 2026-10-29 | F0-02 | — (humano, hecho por orquestador con permiso) | Git + LFS (.gitattributes), repo privado github.com/C4BALLERO/FaroALaDeriva, primer push |
 | 2026-10-29 | F0-03 | — (humano, hecho por orquestador con permiso) | Plugin unity@unity-agent-plugin + paquete com.unity.pipeline 0.9.1-exp.1; Unity CLI ve el Editor (puerto 7800, ready); 7 agentes visibles |
 | 2026-10-29 | F0-08 | — | GDD.md incluido en el primer commit y subido |
+| 2026-11-03 | F0-05 | red-gameplay + qa | MPPM 2.0.2, escenario `Assets/Settings/PlayMode/DosJugadores.asset` (Main Editor + Player 2); ambas instancias arrancan y avanzan; captura ![[mppm-dos-jugadores.png]]. Escenario activo vive en UserSettings: elegirlo a mano en clones nuevos |
