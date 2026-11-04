@@ -12,9 +12,9 @@ tags: [faro, progreso]
 ## Estado actual
 
 - **Fase actual:** F0 — Preparación
-- **Tarea actual:** F0-04 (bloqueada: falta descargar el SDK) · F0-07 pendiente del usuario
-- **Última sesión:** 2026-11-03 — F0-05, F0-06 y F0-09 cerradas
-- **Bloqueos:** F0-04 — app Fusion 2 `FaroALaDeriva` creada en Photon (20 CCU); falta descargar el SDK 2.1.4 (la descarga no arranca desde el navegador del agente ni el usuario puede por ahora), importarlo y pegar el App ID en el Fusion Hub
+- **Tarea actual:** F0-04 (importar SDK) · luego F1-05 · F0-07 pendiente del usuario
+- **Última sesión:** 2026-11-04 — F1-02 cerrada (adelantada, placeholder)
+- **Bloqueos:** F0-04 — SDK 2.1.4 descargado; falta importarlo y que el usuario pegue el App ID en el Fusion Hub · F1-02 usa modelo placeholder hasta F0-07
 - **Pendiente para F1-01 (@red):** decidir activar Run In Background en Player Settings; sin él la instancia sin foco se congela en Play y Fusion lo necesita para Host/cliente.
 
 ### Cómo se usa
@@ -40,7 +40,7 @@ tags: [faro, progreso]
 ## F1 — Prototipo en red (1 nov – 4 nov) · Hito: 2 jugadores se mueven alrededor de un faro
 
 - [ ] **F1-01** `@red` Escena `Bootstrap` + `NetworkRunner` en modo Host con menú mínimo: Crear partida / Unirse con código.
-- [ ] **F1-02** `@personajes` Ficha del guardafaros + prefab visual con 4 variantes de color y Animator (Speed, IsGrounded, Jump).
+- [x] **F1-02** `@personajes` Ficha del guardafaros + prefab visual con 4 variantes de color y Animator (Speed, IsGrounded, Jump).
 - [ ] **F1-03** `@red` Prefab de jugador en red con movimiento en 3ª persona (caminar, correr, saltar) usando `FixedUpdateNetwork` y el prefab visual de F1-02.
 - [ ] **F1-04** `@red` Cámara en 3ª persona local (solo sigue al jugador propio).
 - [ ] **F1-05** `@mundo` Escena `Mar`: plano de agua, skybox, niebla básica de URP.
@@ -159,6 +159,7 @@ Cada decisión tiene su nota en `decisiones/`:
 - [[Fusion 2 en modo Host]]
 - [[Destino final en el Cerro Tunari]]
 - [[Agentes por área]]
+- [[Adelantar F1 sin Fusion]]
 - Estilo low-poly con assets del Asset Store; sin modelado 3D propio.
 
 ## Registro de sesiones
@@ -175,3 +176,4 @@ Detalle de cada día en `devlog/` (una nota por fecha, ej. [[2026-10-29]]).
 | 2026-11-03 | F0-05 | red-gameplay + qa | MPPM 2.0.2, escenario `Assets/Settings/PlayMode/DosJugadores.asset` (Main Editor + Player 2); ambas instancias arrancan y avanzan; captura ![[mppm-dos-jugadores.png]]. Escenario activo vive en UserSettings: elegirlo a mano en clones nuevos |
 | 2026-11-03 | F0-06 | red-gameplay + qa | `Assets/_Game/{Scripts,Prefabs,Scenes,Art,Art/ThirdParty,Audio,UI,Data}` con .meta y .gitkeep; `docs/design/characters/` ya existía |
 | 2026-11-03 | F0-09 | personajes + qa (2 vueltas) | [[style]] en `docs/design/style.md`: paleta HEX con amarillo reservado a la luz, presupuesto de tris y límites de escena, siluetas, criterios de packs y de modelos IA. Ver bug B-01 |
+| 2026-11-04 | F1-02 | personajes + qa (2 vueltas) | [[Guardafaro]]: prefab `Guardafaro_Visual` placeholder (466 tris) + 4 variantes P1–P4, Animator (Speed, IsGrounded, Jump + Attack/Hit/Die/Stunned), constructor en `ArtSource/Characters/Guardafaro/`. Reemplazar modelo tras F0-07. Ver [[Adelantar F1 sin Fusion]] |
