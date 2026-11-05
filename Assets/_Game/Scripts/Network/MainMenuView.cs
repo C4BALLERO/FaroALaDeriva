@@ -29,7 +29,7 @@ namespace FaroALaDeriva.Network
             joinButton.onClick.AddListener(OnJoinClicked);
             leaveButton.onClick.AddListener(OnLeaveClicked);
             codeInput.characterLimit = launcher.Settings.sessionCodeLength;
-            codeInput.onValidateInput += UppercaseAlphanumeric;
+            codeInput.onValidateInput += FilterCodeChar;
             codeInput.onSubmit.AddListener(_ => OnJoinClicked());
 
             launcher.OnStateChanged += HandleStateChanged;
@@ -46,7 +46,7 @@ namespace FaroALaDeriva.Network
             createButton.onClick.RemoveListener(OnCreateClicked);
             joinButton.onClick.RemoveListener(OnJoinClicked);
             leaveButton.onClick.RemoveListener(OnLeaveClicked);
-            codeInput.onValidateInput -= UppercaseAlphanumeric;
+            codeInput.onValidateInput -= FilterCodeChar;
             codeInput.onSubmit.RemoveAllListeners();
 
             launcher.OnStateChanged -= HandleStateChanged;
@@ -82,9 +82,11 @@ namespace FaroALaDeriva.Network
             sessionCodeText.text = string.IsNullOrEmpty(code) ? string.Empty : $"Sala: {code}";
         }
 
-        private static char UppercaseAlphanumeric(string text, int index, char added)
+        // Solo deja escribir caracteres del alfabeto de códigos (en mayúsculas).
+        private char FilterCodeChar(string text, int index, char added)
         {
-            return char.IsLetterOrDigit(added) ? char.ToUpperInvariant(added) : '\0';
+            var upper = char.ToUpperInvariant(added);
+            return SessionCodeGenerator.IsAllowedChar(upper, launcher.Settings) ? upper : '\0';
         }
     }
 }

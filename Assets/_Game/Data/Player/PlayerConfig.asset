@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69559393847b83e41925092e5c698da2, type: 3}
+  m_Name: PlayerConfig
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.PlayerConfig
+  walkSpeed: 4
+  runSpeed: 7
+  acceleration: 40
+  braking: 12
+  rotationSpeed: 15
+  jumpHeight: 1.2
+  gravity: -20
+  animatorSpeedDampTime: 0.1
+  visualVariants:
+  - {fileID: 3554591873373356761, guid: ae6c01e37a4f4dd42bc4840b331a0deb, type: 3}
+  - {fileID: 8438734541683090023, guid: 17de791610d896549bcf8d7c4bf5c7d2, type: 3}
+  - {fileID: 8878743822682146738, guid: 37e0eb21ce3f54b48b6b6b0a559d93d9, type: 3}
+  - {fileID: 2209501918917742932, guid: 26cdbab3aa1410c4b85dc12cb1d1b705, type: 3}
+  spawnRingRadius: 1.5
+  spawnHeight: 1.5
+  fallResetHeight: -15
+  editorAutoMove: 0
+  editorAutoMoveTurnsPerSecond: 0.25
+  editorAutoSprint: 0
+  editorAutoJumpInterval: 3
+  editorLogPositionsInterval: 0

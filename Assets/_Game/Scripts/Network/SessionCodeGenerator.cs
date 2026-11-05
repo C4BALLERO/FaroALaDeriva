@@ -21,7 +21,8 @@ namespace FaroALaDeriva.Network
             return builder.ToString();
         }
 
-        // Pasa a mayúsculas y quita espacios; null si el código no es válido.
+        // Pasa a mayúsculas y quita espacios; null si el código no es válido
+        // (longitud distinta o algún carácter fuera del alfabeto: Ñ, acentos, 0/O, 1/I...).
         public static string Normalize(string raw, NetworkSessionSettings settings)
         {
             if (string.IsNullOrWhiteSpace(raw))
@@ -37,12 +38,23 @@ namespace FaroALaDeriva.Network
 
             foreach (var c in code)
             {
-                if (!char.IsLetterOrDigit(c))
+                if (!IsAllowedChar(c, settings))
                 {
                     return null;
                 }
             }
             return code;
+        }
+
+        // true si el carácter (ya en mayúsculas) está en el alfabeto de códigos.
+        public static bool IsAllowedChar(char upperChar, NetworkSessionSettings settings)
+        {
+            return settings.sessionCodeAlphabet.IndexOf(upperChar) >= 0;
+        }
+
+        public static string InvalidCodeMessage(NetworkSessionSettings settings)
+        {
+            return $"Código no válido: {settings.sessionCodeLength} caracteres de {settings.sessionCodeAlphabet}.";
         }
     }
 }

@@ -1,0 +1,20 @@
+using Fusion;
+using UnityEngine;
+
+namespace FaroALaDeriva.Player
+{
+    // Botones del jugador que viajan en el input de red.
+    public enum PlayerButton
+    {
+        Jump = 0,
+        Sprint = 1,
+    }
+
+    // Input de un tick: lo rellena el jugador local en OnInput y lo lee la simulación con GetInput().
+    public struct PlayerInputData : INetworkInput
+    {
+        public NetworkButtons Buttons;
+        public Vector2 Move;     // x = derecha, y = delante (magnitud 0..1)
+        public float ViewYaw;    // yaw de la vista (grados): el movimiento es relativo a ella
+    }
+}

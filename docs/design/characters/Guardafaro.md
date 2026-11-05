@@ -111,7 +111,7 @@ Animator Controller: `Assets/_Game/Art/Characters/Guardafaro/Animations/Guardafa
 | Estado | Clip | Entra cuando | Sale a |
 | --- | --- | --- | --- |
 | Idle (por defecto) | `Guardafaro_Idle` (2 s, bucle) | `Speed < 0,1` | Locomotion, Jump, Fall |
-| Locomotion | Blend tree 1D por `Speed`: `Guardafaro_Walk` en 2 m/s, `Guardafaro_Run` en 5 m/s | `Speed > 0,0999` | Idle, Jump, Fall |
+| Locomotion | Blend tree 1D por `Speed`: `Guardafaro_Walk` en 4 m/s (timeScale 2), `Guardafaro_Run` en 7 m/s (timeScale 1,4). `GuardafaroBuilder` deja 2/5 m/s y `PlayerBuilder` (F1-03) lo reajusta | `Speed > 0,0999` | Idle, Jump, Fall |
 | Jump | `Guardafaro_Jump` (0,35 s) | trigger `Jump` desde Idle o Locomotion | Fall al 90 % del clip |
 | Fall | `Guardafaro_Fall` (0,6 s, bucle) | después de Jump, o `IsGrounded = false` (caer de un borde) | Idle o Locomotion cuando `IsGrounded = true`, según `Speed` |
 

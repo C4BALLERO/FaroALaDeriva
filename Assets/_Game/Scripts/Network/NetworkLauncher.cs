@@ -46,6 +46,8 @@ namespace FaroALaDeriva.Network
             // Al volver a Bootstrap ya existe el launcher persistente: este sobra.
             if (Instance != null && Instance != this)
             {
+                // Se desactiva ya para que su menú no se pinte ni reciba eventos este frame.
+                gameObject.SetActive(false);
                 Destroy(gameObject);
                 return;
             }
@@ -150,7 +152,7 @@ namespace FaroALaDeriva.Network
             var code = SessionCodeGenerator.Normalize(rawCode, settings);
             if (code == null)
             {
-                SetStatus($"El código debe tener {settings.sessionCodeLength} letras o números.");
+                SetStatus(SessionCodeGenerator.InvalidCodeMessage(settings));
                 return;
             }
 
@@ -234,6 +236,10 @@ namespace FaroALaDeriva.Network
                 // Fallo de configuración (p. ej. NetworkProjectConfig): se vuelve al menú en vez de quedar colgado.
                 Debug.LogException(exception);
                 _isStarting = false;
+                if (_runner != null)
+                {
+                    _ = _runner.Shutdown();
+                }
                 DisposeRunner();
                 return (false, ShutdownReason.Error);
             }
@@ -312,8 +318,9 @@ namespace FaroALaDeriva.Network
                 case ShutdownReason.ConnectionTimeout:
                 case ShutdownReason.OperationTimeout:
                     return "Tiempo de conexión agotado. Revisa tu internet.";
-                case ShutdownReason.DisconnectedByPluginLogic:
                 case ShutdownReason.ConnectionRefused:
+                    return "El anfitrión rechazó la conexión.";
+                case ShutdownReason.DisconnectedByPluginLogic:
                     return "Desconectado: el anfitrión cerró la partida.";
                 default:
                     return $"Desconectado ({reason}).";

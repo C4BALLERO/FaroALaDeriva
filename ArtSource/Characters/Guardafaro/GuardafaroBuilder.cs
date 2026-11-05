@@ -432,6 +432,8 @@ public static class GuardafaroBuilder
     }
 
     // ---------- Animator Controller ----------
+    // Velocidad para la que se animaron los clips. F1-03: ArtSource/Gameplay/Player/PlayerBuilder.cs pone los
+    // umbrales a las velocidades reales (PlayerConfig: 4 y 7 m/s) y escala el timeScale; reejecútalo tras este.
     public const float WalkSpeed = 2f, RunSpeed = 5f;
     // Less 0,1 / Greater 0,0999: con Speed == 0,1 siempre hay una salida
     const float MoveEpsilon = 0.1f, MoveEpsilonHigh = 0.0999f;
