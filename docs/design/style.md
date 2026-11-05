@@ -188,6 +188,8 @@ El bloom de URP se configura con umbral 1, de modo que solo brillen los emisivos
 | | Ojos del Tío | 1,0–1,1 |
 | 5. Todo lo demás | — | Sin emisión |
 
+Exposición base post-exposure +0,4 EV en el Volume de día (Tonemapping Neutral); todos los perfiles de fase (F2-11/F2-12) usan la misma exposición base para mantener la jerarquía de brillo.
+
 ### 1.10 Reglas de legibilidad de los ecos de noche
 
 - **Cuerpo oscuro sobre niebla más clara.** El cuerpo `#161C28` frente a la niebla de noche `#33445C` da un contraste de luminancia de alrededor de 1,6:1: suficiente para la silueta, no para los detalles. Por eso los detalles no importan y la forma sí.

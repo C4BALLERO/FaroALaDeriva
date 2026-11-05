@@ -12,10 +12,11 @@ tags: [faro, progreso]
 ## Estado actual
 
 - **Fase actual:** F0 — Preparación
-- **Tarea actual:** F1-05 (adelantada) · F0-07 pendiente del usuario
-- **Última sesión:** 2026-11-04 — F1-02 y F0-04 cerradas
+- **Tarea actual:** F1-01 (Fusion ya disponible) · F0-07 pendiente del usuario
+- **Última sesión:** 2026-11-04 — F1-02, F0-04 y F1-05 cerradas
 - **Bloqueos:** F0-07 (packs) pendiente del usuario; F1-02 usa modelo placeholder hasta entonces
 - **Nota para F1-01 (@red):** el instalador de Fusion ya activó Run In Background (`runInBackground: 1`) y `allowUnsafeCode: 1` en Player Settings.
+- **Notas de F1-05 para @red:** (1) flotación del faro (F1-06) y botes: `SeaHeight` del shader depende de la distancia a cámara y de `_Time.y` locales; usar un `_SeaTime` global alimentado por el tick de red y una altura de gameplay sin aplanado. (2) F1-03/F1-04: el agua debe seguir a la cámara en pasos de 2,5 m y hay que quitar `Camara_Previsualizacion` de `Mar.unity`. (3) Fase del faro: el shader del agua solo usa la luz principal; decidir si el haz ilumina el mar (bucle de luces adicionales de Forward+). (4) Para F2-05/F2-06 (@mundo): la espuma del mar sale en manchas pálidas de 5–10 m que pueden confundirse con restos flotantes; revisar umbral (0,65–0,7) o mezcla (0,25) cuando existan.
 
 ### Cómo se usa
 
@@ -43,7 +44,7 @@ tags: [faro, progreso]
 - [x] **F1-02** `@personajes` Ficha del guardafaros + prefab visual con 4 variantes de color y Animator (Speed, IsGrounded, Jump).
 - [ ] **F1-03** `@red` Prefab de jugador en red con movimiento en 3ª persona (caminar, correr, saltar) usando `FixedUpdateNetwork` y el prefab visual de F1-02.
 - [ ] **F1-04** `@red` Cámara en 3ª persona local (solo sigue al jugador propio).
-- [ ] **F1-05** `@mundo` Escena `Mar`: plano de agua, skybox, niebla básica de URP.
+- [x] **F1-05** `@mundo` Escena `Mar`: plano de agua, skybox, niebla básica de URP.
 - [ ] **F1-06** `@red` Faro placeholder (piso 1) flotando con balanceo suave, sincronizado.
 - [ ] **F1-07** `@red` Spawn de jugadores en el faro; nombre visible sobre cada jugador.
 - [ ] **F1-08** `@red` Nadar: al caer al agua, movimiento lento + consumo de estamina.
@@ -178,3 +179,4 @@ Detalle de cada día en `devlog/` (una nota por fecha, ej. [[2026-10-29]]).
 | 2026-11-03 | F0-09 | personajes + qa (2 vueltas) | [[style]] en `docs/design/style.md`: paleta HEX con amarillo reservado a la luz, presupuesto de tris y límites de escena, siluetas, criterios de packs y de modelos IA. Ver bug B-01 |
 | 2026-11-04 | F1-02 | personajes + qa (2 vueltas) | [[Guardafaro]]: prefab `Guardafaro_Visual` placeholder (466 tris) + 4 variantes P1–P4, Animator (Speed, IsGrounded, Jump + Attack/Hit/Die/Stunned), constructor en `ArtSource/Characters/Guardafaro/`. Reemplazar modelo tras F0-07. Ver [[Adelantar F1 sin Fusion]] |
 | 2026-11-04 | F0-04 | — (humano + orquestador) | App Fusion 2 `FaroALaDeriva` (20 CCU); SDK Fusion 2.1.4 build 2500 importado; App ID pegado por el usuario en el Fusion Hub (modo Advanced); NetworkProjectConfig creado; compila sin errores en Unity 6000.5 |
+| 2026-11-04 | F1-05 | mundo + qa (2 vueltas) | [[Mar]]: `Assets/_Game/Scenes/Mar.unity` con agua low-poly por shader (16.200 tris), skybox degradado, niebla lineal 40–250 m, sol con sombras, Volume (Neutral, bloom umbral 1, +0,4 EV). Builder en `ArtSource/Environment/Sea/` |
