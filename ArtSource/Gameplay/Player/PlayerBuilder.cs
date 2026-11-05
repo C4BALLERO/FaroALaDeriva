@@ -4,7 +4,9 @@
 //   Assets/_Game/Prefabs/Player/Player.prefab            (NetworkObject + NetworkCharacterController + scripts de Player/)
 //   Guardafaro.controller: umbrales del blend tree a las velocidades reales (caminar/correr) y timeScale
 //                          para que los pies no patinen (los clips se hicieron para 2 y 5 m/s).
-//   Assets/_Game/Scenes/Mar.unity: Plataforma_Provisional_F1-06 + PlayerSpawner (objeto de red de escena).
+//   Assets/_Game/Scenes/Mar.unity: PlayerSpawner (objeto de red de escena).
+//   F1-06: la plataforma provisional ya no se crea (si queda una de antes, se borra); el suelo es Faro_Placeholder
+//          (ArtSource/Gameplay/Lighthouse/LighthouseBuilder.cs). El prefab lleva PlayerPlatformRider.
 //   F1-04: Assets/_Game/Data/Camera/CameraConfig.asset; en Mar, Camara_Previsualizacion pasa a Camara_Jugador
 //          (ThirdPersonCamera, conserva la vista previa hasta el spawn) y Mar_Agua sigue a la cámara (WaterFollowCamera).
 // Idempotente: se puede volver a ejecutar tras MarBuilder (que reconstruye Mar.unity entera).
@@ -52,9 +54,8 @@ public static class PlayerBuilder
     // Velocidad para la que se animaron los clips (GuardafaroBuilder: Walk 0,9 s, Run 0,55 s)
     const float WalkClipSpeed = 2f, RunClipSpeed = 5f;
 
-    // Plataforma provisional hasta el faro (F1-06): cara de arriba a 1 m sobre el nivel del mar
-    const string PlatformName = "Plataforma_Provisional_F1-06";
-    const float PlatformSize = 14f, PlatformThickness = 1f, PlatformTop = 1f;
+    // Plataforma provisional de F1-03, sustituida por el faro en F1-06: se borra si sigue en la escena
+    const string LegacyPlatformName = "Plataforma_Provisional_F1-06";
 
     public static string Run()
     {
@@ -158,6 +159,10 @@ public static class PlayerBuilder
 
             root.AddComponent<PlayerCameraTarget>();
 
+            var rider = root.AddComponent<PlayerPlatformRider>();
+            SetRef(rider, "settings", settings);
+            SetRef(rider, "visualRoot", visualRoot);
+
             var debug = root.AddComponent<PlayerDebugLog>();
             SetRef(debug, "settings", settings);
 
@@ -185,19 +190,16 @@ public static class PlayerBuilder
             spawnPoint = new GameObject("SpawnPoint_Faro");
         }
 
-        // Plataforma provisional (F1-06 la sustituye por el faro)
-        var platform = roots.FirstOrDefault(r => r.name == PlatformName);
-        if (platform == null)
+        // F1-06: el suelo es el faro (LighthouseBuilder); la plataforma provisional ya no se crea
+        var legacyPlatform = roots.FirstOrDefault(r => r.name == LegacyPlatformName);
+        if (legacyPlatform != null)
         {
-            platform = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            platform.name = PlatformName;
-            log.AppendLine("Plataforma creada");
+            Object.DestroyImmediate(legacyPlatform);
+            roots = scene.GetRootGameObjects();
+            log.AppendLine(LegacyPlatformName + " borrada");
         }
-        var sp = spawnPoint.transform.position;
-        platform.transform.position = new Vector3(sp.x, PlatformTop - PlatformThickness * 0.5f, sp.z);
-        platform.transform.rotation = Quaternion.identity;
-        platform.transform.localScale = new Vector3(PlatformSize, PlatformThickness, PlatformSize);
-        platform.isStatic = true;
+        if (!roots.Any(r => r.name == "Faro_Placeholder"))
+            log.AppendLine("AVISO: falta Faro_Placeholder en Mar: ejecutar LighthouseBuilder");
 
         // Spawner de jugadores (objeto de red de escena; solo actúa en el host)
         var spawnerGo = roots.FirstOrDefault(r => r.name == "PlayerSpawner");

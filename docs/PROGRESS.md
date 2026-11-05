@@ -12,10 +12,11 @@ tags: [faro, progreso]
 ## Estado actual
 
 - **Fase actual:** F0 — Preparación
-- **Tarea actual:** F1-06 · F0-07 pendiente del usuario
-- **Última sesión:** 2026-11-05 — F1-03 y F1-04 cerradas
+- **Tarea actual:** F1-07 · F0-07 pendiente del usuario
+- **Última sesión:** 2026-11-05 — F1-03, F1-04 y F1-06 cerradas
 - **Bloqueos:** F0-07 (packs) pendiente del usuario; F1-02 usa modelo placeholder hasta entonces
 - **Notas de F1-03 para @red:** (1) volver a ejecutar `ArtSource/Gameplay/Player/PlayerBuilder.cs` después de `MarBuilder` o `GuardafaroBuilder` (borran la plataforma, el `PlayerSpawner` y el ajuste del blend tree); F1-06 sustituye `Plataforma_Provisional_F1-06`. (2) El clon de MPPM puede quedarse con otra escena abierta: abrir `Bootstrap` en el clon antes de probar. (3) F1-06: `ThirdPersonCamera` aplica `minWorldHeight` (0,8 m) antes del spherecast; comprobar la colisión de cámara con el faro flotando. (4) Combate: el clic que re-bloquea el cursor también dispara `Attack`, y `PlayerInputProvider.Despawned` desactiva todo el mapa `Player` (incluido `Look`). (5) `Editor/MppmFusionDependencySync.cs` usa reflexión sobre tipos internos de Fusion: revisarlo al actualizar el SDK.
+- **Notas de F1-06:** orden de builders si se reconstruye: `MarBuilder` → `PlayerBuilder` → `LighthouseBuilder`. Las olas están duplicadas en `Water_Stylized.shader` y `SeaWaves.Height` (cambiar las dos). `SeaWaves` lee el material en `Awake` (llamar a `Configure` si cambia el material). Si el faro deriva en fases futuras, el ancla debe ser función del tick. Barrera invisible de la barandilla en capa Ignore Raycast, fuera de `CameraConfig.collisionMask`. F1-09: vigilar el coste de `Physics.SyncTransforms()` y de reactivar el `CharacterController` en cada tick, y los avisos "input buffer was full" del clon al unirse.
 - **Notas de F1-05 para @red:** (1) flotación del faro (F1-06) y botes: `SeaHeight` del shader depende de la distancia a cámara y de `_Time.y` locales; usar un `_SeaTime` global alimentado por el tick de red y una altura de gameplay sin aplanado. (2) F1-03/F1-04: el agua debe seguir a la cámara en pasos de 2,5 m y hay que quitar `Camara_Previsualizacion` de `Mar.unity`. (3) Fase del faro: el shader del agua solo usa la luz principal; decidir si el haz ilumina el mar (bucle de luces adicionales de Forward+). (4) Para F2-05/F2-06 (@mundo): la espuma del mar sale en manchas pálidas de 5–10 m que pueden confundirse con restos flotantes; revisar umbral (0,65–0,7) o mezcla (0,25) cuando existan.
 
 ### Cómo se usa
@@ -45,7 +46,7 @@ tags: [faro, progreso]
 - [x] **F1-03** `@red` Prefab de jugador en red con movimiento en 3ª persona (caminar, correr, saltar) usando `FixedUpdateNetwork` y el prefab visual de F1-02.
 - [x] **F1-04** `@red` Cámara en 3ª persona local (solo sigue al jugador propio).
 - [x] **F1-05** `@mundo` Escena `Mar`: plano de agua, skybox, niebla básica de URP.
-- [ ] **F1-06** `@red` Faro placeholder (piso 1) flotando con balanceo suave, sincronizado.
+- [x] **F1-06** `@red` Faro placeholder (piso 1) flotando con balanceo suave, sincronizado.
 - [ ] **F1-07** `@red` Spawn de jugadores en el faro; nombre visible sobre cada jugador.
 - [ ] **F1-08** `@red` Nadar: al caer al agua, movimiento lento + consumo de estamina.
 - [ ] **F1-09** `@qa` Prueba de hito con 2 instancias. *Hecho cuando:* ambos jugadores se ven moverse sin tirones en las 2 ventanas.
@@ -153,6 +154,7 @@ Bugs graves o difíciles: además de la fila, una nota en `bugs/` con la plantil
 | --- | --- | --- | --- |
 | B-01 | Notas vacías `docs/style.md`, `docs/Vela.md` y `docs/Chispa Gris.md` (commit 72669b7) capturan los enlaces [[style]], [[Vela]] y [[Chispa Gris]]: el índice no abre la guía visual. Arreglo: borrarlas (con permiso del usuario) | Docs/Obsidian | Abierto |
 | B-02 | `Mesh_WaterGrid` no es uniforme fuera de unos 5 m del centro (3–5 m por quad a 20–50 m): al seguir a la cámara en pasos de 5 m (`WaterFollowCamera`), la espuma y las facetas a media distancia cambian un poco en cada ajuste. Propuesta: núcleo uniforme de 2,5 m hasta 40–60 m o diagonal fija; valorar adelantar la zona densa | @mundo | Abierto (menor) |
+| B-03 | Tras reiniciar el editor, el clon de MPPM falla con "Failed to load NetworkProjectConfigAsset" hasta reenviar las dependencias de Fusion: `MppmFusionDependencySync` solo actúa al abrir el editor principal. Arreglo temporal: salir de Play, llamar a `MppmFusionDependencySync.Resend()` con el clon parado y volver a entrar | @red | Abierto |
 
 ## Decisiones tomadas
 
@@ -184,3 +186,4 @@ Detalle de cada día en `devlog/` (una nota por fecha, ej. [[2026-10-29]]).
 | 2026-11-04 | F1-01 | red-gameplay (2 vueltas) + qa | Escena `Bootstrap` (primera en Build Settings) con `NetworkLauncher` (Host/Client, código de sala de 5 caracteres, 4 jugadores, carga `Mar` como escena de red, vuelta al menú con mensaje según `ShutdownReason`) y menú uGUI provisional. Modo prueba MPPM: el Player 2 se une solo. `Editor/MppmFusionDependencySync` arregla "Failed to load NetworkProjectConfigAsset" en el clon. Prueba con 2 instancias OK. Menores de qa pasan a F1-03 |
 | 2026-11-05 | F1-03 | red-gameplay + qa | Prefab `Player` (NetworkCharacterController, input `INetworkInput`, caminar 4 / correr 7 m/s, salto 1,2 m) con variante de color por jugador y Animator en `Render`; `PlayerSpawner` del host alrededor de `SpawnPoint_Faro`; plataforma provisional en `Mar`; tuning en `PlayerConfig`; modo prueba MPPM con movimiento automático. Incluye los 4 menores de F1-01. Prueba con 2 instancias OK |
 | 2026-11-05 | F1-04 | red-gameplay (2 vueltas) + qa | `ThirdPersonCamera` local (sigue solo al jugador con input authority vía `PlayerCameraTarget`, órbita con ratón/stick, colisión por spherecast, cursor bloqueado) y `CameraConfig`; el yaw del input sale de la cámara. `Camara_Previsualizacion` pasa a `Camara_Jugador`. `WaterFollowCamera`: el agua sigue a la cámara en pasos de 5 m (2 quads, por el damero de diagonales). Ver bug B-02 |
+| 2026-11-05 | F1-06 | red-gameplay (2 vueltas) + qa | `Faro_Placeholder` (piso 1: cubierta octogonal, borde 1,0 m + barrera invisible, torre con hueco) que flota con `LighthouseFloat`: pose = función del tick + ancla `[Networked]`, idéntica en host y cliente. `_SeaTime` de red en el shader del agua y `SeaWaves` para la altura de gameplay. `PlayerPlatformRider`: plataforma móvil determinista y corrección visual de los proxies. Plataforma provisional eliminada. Ver bug B-03 |

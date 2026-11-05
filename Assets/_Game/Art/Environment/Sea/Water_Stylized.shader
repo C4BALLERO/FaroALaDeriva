@@ -2,6 +2,8 @@
 // Colores planos, olas por desplazamiento de vertices en el shader (sin scripts), facetas por normal de cara
 // (ddx/ddy), sombra del sol recibida, niebla lineal de URP. Compatible con el SRP Batcher.
 // No proyecta sombra (no tiene pasada ShadowCaster).
+// F1-06: el tiempo de las olas puede venir de la red (_SeaTime global, ver SeaWaves.cs); las formulas de
+// WaveHeight estan duplicadas en SeaWaves.Height (sin aplanado): si se cambian aqui, cambiarlas alli.
 Shader "FaroALaDeriva/Water Stylized"
 {
     Properties
@@ -61,6 +63,12 @@ Shader "FaroALaDeriva/Water Stylized"
             half _FoamAmount;
         CBUFFER_END
 
+        // F1-06 (@red): reloj global del mar alimentado por el tiempo de red (SeaWaves.PublishShaderTime),
+        // para que el agua de todas las instancias vaya en fase con el faro. Globales (fuera del CBUFFER):
+        // si nadie los asigna (_SeaTimeOverride = 0) se sigue usando _Time.y como antes.
+        float _SeaTime;
+        float _SeaTimeOverride;
+
         // Una ola senoidal: w = (dir.x, dir.z, amplitud, longitud). Velocidad de fase de agua profunda.
         // Cada ola se apaga con la distancia a la camara en proporcion a su longitud: la malla es menos densa
         // lejos y una ola corta ahi solo produciria parpadeo (aliasing).
@@ -77,7 +85,7 @@ Shader "FaroALaDeriva/Water Stylized"
         // Altura del mar en un punto del mundo vista desde una distancia dada
         float SeaHeight(float2 xz, float dist)
         {
-            float t = _Time.y * _WaveSpeed;
+            float t = (_SeaTimeOverride > 0.5 ? _SeaTime : _Time.y) * _WaveSpeed;
             return WaveHeight(_WaveA, xz, t, dist) + WaveHeight(_WaveB, xz, t, dist) + WaveHeight(_WaveC, xz, t, dist);
         }
 

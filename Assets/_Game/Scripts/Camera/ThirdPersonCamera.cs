@@ -211,7 +211,13 @@ namespace FaroALaDeriva.Cameras
             var direction = maxDistance > 0.0001f ? offset / maxDistance : back;
 
             var allowed = CastLimit(lookPoint, direction, maxDistance);
-            allowed = Mathf.Max(allowed, Mathf.Min(config.minDistance, maxDistance));
+            // Distancia mínima (no meterse en la cabeza) solo si un rayo fino llega hasta ahí: si no, con la
+            // espalda contra un muro delgado (torre del faro, F1-06) la cámara acababa dentro del muro.
+            var minimum = Mathf.Min(config.minDistance, maxDistance);
+            if (allowed < minimum && RayIsClear(lookPoint, direction, minimum + config.collisionRadius))
+            {
+                allowed = minimum;
+            }
 
             // Acercarse es inmediato (no atravesar); alejarse, suave.
             if (snap || allowed < _currentDistance)
@@ -252,6 +258,21 @@ namespace FaroALaDeriva.Cameras
                 free = Mathf.Min(free, Mathf.Max(0f, hit.distance - config.collisionPadding));
             }
             return free * sign;
+        }
+
+        // Rayo sin grosor con los mismos filtros que CastLimit.
+        private bool RayIsClear(Vector3 origin, Vector3 direction, float distance)
+        {
+            var count = Physics.RaycastNonAlloc(origin, direction, _hits, distance, config.collisionMask,
+                QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+            {
+                if (!IsIgnored(_hits[i].collider))
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         private bool IsIgnored(Collider collider)

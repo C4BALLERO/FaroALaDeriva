@@ -37,6 +37,14 @@ namespace FaroALaDeriva.Player
         [Tooltip("Gravedad (m/s², negativa).")]
         public float gravity = -20f;
 
+        [Header("Plataformas móviles")]
+        [Tooltip("Distancia bajo los pies (m) a la que se busca una plataforma móvil (faro, botes) para heredar su movimiento.")]
+        [Min(0f)] public float platformProbeDistance = 0.3f;
+
+        [Tooltip("Solo visual: tiempo (s) con que entra y sale el ajuste de los compañeros a la plataforma " +
+                 "al saltar o aterrizar (en los clientes se dibujan en otro instante que el faro).")]
+        [Min(0f)] public float platformVisualBlendTime = 0.15f;
+
         [Header("Animación")]
         [Tooltip("Suavizado del parámetro Speed del Animator (s).")]
         [Min(0f)] public float animatorSpeedDampTime = 0.1f;
@@ -69,5 +77,9 @@ namespace FaroALaDeriva.Player
 
         [Tooltip("Cada cuántos segundos se escribe en consola la posición de cada jugador (0 = nunca).")]
         [Min(0f)] public float editorLogPositionsInterval = 0f;
+
+        [Tooltip("Cada cuántos ticks se escribe la posición simulada de cada jugador (0 = nunca). " +
+                 "Mismos ticks en host y cliente: sirve para detectar errores de predicción.")]
+        [Min(0)] public int editorLogEveryTicks = 0;
     }
 }

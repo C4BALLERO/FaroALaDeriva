@@ -49,7 +49,8 @@ namespace FaroALaDeriva.Cameras
         [Tooltip("Separación extra respecto a la superficie golpeada (m).")]
         [Min(0f)] public float collisionPadding = 0.1f;
 
-        [Tooltip("Distancia mínima al punto de mira aunque haya colisión (m).")]
+        [Tooltip("Distancia mínima al punto de mira aunque la esfera choque (m), salvo que un rayo fino también choque " +
+                 "antes de esa distancia + el radio de colisión (muro delgado justo detrás): entonces manda la colisión para no meter la cámara en el muro.")]
         [Min(0f)] public float minDistance = 0.6f;
 
         [Tooltip("Capas con las que choca la cámara.")]

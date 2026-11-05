@@ -28,5 +28,5 @@ MonoBehaviour:
   minDistance: 0.6
   collisionMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 4294967291
   minWorldHeight: 0.8

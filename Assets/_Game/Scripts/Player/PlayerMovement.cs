@@ -32,12 +32,14 @@ namespace FaroALaDeriva.Player
         public bool IsGrounded => _ncc.Grounded;
 
         private NetworkCharacterController _ncc;
+        private PlayerPlatformRider _platformRider;
         private ChangeDetector _changes;
         private PropertyReader<int> _jumpCountReader;
 
         private void Awake()
         {
             _ncc = GetComponent<NetworkCharacterController>();
+            _platformRider = GetComponent<PlayerPlatformRider>();
         }
 
         public override void Spawned()
@@ -58,6 +60,12 @@ namespace FaroALaDeriva.Player
 
         public override void FixedUpdateNetwork()
         {
+            // Primero se hereda el movimiento de la plataforma (faro) sobre la que estaba apoyado.
+            if (_platformRider != null)
+            {
+                _platformRider.Carry(_ncc.Grounded);
+            }
+
             if (!GetInput(out PlayerInputData input))
             {
                 // Sin input (p. ej. se perdió el paquete): solo gravedad y frenado.

@@ -48,6 +48,7 @@ GameObject:
   - component: {fileID: 5602644169571859287}
   - component: {fileID: 7896385615766814432}
   - component: {fileID: 3008543560461968879}
+  - component: {fileID: 4864103881529024822}
   - component: {fileID: 4357406838611099253}
   m_Layer: 0
   m_Name: Player
@@ -96,6 +97,7 @@ MonoBehaviour:
   - {fileID: 5602644169571859287}
   - {fileID: 7896385615766814432}
   - {fileID: 3008543560461968879}
+  - {fileID: 4864103881529024822}
   - {fileID: 4357406838611099253}
   ForceRemoteRenderTimeframe: 0
 --- !u!143 &3724129137960944558
@@ -212,6 +214,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a36f412c5d1357d478e5585668fac414, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.PlayerCameraTarget
+--- !u!114 &4864103881529024822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483506406344559484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7dc22576a3ffeff4ebb6715c83eb7979, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.PlayerPlatformRider
+  settings: {fileID: 11400000, guid: aa3c445e261c45442a59c6e929b2cd90, type: 2}
+  visualRoot: {fileID: 7973696136027762645}
+  _PlatformId:
+    Object:
+      Raw: 0
+    Behaviour: 0
 --- !u!114 &4357406838611099253
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -19,6 +19,8 @@ MonoBehaviour:
   rotationSpeed: 15
   jumpHeight: 1.2
   gravity: -20
+  platformProbeDistance: 0.3
+  platformVisualBlendTime: 0.15
   animatorSpeedDampTime: 0.1
   visualVariants:
   - {fileID: 3554591873373356761, guid: ae6c01e37a4f4dd42bc4840b331a0deb, type: 3}
@@ -33,3 +35,4 @@ MonoBehaviour:
   editorAutoSprint: 0
   editorAutoJumpInterval: 3
   editorLogPositionsInterval: 0
+  editorLogEveryTicks: 0
