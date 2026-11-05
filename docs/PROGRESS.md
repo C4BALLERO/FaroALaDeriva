@@ -12,10 +12,10 @@ tags: [faro, progreso]
 ## Estado actual
 
 - **Fase actual:** F0 — Preparación
-- **Tarea actual:** F0-04 (importar SDK) · luego F1-05 · F0-07 pendiente del usuario
-- **Última sesión:** 2026-11-04 — F1-02 cerrada (adelantada, placeholder)
-- **Bloqueos:** F0-04 — SDK 2.1.4 descargado; falta importarlo y que el usuario pegue el App ID en el Fusion Hub · F1-02 usa modelo placeholder hasta F0-07
-- **Pendiente para F1-01 (@red):** decidir activar Run In Background en Player Settings; sin él la instancia sin foco se congela en Play y Fusion lo necesita para Host/cliente.
+- **Tarea actual:** F1-05 (adelantada) · F0-07 pendiente del usuario
+- **Última sesión:** 2026-11-04 — F1-02 y F0-04 cerradas
+- **Bloqueos:** F0-07 (packs) pendiente del usuario; F1-02 usa modelo placeholder hasta entonces
+- **Nota para F1-01 (@red):** el instalador de Fusion ya activó Run In Background (`runInBackground: 1`) y `allowUnsafeCode: 1` en Player Settings.
 
 ### Cómo se usa
 
@@ -30,7 +30,7 @@ tags: [faro, progreso]
 - [x] **F0-01** `@humano` Instalar Unity 6 LTS + Windows Build Support. *Hecho cuando:* Unity Hub abre un proyecto 3D URP vacío.
 - [x] **F0-02** `@humano` Crear proyecto `FaroALaDeriva` (plantilla 3D URP) y repositorio Git con `.gitignore` de Unity y Git LFS para binarios. *Hecho cuando:* primer commit subido.
 - [x] **F0-03** `@humano` Instalar Claude Code + plugin oficial de Unity + caveman; copiar `CLAUDE.md`, `docs/PROGRESS.md` y `.claude/agents/` a la raíz del proyecto. *Hecho cuando:* Claude Code ve el Editor por MCP y `/agents` lista los 7 agentes.
-- [!] **F0-04** `@humano` Crear cuenta Photon, App ID de Fusion 2 e importar Fusion 2 SDK. *Hecho cuando:* el App ID está en Photon App Settings y el proyecto compila.
+- [x] **F0-04** `@humano` Crear cuenta Photon, App ID de Fusion 2 e importar Fusion 2 SDK. *Hecho cuando:* el App ID está en Photon App Settings y el proyecto compila.
 - [x] **F0-05** `@red` Activar Multiplayer Play Mode (o ParrelSync). *Hecho cuando:* 2 jugadores virtuales arrancan a la vez.
 - [x] **F0-06** `@red` Crear carpetas `Assets/_Game/{Scripts,Prefabs,Scenes,Art,Audio,UI,Data}` y `docs/design/characters/`. *Hecho cuando:* carpetas creadas y commiteadas.
 - [ ] **F0-07** `@humano` Elegir y descargar pack(s) low-poly del Asset Store (islas, mar, personaje, barcos), un solo estilo. *Hecho cuando:* importados en `Art/ThirdParty`.
@@ -177,3 +177,4 @@ Detalle de cada día en `devlog/` (una nota por fecha, ej. [[2026-10-29]]).
 | 2026-11-03 | F0-06 | red-gameplay + qa | `Assets/_Game/{Scripts,Prefabs,Scenes,Art,Art/ThirdParty,Audio,UI,Data}` con .meta y .gitkeep; `docs/design/characters/` ya existía |
 | 2026-11-03 | F0-09 | personajes + qa (2 vueltas) | [[style]] en `docs/design/style.md`: paleta HEX con amarillo reservado a la luz, presupuesto de tris y límites de escena, siluetas, criterios de packs y de modelos IA. Ver bug B-01 |
 | 2026-11-04 | F1-02 | personajes + qa (2 vueltas) | [[Guardafaro]]: prefab `Guardafaro_Visual` placeholder (466 tris) + 4 variantes P1–P4, Animator (Speed, IsGrounded, Jump + Attack/Hit/Die/Stunned), constructor en `ArtSource/Characters/Guardafaro/`. Reemplazar modelo tras F0-07. Ver [[Adelantar F1 sin Fusion]] |
+| 2026-11-04 | F0-04 | — (humano + orquestador) | App Fusion 2 `FaroALaDeriva` (20 CCU); SDK Fusion 2.1.4 build 2500 importado; App ID pegado por el usuario en el Fusion Hub (modo Advanced); NetworkProjectConfig creado; compila sin errores en Unity 6000.5 |
