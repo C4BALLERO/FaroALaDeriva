@@ -1,4 +1,3 @@
-using System;
 using Fusion;
 using UnityEngine;
 
@@ -19,8 +18,6 @@ namespace FaroALaDeriva.Player
         public Animator Animator { get; private set; }
         public GameObject Model { get; private set; }
 
-        public event Action<Animator> OnVisualReady;
-
         public override void Spawned()
         {
             var variants = settings.visualVariants;
@@ -34,7 +31,6 @@ namespace FaroALaDeriva.Player
             Model = Instantiate(prefab, visualRoot, false);
             Model.name = prefab.name;
             Animator = Model.GetComponentInChildren<Animator>();
-            OnVisualReady?.Invoke(Animator);
         }
 
         public override void Despawned(NetworkRunner runner, bool hasState)

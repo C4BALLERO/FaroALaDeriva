@@ -97,9 +97,15 @@ namespace FaroALaDeriva.Player
             input.Set(data);
         }
 
-        // Yaw de la cámara activa (la de seguimiento llega en F1-04).
+        // Yaw de la cámara de seguimiento local; viaja en el input, así la predicción y el host
+        // resimulan con el mismo yaw que vio el jugador en ese tick.
         private static float GetViewYaw()
         {
+            var follow = FaroALaDeriva.Cameras.ThirdPersonCamera.Active;
+            if (follow != null)
+            {
+                return follow.Yaw;
+            }
             var cam = Camera.main;
             return cam != null ? cam.transform.eulerAngles.y : 0f;
         }

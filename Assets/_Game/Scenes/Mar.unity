@@ -271,8 +271,30 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2113256409175263243, guid: 8677897f5bb79ab478431ced5847c768, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 380312951}
   m_SourcePrefab: {fileID: 100100000, guid: 8677897f5bb79ab478431ced5847c768, type: 3}
+--- !u!1 &380312950 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2113256409175263243, guid: 8677897f5bb79ab478431ced5847c768, type: 3}
+  m_PrefabInstance: {fileID: 380312949}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &380312951
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 380312950}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b49224b8d5f978946b7f24162568afc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.World.WaterFollowCamera
+  followTarget: {fileID: 891112438}
+  snapStep: 5
 --- !u!1 &547095039
 GameObject:
   m_ObjectHideFlags: 0
@@ -397,8 +419,9 @@ GameObject:
   - component: {fileID: 891112437}
   - component: {fileID: 891112436}
   - component: {fileID: 891112435}
+  - component: {fileID: 891112439}
   m_Layer: 0
-  m_Name: Camara_Previsualizacion
+  m_Name: Camara_Jugador
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -522,6 +545,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &891112439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 891112434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1ca13271a4c7af4abfc890d67bc2ebf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Cameras.ThirdPersonCamera
+  config: {fileID: 11400000, guid: 9b097cd2283dd144bb5b4a7654570576, type: 2}
+  actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  actionMapName: Player
+  lookActionName: Look
 --- !u!1 &1301621233
 GameObject:
   m_ObjectHideFlags: 0

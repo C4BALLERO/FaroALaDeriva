@@ -5,6 +5,8 @@
 //   Guardafaro.controller: umbrales del blend tree a las velocidades reales (caminar/correr) y timeScale
 //                          para que los pies no patinen (los clips se hicieron para 2 y 5 m/s).
 //   Assets/_Game/Scenes/Mar.unity: Plataforma_Provisional_F1-06 + PlayerSpawner (objeto de red de escena).
+//   F1-04: Assets/_Game/Data/Camera/CameraConfig.asset; en Mar, Camara_Previsualizacion pasa a Camara_Jugador
+//          (ThirdPersonCamera, conserva la vista previa hasta el spawn) y Mar_Agua sigue a la cámara (WaterFollowCamera).
 // Idempotente: se puede volver a ejecutar tras MarBuilder (que reconstruye Mar.unity entera).
 // Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Player/PlayerBuilder.cs" --entry "PlayerBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
@@ -12,7 +14,9 @@
 
 using System.IO;
 using System.Linq;
+using FaroALaDeriva.Cameras;
 using FaroALaDeriva.Network;
+using FaroALaDeriva.World;
 using FaroALaDeriva.Player;
 using Fusion;
 using UnityEditor;
@@ -32,6 +36,13 @@ public static class PlayerBuilder
     const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
     const string MarPath = "Assets/_Game/Scenes/Mar.unity";
     const string BootstrapPath = "Assets/_Game/Scenes/Bootstrap.unity";
+    const string CameraDataDir = "Assets/_Game/Data/Camera";
+    const string CameraConfigPath = CameraDataDir + "/CameraConfig.asset";
+    const string PreviewCameraName = "Camara_Previsualizacion"; // la crea MarBuilder
+    const string PlayerCameraName = "Camara_Jugador";
+    const string WaterName = "Mar_Agua";
+    // 2 quads centrales de Mesh_WaterGrid (2,5 m): conserva la paridad del damero de diagonales
+    const float WaterSnapStep = 5f;
 
     static readonly string[] Variants = { "P1_Rojo", "P2_Verde", "P3_Violeta", "P4_Hueso" };
 
@@ -53,8 +64,10 @@ public static class PlayerBuilder
 
         EnsureFolder(DataDir);
         EnsureFolder(PrefabDir);
+        EnsureFolder(CameraDataDir);
 
         var settings = BuildSettings(log);
+        BuildCameraConfig(log);
         TuneController(settings, log);
         var prefab = BuildPrefab(settings, log);
         AssetDatabase.SaveAssets();
@@ -143,6 +156,8 @@ public static class PlayerBuilder
             var anim = root.AddComponent<PlayerAnimator>();
             SetRef(anim, "settings", settings);
 
+            root.AddComponent<PlayerCameraTarget>();
+
             var debug = root.AddComponent<PlayerDebugLog>();
             SetRef(debug, "settings", settings);
 
@@ -198,9 +213,56 @@ public static class PlayerBuilder
         SetRef(spawner, "spawnPoint", spawnPoint.transform);
         SetRef(spawner, "settings", settings);
 
+        SetupCamera(roots, log);
+
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         log.AppendLine("Mar.unity guardada");
+    }
+
+    static void BuildCameraConfig(System.Text.StringBuilder log)
+    {
+        if (AssetDatabase.LoadAssetAtPath<CameraConfig>(CameraConfigPath) != null) return; // conserva el tuning
+        AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<CameraConfig>(), CameraConfigPath);
+        log.AppendLine("CameraConfig creado");
+    }
+
+    // Una sola cámara en Mar: la de previsualización se convierte en la del jugador (misma vista inicial).
+    static void SetupCamera(GameObject[] roots, System.Text.StringBuilder log)
+    {
+        var camGo = roots.FirstOrDefault(r => r.name == PlayerCameraName)
+                    ?? roots.FirstOrDefault(r => r.name == PreviewCameraName);
+        if (camGo == null || camGo.GetComponent<Camera>() == null)
+        {
+            log.AppendLine("AVISO: no hay cámara en Mar (¿falta ejecutar MarBuilder?)");
+            return;
+        }
+        camGo.name = PlayerCameraName;
+        camGo.tag = "MainCamera";
+        var follow = camGo.GetComponent<ThirdPersonCamera>();
+        if (follow == null) follow = camGo.AddComponent<ThirdPersonCamera>(); // sin ??: null falso de Unity
+        SetRef(follow, "config", AssetDatabase.LoadAssetAtPath<CameraConfig>(CameraConfigPath));
+        SetRef(follow, "actions", AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath));
+        log.AppendLine(PlayerCameraName + " con ThirdPersonCamera");
+
+        var extraCams = roots.Where(r => r != camGo).SelectMany(r => r.GetComponentsInChildren<Camera>(true)).ToArray();
+        if (extraCams.Length > 0)
+            log.AppendLine("AVISO: otras cámaras en Mar: " + string.Join(", ", extraCams.Select(c => c.name)));
+
+        var water = roots.FirstOrDefault(r => r.name == WaterName);
+        if (water == null)
+        {
+            log.AppendLine("AVISO: falta " + WaterName + " en Mar");
+            return;
+        }
+        water.isStatic = false; // se mueve con la cámara
+        var waterFollow = water.GetComponent<WaterFollowCamera>();
+        if (waterFollow == null) waterFollow = water.AddComponent<WaterFollowCamera>();
+        SetRef(waterFollow, "followTarget", camGo.transform);
+        var waterSo = new SerializedObject(waterFollow);
+        waterSo.FindProperty("snapStep").floatValue = WaterSnapStep;
+        waterSo.ApplyModifiedPropertiesWithoutUndo();
+        log.AppendLine(WaterName + " con WaterFollowCamera (paso " + WaterSnapStep + " m)");
     }
 
     static void SetRef(Object target, string field, Object value)

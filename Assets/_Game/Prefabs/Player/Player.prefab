@@ -47,6 +47,7 @@ GameObject:
   - component: {fileID: 4467380043927082637}
   - component: {fileID: 5602644169571859287}
   - component: {fileID: 7896385615766814432}
+  - component: {fileID: 3008543560461968879}
   - component: {fileID: 4357406838611099253}
   m_Layer: 0
   m_Name: Player
@@ -94,6 +95,7 @@ MonoBehaviour:
   - {fileID: 4467380043927082637}
   - {fileID: 5602644169571859287}
   - {fileID: 7896385615766814432}
+  - {fileID: 3008543560461968879}
   - {fileID: 4357406838611099253}
   ForceRemoteRenderTimeframe: 0
 --- !u!143 &3724129137960944558
@@ -198,6 +200,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.PlayerAnimator
   settings: {fileID: 11400000, guid: aa3c445e261c45442a59c6e929b2cd90, type: 2}
+--- !u!114 &3008543560461968879
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483506406344559484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a36f412c5d1357d478e5585668fac414, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.PlayerCameraTarget
 --- !u!114 &4357406838611099253
 MonoBehaviour:
   m_ObjectHideFlags: 0
