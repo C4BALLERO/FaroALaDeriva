@@ -58,6 +58,14 @@ MonoBehaviour:
   healthRegenEnabled: 1
   healthRegenPerSecond: 2
   healthRegenDelay: 5
+  soulRespawnDelay: 15
+  soulMoveSpeed: 1.5
+  respawnInvulnerability: 2
+  soulMaterialTemplate: {fileID: 2100000, guid: a108af35f4a0ab049bce9f34dcda863f, type: 2}
+  soulTint: {r: 0.62, g: 0.86, b: 1, a: 0.35}
+  soulEmission: {r: 0.18, g: 0.38, b: 0.5, a: 1}
+  showRespawnCountdown: 1
+  respawnCountdownFormat: Reapareces en {0} s
   editorShowStaminaBar: 1
   editorShowHealthBar: 1
   editorDebugDamageKey: 102

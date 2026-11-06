@@ -25,7 +25,8 @@ namespace FaroALaDeriva.Enemies
         public Vector3 Position => Object.transform.position;
         // Punto al que mirar / golpear (pecho del guardafaros).
         public Vector3 AimPoint => Position + Vector3.up * 0.9f;
-        public bool IsAlive => IsValid && !Health.IsDepleted;
+        // Vivo y fuera del estado Alma (F2-02): un Alma no es objetivo y los que lo perseguían lo sueltan.
+        public bool IsAlive => IsValid && Health.IsAlive;
         public bool IsSwimming => Movement != null && Movement.IsSwimming;
         public IDamageable Damageable => Health;
     }

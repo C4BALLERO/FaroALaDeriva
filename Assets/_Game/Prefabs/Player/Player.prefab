@@ -205,9 +205,12 @@ GameObject:
   - component: {fileID: 8756366904819213475}
   - component: {fileID: 1254746928157871911}
   - component: {fileID: 2671296287858527882}
+  - component: {fileID: 4177408512767504795}
   - component: {fileID: 4467380043927082637}
   - component: {fileID: 5602644169571859287}
   - component: {fileID: 7896385615766814432}
+  - component: {fileID: 2152477045339901963}
+  - component: {fileID: 1888206526167319776}
   - component: {fileID: 3008543560461968879}
   - component: {fileID: 4864103881529024822}
   - component: {fileID: 8986966862835879715}
@@ -258,9 +261,12 @@ MonoBehaviour:
   - {fileID: 6387899506070915477}
   - {fileID: 8756366904819213475}
   - {fileID: 1254746928157871911}
+  - {fileID: 4177408512767504795}
   - {fileID: 4467380043927082637}
   - {fileID: 5602644169571859287}
   - {fileID: 7896385615766814432}
+  - {fileID: 2152477045339901963}
+  - {fileID: 1888206526167319776}
   - {fileID: 3008543560461968879}
   - {fileID: 4864103881529024822}
   - {fileID: 8986966862835879715}
@@ -389,6 +395,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 059dd96e98b77ff4b8a1ae0d2b5806b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.PlayerStats
+--- !u!114 &4177408512767504795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483506406344559484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47b3a2459b92d764581007c325eb0e21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.PlayerLife
+  settings: {fileID: 11400000, guid: aa3c445e261c45442a59c6e929b2cd90, type: 2}
+  _State: 0
 --- !u!114 &4467380043927082637
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -430,6 +450,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b45c31487b33a1f4aab89e872f154d2b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.PlayerAnimator
+  settings: {fileID: 11400000, guid: aa3c445e261c45442a59c6e929b2cd90, type: 2}
+--- !u!114 &2152477045339901963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483506406344559484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c63e603a7b109d341b0ce08eca06f69d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.PlayerSoulVisual
+  settings: {fileID: 11400000, guid: aa3c445e261c45442a59c6e929b2cd90, type: 2}
+--- !u!114 &1888206526167319776
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483506406344559484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de114d5944574164f915e48874a2bb6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.PlayerRespawnCountdown
   settings: {fileID: 11400000, guid: aa3c445e261c45442a59c6e929b2cd90, type: 2}
 --- !u!114 &3008543560461968879
 MonoBehaviour:

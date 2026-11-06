@@ -15,6 +15,9 @@
 //          El PlayerSpawner usa los LighthouseSpawnPoints de Faro_Placeholder (los crea LighthouseBuilder).
 //   F1-08: el prefab lleva PlayerStamina (estamina en red; PlayerMovement nada y la gasta).
 //   F2-01: el prefab lleva PlayerHealth (vida en red, IDamageable) y PlayerStats (fachada de vida + estamina).
+//   F2-02: el prefab lleva PlayerLife (muerte -> Alma -> reaparición), PlayerSoulVisual (cuerpo translúcido) y
+//          PlayerRespawnCountdown (texto provisional). Crea Guardafaro_Alma.mat (Simple Lit transparente, plantilla
+//          que se instancia en runtime) y la asigna a PlayerConfig.soulMaterialTemplate.
 // Idempotente: se puede volver a ejecutar tras MarBuilder (que reconstruye Mar.unity entera).
 // Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Player/PlayerBuilder.cs" --entry "PlayerBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
@@ -43,6 +46,8 @@ public static class PlayerBuilder
     const string PrefabPath = PrefabDir + "/Player.prefab";
     const string CharactersDir = "Assets/_Game/Prefabs/Characters";
     const string ControllerPath = "Assets/_Game/Art/Characters/Guardafaro/Animations/Guardafaro.controller";
+    const string GuardafaroMaterialPath = "Assets/_Game/Art/Characters/Guardafaro/Materials/Guardafaro_P1_Rojo.mat";
+    const string SoulMaterialPath = "Assets/_Game/Art/Characters/Guardafaro/Materials/Guardafaro_Alma.mat";
     const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
     const string MarPath = "Assets/_Game/Scenes/Mar.unity";
     const string BootstrapPath = "Assets/_Game/Scenes/Bootstrap.unity";
@@ -105,8 +110,37 @@ public static class PlayerBuilder
             .ToArray();
         if (settings.visualVariants.Any(v => v == null))
             log.AppendLine("AVISO: falta alguna variante visual en " + CharactersDir);
+        settings.soulMaterialTemplate = BuildSoulMaterial(settings, log);
         EditorUtility.SetDirty(settings);
         return settings;
+    }
+
+    // F2-02: plantilla del Alma, mismo shader que el guardafaros (Simple Lit) pero transparente y con emisión.
+    // Al ser un asset, la variante transparente del shader entra en la build.
+    static Material BuildSoulMaterial(PlayerConfig settings, System.Text.StringBuilder log)
+    {
+        var source = AssetDatabase.LoadAssetAtPath<Material>(GuardafaroMaterialPath);
+        if (source == null)
+        {
+            log.AppendLine("AVISO: falta " + GuardafaroMaterialPath + "; el Alma se hará transparente en runtime");
+            return null;
+        }
+        var material = AssetDatabase.LoadAssetAtPath<Material>(SoulMaterialPath);
+        if (material == null)
+        {
+            material = new Material(source.shader);
+            AssetDatabase.CreateAsset(material, SoulMaterialPath);
+            log.AppendLine("Guardafaro_Alma.mat creado");
+        }
+        material.shader = source.shader;
+        material.SetTexture("_BaseMap", source.GetTexture("_BaseMap"));
+        PlayerSoulVisual.ConfigureTransparent(material);
+        material.SetColor("_BaseColor", settings.soulTint);
+        material.EnableKeyword("_EMISSION");
+        material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        material.SetColor("_EmissionColor", settings.soulEmission);
+        EditorUtility.SetDirty(material);
+        return material;
     }
 
     // Blend tree de Locomotion: umbrales = velocidades reales y timeScale = real / clip.
@@ -218,6 +252,10 @@ public static class PlayerBuilder
             SetRef(health, "settings", settings);
             root.AddComponent<PlayerStats>();
 
+            // F2-02: muerte -> Alma -> reaparición en el faro (requiere vida, estamina y movimiento)
+            var life = root.AddComponent<PlayerLife>();
+            SetRef(life, "settings", settings);
+
             var input = root.AddComponent<PlayerInputProvider>();
             SetRef(input, "actions", AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath));
             SetRef(input, "settings", settings);
@@ -228,6 +266,12 @@ public static class PlayerBuilder
 
             var anim = root.AddComponent<PlayerAnimator>();
             SetRef(anim, "settings", settings);
+
+            // F2-02: cuerpo de Alma (visual local) y cuenta atrás provisional del jugador local
+            var soulVisual = root.AddComponent<PlayerSoulVisual>();
+            SetRef(soulVisual, "settings", settings);
+            var countdown = root.AddComponent<PlayerRespawnCountdown>();
+            SetRef(countdown, "settings", settings);
 
             root.AddComponent<PlayerCameraTarget>();
 

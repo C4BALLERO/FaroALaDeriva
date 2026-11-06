@@ -169,6 +169,32 @@ namespace FaroALaDeriva.Player
         [Tooltip("Segundos sin recibir daño antes de empezar a regenerar.")]
         [Min(0f)] public float healthRegenDelay = 5f;
 
+        [Header("Muerte: estado Alma (F2-02)")]
+        [Tooltip("Segundos como Alma antes de reaparecer en su punto del faro (GDD: 15).")]
+        [Min(0f)] public float soulRespawnDelay = 15f;
+
+        [Tooltip("Velocidad del Alma (m/s): se mueve despacio, sin correr ni saltar; en el agua flota sin gastar estamina.")]
+        [Min(0f)] public float soulMoveSpeed = 1.5f;
+
+        [Tooltip("Segundos sin recibir daño tras reaparecer (margen frente a ecos cerca del faro).")]
+        [Min(0f)] public float respawnInvulnerability = 2f;
+
+        [Tooltip("Material de plantilla del Alma (transparente). Se instancia en runtime por jugador y toma la " +
+                 "textura del modelo. Vacío = se copia el material del modelo y se hace transparente en runtime.")]
+        public Material soulMaterialTemplate;
+
+        [Tooltip("Color del Alma (multiplica la textura). La transparencia es el alfa.")]
+        public Color soulTint = new Color(0.62f, 0.86f, 1f, 0.35f);
+
+        [Tooltip("Brillo propio del Alma (emisión): se ve de noche.")]
+        [ColorUsage(false, true)] public Color soulEmission = new Color(0.18f, 0.38f, 0.5f, 1f);
+
+        [Tooltip("Texto provisional (OnGUI) con la cuenta atrás del jugador local hasta que exista la HUD (@ui).")]
+        public bool showRespawnCountdown = true;
+
+        [Tooltip("Formato del texto de cuenta atrás. {0} = segundos que faltan (redondeado hacia arriba).")]
+        public string respawnCountdownFormat = "Reapareces en {0} s";
+
         [Header("Solo editor (pruebas de red)")]
         [Tooltip("Barra de estamina de depuración (OnGUI) del jugador local. No es la HUD.")]
         public bool editorShowStaminaBar = true;

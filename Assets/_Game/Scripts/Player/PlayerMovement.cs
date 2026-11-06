@@ -10,6 +10,8 @@ namespace FaroALaDeriva.Player
     // Nado: el agua es la altura de gameplay del mar (SeaWaves) en el tiempo del tick, la misma en host y
     // clientes (también al re-simular). En el agua flota con un muelle hacia swimFloatDepth, se mueve lento
     // y gasta estamina (PlayerStamina); agotado se hunde y vuelve a su punto del faro.
+    // Alma (PlayerLife, F2-02): se mueve despacio (soulMoveSpeed), sin correr ni saltar; en el agua flota
+    // sin gastar estamina ni agotarse. El estado lo cambia el host; el cliente dueño lo lee al predecir.
     [RequireComponent(typeof(NetworkCharacterController), typeof(PlayerStamina))]
     public class PlayerMovement : NetworkBehaviour
     {
@@ -51,6 +53,7 @@ namespace FaroALaDeriva.Player
         private PlayerPlatformRider _platformRider;
         private PlayerIdentity _identity;
         private PlayerStamina _stamina;
+        private PlayerLife _life;
         private ChangeDetector _changes;
         private PropertyReader<int> _jumpCountReader;
 
@@ -61,6 +64,7 @@ namespace FaroALaDeriva.Player
             _platformRider = GetComponent<PlayerPlatformRider>();
             _identity = GetComponent<PlayerIdentity>();
             _stamina = GetComponent<PlayerStamina>();
+            _life = GetComponent<PlayerLife>();
         }
 
         public override void Spawned()
@@ -103,23 +107,28 @@ namespace FaroALaDeriva.Player
 
             var depth = SeaDepth();
             UpdateSwimState(depth);
+            var soul = _life != null && _life.IsSoul;
 
             if (IsSwimming)
             {
-                Swim(move, amount, depth);
+                Swim(move, amount, depth, soul);
+            }
+            else if (soul)
+            {
+                // Alma: ni gasta ni recupera estamina (se llena al reaparecer), sin correr ni saltar.
+                WalkAtSpeed(move, amount, settings.soulMoveSpeed, false);
             }
             else
             {
                 _stamina.Simulate(0f);
                 var running = hasInput && input.Buttons.IsSet(PlayerButton.Sprint);
-                Walk(move, amount, running, pressed.IsSet(PlayerButton.Jump));
+                WalkAtSpeed(move, amount, running ? settings.runSpeed : settings.walkSpeed, pressed.IsSet(PlayerButton.Jump));
             }
             CheckFallReset();
         }
 
-        private void Walk(Vector3 move, float amount, bool running, bool jumpPressed)
+        private void WalkAtSpeed(Vector3 move, float amount, float targetSpeed, bool jumpPressed)
         {
-            var targetSpeed = running ? settings.runSpeed : settings.walkSpeed;
             // Con stick analógico, la velocidad máxima escala con la inclinación.
             _ncc.maxSpeed = targetSpeed * amount;
 
@@ -159,12 +168,16 @@ namespace FaroALaDeriva.Player
             }
         }
 
-        private void Swim(Vector3 move, float amount, float depth)
+        private void Swim(Vector3 move, float amount, float depth, bool soul)
         {
             var moving = amount > IdleInputThreshold;
-            _stamina.Simulate(settings.swimStaminaDrain * (moving ? 1f : settings.swimIdleDrainFactor));
+            if (!soul)
+            {
+                _stamina.Simulate(settings.swimStaminaDrain * (moving ? 1f : settings.swimIdleDrainFactor));
+            }
 
-            var exhausted = _stamina.IsDepleted;
+            // El Alma flota sin agotarse (no gasta estamina).
+            var exhausted = !soul && _stamina.IsDepleted;
             if (exhausted)
             {
                 if (!ExhaustedTimer.IsRunning)
@@ -194,7 +207,12 @@ namespace FaroALaDeriva.Player
                     -settings.buoyancyMaxSpeed, settings.buoyancyMaxSpeed);
             var vertical = Mathf.MoveTowards(_ncc.Velocity.y, targetVertical, settings.buoyancyAcceleration * Runner.DeltaTime);
 
-            var speed = (exhausted ? settings.exhaustedSwimSpeed : settings.swimSpeed) * amount;
+            var maxSpeed = exhausted ? settings.exhaustedSwimSpeed : settings.swimSpeed;
+            if (soul)
+            {
+                maxSpeed = Mathf.Min(maxSpeed, settings.soulMoveSpeed);
+            }
+            var speed = maxSpeed * amount;
             SwimMove(move, speed, vertical);
         }
 
@@ -244,7 +262,7 @@ namespace FaroALaDeriva.Player
 
         // Vuelve a su punto del faro con la pose del faro en este tick
         // (determinista: el cliente lo predice igual que el host).
-        // Pública para PlayerHealth (vida a 0): llamarla solo desde la simulación (host o tick predicho).
+        // Pública para PlayerLife (reaparición tras el Alma): llamarla solo desde la simulación (host o tick predicho).
         public void ReturnToSpawn(string reason)
         {
             var position = SpawnPosition;

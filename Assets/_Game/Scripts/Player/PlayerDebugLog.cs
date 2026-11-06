@@ -10,6 +10,7 @@ namespace FaroALaDeriva.Player
     // dueño es la primera predicción; si coincide con la del host en el mismo tick, no hubo error de predicción.
     // F1-08: añade nado y estamina, y una barra de estamina OnGUI del jugador local (no es la HUD, que es de @ui).
     // F2-01: añade la vida (barra encima de la de estamina) y una tecla de depuración que daña al jugador local.
+    // F2-02: añade el estado Alma a los registros y a la barra de vida.
     public class PlayerDebugLog : NetworkBehaviour, IAfterTick
     {
         [SerializeField] private PlayerConfig settings;
@@ -30,7 +31,8 @@ namespace FaroALaDeriva.Player
             var health = GetComponent<PlayerHealth>();
             Debug.Log($"[PlayerTick][{peer}] {Object.InputAuthority} tick={Runner.Tick.Raw} pos={transform.position.ToString("F4")} " +
                       $"nadando={movement.IsSwimming} estamina={(stamina != null ? stamina.Stamina : -1f):F2} " +
-                      $"vida={(health != null ? health.Health : -1f):F2}");
+                      $"vida={(health != null ? health.Health : -1f):F2} " +
+                      $"alma={(GetComponent<PlayerLife>() is PlayerLife life && life.IsSoul)}");
         }
 #else
         void IAfterTick.AfterTick() { }
@@ -57,7 +59,8 @@ namespace FaroALaDeriva.Player
                       $"speed={movement.HorizontalSpeed:F2} grounded={movement.IsGrounded} saltos={movement.JumpCount} " +
                       $"plataforma={platform} nadando={movement.IsSwimming} " +
                       $"estamina={(GetComponent<PlayerStamina>() is PlayerStamina s ? s.Stamina : -1f):F1} " +
-                      $"vida={(GetComponent<PlayerHealth>() is PlayerHealth h ? h.Health : -1f):F1}");
+                      $"vida={(GetComponent<PlayerHealth>() is PlayerHealth h ? h.Health : -1f):F1} " +
+                      $"alma={(GetComponent<PlayerLife>() is PlayerLife l && l.IsSoul)}");
         }
 
         // Tecla de depuración: daña al jugador local (PlayerHealth.DebugDamage lo manda al host).
@@ -97,7 +100,10 @@ namespace FaroALaDeriva.Player
             {
                 var color = health.IsInvulnerable ? new Color(1f, 1f, 1f) : new Color(0.85f, 0.25f, 0.25f);
                 var rect = new Rect(margin, Screen.height - 2f * height - margin - gap, width, height);
-                DrawBar(rect, health.Normalized, color, $"[debug] Vida {health.Health:F0} ({settings.editorDebugDamageKey}: daño)");
+                var soul = GetComponent<PlayerLife>() is PlayerLife life && life.IsSoul;
+                DrawBar(rect, health.Normalized, color, soul
+                    ? "[debug] Alma"
+                    : $"[debug] Vida {health.Health:F0} ({settings.editorDebugDamageKey}: daño)");
             }
         }
 

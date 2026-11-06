@@ -50,6 +50,17 @@ namespace FaroALaDeriva.Player
             }
         }
 
+        // Llena la estamina (reaparición tras el Alma). Solo host.
+        public void Refill()
+        {
+            if (!HasStateAuthority)
+            {
+                return;
+            }
+            Stamina = settings.maxStamina;
+            RegenDelay = default;
+        }
+
         public override void Render()
         {
             foreach (var change in _changes.DetectChanges(this))

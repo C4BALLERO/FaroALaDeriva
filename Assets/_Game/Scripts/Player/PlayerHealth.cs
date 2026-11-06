@@ -7,9 +7,9 @@ namespace FaroALaDeriva.Player
 {
     // Vida del guardafaros (0..max, GDD: 100). Solo el host (StateAuthority) la cambia; los clientes la leen
     // (no se predice: el cliente dueño ve el daño cuando llega el estado del host).
-    // Daño con invulnerabilidad breve tras cada golpe, regeneración lenta opcional y, a 0, vuelta al faro
-    // con la vida llena (provisional: F2-02 sustituye OnHealthDepleted por el estado Alma).
-    [RequireComponent(typeof(PlayerMovement))]
+    // Daño con invulnerabilidad breve tras cada golpe y regeneración lenta opcional. A 0 el jugador cae
+    // como Alma (PlayerLife, F2-02): la vida se queda a 0 sin regenerar hasta que PlayerLife lo reaparece
+    // y llama a RestoreFull.
     public class PlayerHealth : NetworkBehaviour, IDamageable
     {
         [SerializeField] private PlayerConfig settings;
@@ -35,16 +35,19 @@ namespace FaroALaDeriva.Player
         public bool IsDepleted => Health <= 0f;
         public bool IsInvulnerable => Object != null && Object.IsValid && !Invulnerability.ExpiredOrNotRunning(Runner);
 
-        public bool CanReceiveDamage => Object != null && Object.IsValid && !IsDepleted && !IsInvulnerable;
+        // Vivo: con vida y fuera del estado Alma (objetivo válido para los ecos).
+        public bool IsAlive => Object != null && Object.IsValid && !IsDepleted && (_life == null || !_life.IsSoul);
 
-        private PlayerMovement _movement;
+        public bool CanReceiveDamage => IsAlive && !IsInvulnerable;
+
+        private PlayerLife _life;
         private ChangeDetector _changes;
         private PropertyReader<int> _damageCountReader;
         private PropertyReader<int> _depletedCountReader;
 
         private void Awake()
         {
-            _movement = GetComponent<PlayerMovement>();
+            _life = GetComponent<PlayerLife>();
         }
 
         public override void Spawned()
@@ -84,11 +87,11 @@ namespace FaroALaDeriva.Player
             return true;
         }
 
-        // Cura (> 0) hasta el máximo. Solo host. Devuelve true si cambió la vida.
+        // Cura (> 0) hasta el máximo. Solo host. Devuelve true si cambió la vida. Al Alma no se le cura.
         public bool Heal(float amount)
         {
             if (Object == null || !Object.IsValid || !HasStateAuthority || !(amount > 0f)
-                || IsDepleted || Health >= settings.maxHealth)
+                || !IsAlive || Health >= settings.maxHealth)
             {
                 return false;
             }
@@ -96,23 +99,42 @@ namespace FaroALaDeriva.Player
             return true;
         }
 
-        // Único punto de "vida a 0". Provisional hasta F2-02 (muerte y estado Alma):
-        // vuelve a su punto del faro con la vida llena.
+        // Único punto de "vida a 0": cae como Alma (PlayerLife). La vida se queda a 0 hasta reaparecer.
         private void OnHealthDepleted(DamageSource source)
         {
+            Health = 0f;
             DepletedCount++;
-            Debug.Log($"[PlayerHealth] {Object.InputAuthority} sin vida ({source}): vuelve al faro con la vida llena (tick {Runner.Tick.Raw}).");
-            _movement.ReturnToSpawn("sin vida");
+            RegenDelay = default;
+            Invulnerability = default;
+            if (_life != null)
+            {
+                _life.EnterSoul(source);
+            }
+            else
+            {
+                Debug.LogError("[PlayerHealth] Falta PlayerLife: el jugador se queda sin vida y sin reaparecer.", this);
+            }
+        }
+
+        // Host: vida llena al reaparecer (lo llama PlayerLife), con un margen de invulnerabilidad.
+        public void RestoreFull()
+        {
+            if (Object == null || !Object.IsValid || !HasStateAuthority)
+            {
+                return;
+            }
             Health = settings.maxHealth;
             RegenDelay = default;
-            // La invulnerabilidad del golpe sigue activa: margen al reaparecer.
+            Invulnerability = settings.respawnInvulnerability > 0f
+                ? TickTimer.CreateFromSeconds(Runner, settings.respawnInvulnerability)
+                : default;
         }
 
         // ---------- Regeneración (host) ----------
 
         public override void FixedUpdateNetwork()
         {
-            if (!HasStateAuthority || !settings.healthRegenEnabled || IsDepleted || Health >= settings.maxHealth
+            if (!HasStateAuthority || !settings.healthRegenEnabled || !IsAlive || Health >= settings.maxHealth
                 || !RegenDelay.ExpiredOrNotRunning(Runner))
             {
                 return;
