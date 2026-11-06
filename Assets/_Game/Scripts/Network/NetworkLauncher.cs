@@ -83,6 +83,18 @@ namespace FaroALaDeriva.Network
 #if UNITY_EDITOR
         private void Update()
         {
+            // Solo editor: partida sin conexión al darle a Play (pruebas de gameplay sin Photon Cloud).
+            if (settings != null
+                && settings.editorStartOfflineOnPlay
+                && State == LauncherState.Idle
+                && !_offlineAutoStarted
+                && !MppmJoinSessionCommand.IsVirtualInstance)
+            {
+                _offlineAutoStarted = true;
+                StartOfflineTest();
+                return;
+            }
+
             // Solo editor: el clon de MPPM se une a la sala que creó el editor principal.
             if (settings != null
                 && settings.editorAutoJoinMppmClones
@@ -94,6 +106,33 @@ namespace FaroALaDeriva.Network
                 JoinGame(code);
             }
         }
+#endif
+
+#if UNITY_EDITOR
+        private bool _offlineAutoStarted;
+
+        // Solo editor: partida local sin conexión (GameMode.Single, sin Photon Cloud). Este runner es a la vez
+        // servidor y único jugador: sirve para probar la lógica del host. No prueba la red (clientes, predicción).
+        public async void StartOfflineTest()
+        {
+            if (State != LauncherState.Idle || !HasSettings() || !TryGetGameSceneInfo(out var sceneInfo))
+            {
+                return;
+            }
+            SetState(LauncherState.Connecting);
+            SetStatus("Partida sin conexión (prueba de editor)...");
+            var result = await StartRunner(GameMode.Single, OfflineSessionName, sceneInfo);
+            if (result.Ok)
+            {
+                EnterSession(OfflineSessionName);
+            }
+            else
+            {
+                FailToMenu(result);
+            }
+        }
+
+        private const string OfflineSessionName = "OFFLINE";
 #endif
 
         // Crea una partida como anfitrión con un código nuevo y carga la escena de juego.

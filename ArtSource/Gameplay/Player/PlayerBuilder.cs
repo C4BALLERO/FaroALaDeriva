@@ -14,6 +14,7 @@
 //          (ZTest Always por material de instancia en PlayerNameLabel: UI/Default no deja guardarlo en un .mat).
 //          El PlayerSpawner usa los LighthouseSpawnPoints de Faro_Placeholder (los crea LighthouseBuilder).
 //   F1-08: el prefab lleva PlayerStamina (estamina en red; PlayerMovement nada y la gasta).
+//   F2-01: el prefab lleva PlayerHealth (vida en red, IDamageable) y PlayerStats (fachada de vida + estamina).
 // Idempotente: se puede volver a ejecutar tras MarBuilder (que reconstruye Mar.unity entera).
 // Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Player/PlayerBuilder.cs" --entry "PlayerBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
@@ -211,6 +212,11 @@ public static class PlayerBuilder
 
             var movement = root.AddComponent<PlayerMovement>();
             SetRef(movement, "settings", settings);
+
+            // F2-01: vida en red (requiere PlayerMovement para volver al faro a 0) y fachada de estadísticas
+            var health = root.AddComponent<PlayerHealth>();
+            SetRef(health, "settings", settings);
+            root.AddComponent<PlayerStats>();
 
             var input = root.AddComponent<PlayerInputProvider>();
             SetRef(input, "actions", AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath));

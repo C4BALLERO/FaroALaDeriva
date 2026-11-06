@@ -244,7 +244,8 @@ namespace FaroALaDeriva.Player
 
         // Vuelve a su punto del faro con la pose del faro en este tick
         // (determinista: el cliente lo predice igual que el host).
-        private void ReturnToSpawn(string reason)
+        // Pública para PlayerHealth (vida a 0): llamarla solo desde la simulación (host o tick predicho).
+        public void ReturnToSpawn(string reason)
         {
             var position = SpawnPosition;
             var rotation = transform.rotation;

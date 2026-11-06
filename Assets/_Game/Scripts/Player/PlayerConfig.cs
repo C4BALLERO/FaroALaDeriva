@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace FaroALaDeriva.Player
 {
@@ -152,9 +153,34 @@ namespace FaroALaDeriva.Player
         [Tooltip("Profundidad de los pies a la que, agotado, vuelve a su punto del faro aunque no haya pasado el tiempo.")]
         [Min(0f)] public float exhaustedReturnDepth = 2.6f;
 
+        [Header("Vida")]
+        [Tooltip("Vida máxima (GDD: 100).")]
+        [Min(1f)] public float maxHealth = 100f;
+
+        [Tooltip("Segundos sin recibir más daño tras un golpe (varios golpes del mismo tick no se suman). 0 = sin invulnerabilidad.")]
+        [Min(0f)] public float damageInvulnerability = 0.5f;
+
+        [Tooltip("Regeneración lenta de vida (el GDD no la define: desactivable).")]
+        public bool healthRegenEnabled = true;
+
+        [Tooltip("Vida que se recupera por segundo.")]
+        [Min(0f)] public float healthRegenPerSecond = 2f;
+
+        [Tooltip("Segundos sin recibir daño antes de empezar a regenerar.")]
+        [Min(0f)] public float healthRegenDelay = 5f;
+
         [Header("Solo editor (pruebas de red)")]
         [Tooltip("Barra de estamina de depuración (OnGUI) del jugador local. No es la HUD.")]
         public bool editorShowStaminaBar = true;
+
+        [Tooltip("Barra de vida de depuración (OnGUI) del jugador local, sobre la de estamina. No es la HUD.")]
+        public bool editorShowHealthBar = true;
+
+        [Tooltip("Tecla de depuración que daña al jugador local (pasa por el host). None = desactivada.")]
+        public Key editorDebugDamageKey = Key.F9;
+
+        [Tooltip("Daño que hace la tecla de depuración.")]
+        [Min(0f)] public float editorDebugDamageAmount = 25f;
 
         [Tooltip("Input automático (círculo o ruta) para probar el movimiento en red sin teclado.")]
         public EditorAutoMoveMode editorAutoMove = EditorAutoMoveMode.Off;

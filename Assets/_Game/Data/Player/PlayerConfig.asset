@@ -53,7 +53,15 @@ MonoBehaviour:
   exhaustedSinkSpeed: 0.4
   exhaustedReturnDelay: 4
   exhaustedReturnDepth: 2.6
+  maxHealth: 100
+  damageInvulnerability: 0.5
+  healthRegenEnabled: 1
+  healthRegenPerSecond: 2
+  healthRegenDelay: 5
   editorShowStaminaBar: 1
+  editorShowHealthBar: 1
+  editorDebugDamageKey: 102
+  editorDebugDamageAmount: 25
   editorAutoMove: 0
   editorAutoMovePattern: 0
   editorAutoWaypoints:

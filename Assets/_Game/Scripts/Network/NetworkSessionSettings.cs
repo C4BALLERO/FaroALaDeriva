@@ -29,5 +29,9 @@ namespace FaroALaDeriva.Network
         [Header("Solo editor (pruebas)")]
         [Tooltip("Con Multiplayer Play Mode: los clones se unen solos a la sala que cree el editor principal.")]
         public bool editorAutoJoinMppmClones = true;
+
+        [Tooltip("Al darle a Play en el editor principal se arranca una partida sin conexión (GameMode.Single), " +
+                 "sin pasar por el menú. Para probar gameplay sin internet; no prueba la red.")]
+        public bool editorStartOfflineOnPlay = false;
     }
 }

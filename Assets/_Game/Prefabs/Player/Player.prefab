@@ -203,6 +203,8 @@ GameObject:
   - component: {fileID: 4356817975992214608}
   - component: {fileID: 6387899506070915477}
   - component: {fileID: 8756366904819213475}
+  - component: {fileID: 1254746928157871911}
+  - component: {fileID: 2671296287858527882}
   - component: {fileID: 4467380043927082637}
   - component: {fileID: 5602644169571859287}
   - component: {fileID: 7896385615766814432}
@@ -255,6 +257,7 @@ MonoBehaviour:
   - {fileID: 4356817975992214608}
   - {fileID: 6387899506070915477}
   - {fileID: 8756366904819213475}
+  - {fileID: 1254746928157871911}
   - {fileID: 4467380043927082637}
   - {fileID: 5602644169571859287}
   - {fileID: 7896385615766814432}
@@ -360,6 +363,32 @@ MonoBehaviour:
       Raw: 0
     Behaviour: 0
   _SpawnPosition: {x: 0, y: 0, z: 0}
+--- !u!114 &1254746928157871911
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483506406344559484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9616bb991924d914a9d505fbe68a1b1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.PlayerHealth
+  settings: {fileID: 11400000, guid: aa3c445e261c45442a59c6e929b2cd90, type: 2}
+  _Health: 0
+--- !u!114 &2671296287858527882
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483506406344559484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 059dd96e98b77ff4b8a1ae0d2b5806b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.PlayerStats
 --- !u!114 &4467380043927082637
 MonoBehaviour:
   m_ObjectHideFlags: 0
