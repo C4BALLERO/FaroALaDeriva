@@ -35,7 +35,42 @@ MonoBehaviour:
   defaultNameFormat: Guardafaro {0}
   spawnClearance: 0.02
   fallResetHeight: -15
+  swimSpeed: 2
+  swimAcceleration: 8
+  swimBraking: 3
+  swimEnterDepth: 1
+  swimExitDepth: 0.7
+  swimFloatDepth: 1.3
+  buoyancyStiffness: 4
+  buoyancyMaxSpeed: 2
+  buoyancyAcceleration: 25
+  maxStamina: 100
+  swimStaminaDrain: 5
+  swimIdleDrainFactor: 0.5
+  staminaRegen: 15
+  staminaRegenDelay: 1
+  exhaustedSwimSpeed: 1
+  exhaustedSinkSpeed: 0.4
+  exhaustedReturnDelay: 4
+  exhaustedReturnDepth: 2.6
+  editorShowStaminaBar: 1
   editorAutoMove: 0
+  editorAutoMovePattern: 0
+  editorAutoWaypoints:
+  - position: {x: -3.54, y: 3.54}
+    waitSeconds: 0
+  - position: {x: 3.54, y: 3.54}
+    waitSeconds: 0
+  - position: {x: 3.54, y: -3.54}
+    waitSeconds: 0
+  - position: {x: 11.31, y: -11.31}
+    waitSeconds: 5
+  - position: {x: 7.07, y: -7.07}
+    waitSeconds: 0
+  - position: {x: 3.54, y: -3.54}
+    waitSeconds: 10
+  - position: {x: 11.31, y: -11.31}
+    waitSeconds: 60
   editorAutoMoveTurnsPerSecond: 0.25
   editorAutoSprint: 0
   editorAutoJumpInterval: 3

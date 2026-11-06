@@ -31,6 +31,11 @@ namespace FaroALaDeriva.World
         // Sin material registrado el mar es plano (altura 0).
         public static bool IsConfigured { get; private set; }
 
+        // Solo visual: si el shader va con el tiempo de red y cuál fue el último publicado (s).
+        // Sirve para medir el agua tal como se dibuja (p. ej. que la cámara no se meta bajo las olas).
+        public static bool HasShaderTime { get; private set; }
+        public static double ShaderTime { get; private set; }
+
         // Lee las olas del material del agua (mismas fórmulas que WaveHeight del shader).
         public static void Configure(Material water)
         {
@@ -73,12 +78,15 @@ namespace FaroALaDeriva.World
         {
             Shader.SetGlobalFloat(SeaTimeId, (float)seaTime);
             Shader.SetGlobalFloat(SeaTimeOverrideId, 1f);
+            ShaderTime = seaTime;
+            HasShaderTime = true;
         }
 
         // Vuelve al reloj local del shader (_Time.y): sin red o al salir de Play.
         public static void ReleaseShaderTime()
         {
             Shader.SetGlobalFloat(SeaTimeOverrideId, 0f);
+            HasShaderTime = false;
         }
 
         // w = (dir X, dir Z, amplitud m, longitud m), igual que en el shader.

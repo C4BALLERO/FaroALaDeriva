@@ -201,6 +201,7 @@ GameObject:
   - component: {fileID: 3724129137960944558}
   - component: {fileID: 5466882398995249771}
   - component: {fileID: 4356817975992214608}
+  - component: {fileID: 6387899506070915477}
   - component: {fileID: 8756366904819213475}
   - component: {fileID: 4467380043927082637}
   - component: {fileID: 5602644169571859287}
@@ -252,6 +253,7 @@ MonoBehaviour:
   NetworkedBehaviours:
   - {fileID: 5466882398995249771}
   - {fileID: 4356817975992214608}
+  - {fileID: 6387899506070915477}
   - {fileID: 8756366904819213475}
   - {fileID: 4467380043927082637}
   - {fileID: 5602644169571859287}
@@ -323,6 +325,20 @@ MonoBehaviour:
     _length: 0
     _data:
       Data: 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+--- !u!114 &6387899506070915477
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483506406344559484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b858b09358b122148885ee019631c081, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.PlayerStamina
+  settings: {fileID: 11400000, guid: aa3c445e261c45442a59c6e929b2cd90, type: 2}
+  _Stamina: 0
 --- !u!114 &8756366904819213475
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -337,6 +353,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.PlayerMovement
   settings: {fileID: 11400000, guid: aa3c445e261c45442a59c6e929b2cd90, type: 2}
   _JumpCount: 0
+  _IsSwimming:
+    RawValue: 0
   _SpawnPointsId:
     Object:
       Raw: 0

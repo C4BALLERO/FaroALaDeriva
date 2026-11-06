@@ -13,6 +13,8 @@
 //       (P1 delante de la puerta, el resto cada 90°), mirando hacia la torre, + LighthouseSpawnPoints en la raíz.
 //       Borra el SpawnPoint_Faro de mundo (F1-03/F1-06) y asigna los puntos al PlayerSpawner si existe.
 //     - Mar_Agua con SeaSurface (olas de gameplay y _SeaTime de red).
+//     - F1-08: rampa placeholder para subir desde el agua (cara 3, a 135°: entre P4 y P1) con un hueco en el
+//       borde y en la barrera invisible. Hija del faro: balancea con él y los jugadores se enganchan a ella.
 // El modelo definitivo vendrá de @personajes/@mundo: este solo da forma, escala y colliders.
 // Idempotente. Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Lighthouse/LighthouseBuilder.cs" --entry "LighthouseBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
@@ -76,6 +78,13 @@ public static class LighthouseBuilder
     // Ángulo (yaw desde +Z) de cada hueco: P1 delante de la puerta (-Z), luego -X, +Z y +X
     static readonly float[] SpawnAngles = { 180f, 270f, 0f, 90f };
     static readonly string[] SpawnSlotNames = { "P1_Rojo", "P2_Verde", "P3_Violeta", "P4_Hueso" };
+    // Rampa de subida desde el agua (F1-08). Cara diagonal (sin punto de aparición delante).
+    // Pendiente 33° + inclinación máxima del faro (3°) < slopeLimit del CharacterController (45°).
+    // Baja hasta -2,1 m (pivote = nivel medio del mar): el nadador flota con los pies a ~1,3 m bajo la ola
+    // (±0,4 m de ola y subida del faro) y siempre la encuentra a la altura de los pies o por encima.
+    const int RampSide = 3;
+    const float RampGap = 1.8f, RampWidth = 1.6f, RampThickness = 0.3f;
+    const float RampSlopeDegrees = 33f, RampBottom = -2.1f;
 
     public static string Run()
     {
@@ -170,17 +179,23 @@ public static class LighthouseBuilder
         var rail = new GameObject("Borde").transform;
         rail.SetParent(floor, false);
         var railCenter = DeckApothem - RailThickness * 0.5f;
+        var barrierCenter = DeckApothem - BarrierThickness * 0.5f;
         for (var i = 0; i < Sides; i++)
         {
-            Panel($"Borde_{i}", rail, i, railCenter, SideLength(railCenter) + RailThickness, RailHeight, RailThickness,
-                DeckTop, 0f, wood);
-            var barrierCenter = DeckApothem - BarrierThickness * 0.5f;
-            var barrier = Panel($"Barrera_{i}", rail, i, barrierCenter, SideLength(barrierCenter) + BarrierThickness,
-                BarrierHeight, BarrierThickness, DeckTop, 0f, null);
-            Object.DestroyImmediate(barrier.GetComponent<MeshRenderer>());
-            Object.DestroyImmediate(barrier.GetComponent<MeshFilter>());
-            barrier.layer = BarrierLayer;
+            // En la cara de la rampa, borde y barrera se parten en dos con un hueco en medio
+            var gap = i == RampSide ? RampGap : 0f;
+            foreach (var (length, tangent, suffix) in Segments(SideLength(railCenter) + RailThickness, gap))
+                Panel($"Borde_{i}{suffix}", rail, i, railCenter, length, RailHeight, RailThickness, DeckTop, tangent, wood);
+            foreach (var (length, tangent, suffix) in Segments(SideLength(barrierCenter) + BarrierThickness, gap))
+            {
+                var barrier = Panel($"Barrera_{i}{suffix}", rail, i, barrierCenter, length, BarrierHeight,
+                    BarrierThickness, DeckTop, tangent, null);
+                Object.DestroyImmediate(barrier.GetComponent<MeshRenderer>());
+                Object.DestroyImmediate(barrier.GetComponent<MeshFilter>());
+                barrier.layer = BarrierLayer;
+            }
         }
+        BuildRamp(floor, wood, log);
 
         // Torre (piso 1): muros con el hueco de la puerta, franja y tejado
         var tower = new GameObject("Torre_Piso1").transform;
@@ -268,6 +283,43 @@ public static class LighthouseBuilder
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         log.AppendLine("Mar.unity guardada");
+    }
+
+    // Tramos de una cara: entera sin hueco, o dos mitades a los lados de un hueco centrado de 'gap' m.
+    static IEnumerable<(float length, float tangent, string suffix)> Segments(float fullLength, float gap)
+    {
+        if (gap <= 0f)
+        {
+            yield return (fullLength, 0f, "");
+            yield break;
+        }
+        var segment = (fullLength - gap) * 0.5f;
+        var offset = (gap + segment) * 0.5f;
+        yield return (segment, -offset, "_A");
+        yield return (segment, offset, "_B");
+    }
+
+    // Rampa placeholder (caja inclinada) desde el borde de la cubierta hasta bajo el agua, en la cara RampSide.
+    static void BuildRamp(Transform floor, Material material, System.Text.StringBuilder log)
+    {
+        var slope = RampSlopeDegrees * Mathf.Deg2Rad;
+        var drop = DeckTop - RampBottom;
+        var length = drop / Mathf.Sin(slope);
+        var run = drop / Mathf.Tan(slope);
+        // En el marco de la cara (Z hacia fuera): centro de la cara de arriba y su normal
+        var topMid = new Vector3(0f, DeckTop - drop * 0.5f, DeckApothem + run * 0.5f);
+        var normal = new Vector3(0f, Mathf.Cos(slope), Mathf.Sin(slope));
+        var side = Quaternion.Euler(0f, RampSide * 360f / Sides, 0f);
+
+        var ramp = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        ramp.name = "Rampa_Agua";
+        ramp.transform.SetParent(floor, false);
+        ramp.transform.localPosition = side * (topMid - normal * (RampThickness * 0.5f));
+        // +X local = ancho, +Y = normal, +Z = bajando hacia fuera
+        ramp.transform.localRotation = side * Quaternion.Euler(RampSlopeDegrees, 0f, 0f);
+        ramp.transform.localScale = new Vector3(RampWidth, RampThickness, length);
+        ramp.GetComponent<MeshRenderer>().sharedMaterial = material;
+        log.AppendLine($"Rampa_Agua: cara {RampSide}, {RampSlopeDegrees}°, de {DeckTop} a {RampBottom} m, sale {run:F2} m del borde");
     }
 
     // Caja en la cara 'side' del octógono (cara 0 hacia +Z), a 'radial' m del centro, desplazada 'tangent' m a lo largo de la cara

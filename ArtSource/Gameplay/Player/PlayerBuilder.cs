@@ -13,6 +13,7 @@
 //          PlayerNameLabel con la etiqueta "NameLabel" (Canvas World Space + Text + Outline) dentro de Visual
 //          (ZTest Always por material de instancia en PlayerNameLabel: UI/Default no deja guardarlo en un .mat).
 //          El PlayerSpawner usa los LighthouseSpawnPoints de Faro_Placeholder (los crea LighthouseBuilder).
+//   F1-08: el prefab lleva PlayerStamina (estamina en red; PlayerMovement nada y la gasta).
 // Idempotente: se puede volver a ejecutar tras MarBuilder (que reconstruye Mar.unity entera).
 // Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Player/PlayerBuilder.cs" --entry "PlayerBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
@@ -203,6 +204,10 @@ public static class PlayerBuilder
             // F1-07: hueco y nombre en red (antes del resto: PlayerVisual y PlayerNameLabel lo requieren)
             var identity = root.AddComponent<PlayerIdentity>();
             SetRef(identity, "settings", settings);
+
+            // F1-08: estamina en red (antes de PlayerMovement, que la requiere y la simula en su tick)
+            var stamina = root.AddComponent<PlayerStamina>();
+            SetRef(stamina, "settings", settings);
 
             var movement = root.AddComponent<PlayerMovement>();
             SetRef(movement, "settings", settings);

@@ -5,24 +5,32 @@ using UnityEngine;
 
 namespace FaroALaDeriva.Player
 {
-    // Movimiento en 3ª persona del guardafaros: caminar, correr y saltar.
+    // Movimiento en 3ª persona del guardafaros: caminar, correr, saltar y nadar.
     // Host autoritativo con predicción del cliente dueño (NetworkCharacterController).
-    [RequireComponent(typeof(NetworkCharacterController))]
+    // Nado: el agua es la altura de gameplay del mar (SeaWaves) en el tiempo del tick, la misma en host y
+    // clientes (también al re-simular). En el agua flota con un muelle hacia swimFloatDepth, se mueve lento
+    // y gasta estamina (PlayerStamina); agotado se hunde y vuelve a su punto del faro.
+    [RequireComponent(typeof(NetworkCharacterController), typeof(PlayerStamina))]
     public class PlayerMovement : NetworkBehaviour
     {
         [SerializeField] private PlayerConfig settings;
 
         // Contador de saltos: los proxies lo usan para disparar la animación de salto.
         [Networked] public int JumpCount { get; private set; }
-        // Puntos de aparición (faro) a los que vuelve si cae al vacío (provisional hasta F1-08).
+        // En el agua (los proxies lo usan para animación y efectos).
+        [Networked] public NetworkBool IsSwimming { get; private set; }
+        // Puntos de aparición (faro) a los que vuelve si se agota nadando o cae al vacío.
         // Se guarda el proveedor y no una posición: el punto se mueve con el faro.
         [Networked] public NetworkBehaviourId SpawnPointsId { get; set; }
         // Reserva si no hay puntos de aparición: posición de mundo donde apareció.
         [Networked] public Vector3 SpawnPosition { get; set; }
         [Networked] private NetworkButtons PreviousButtons { get; set; }
+        // Corre mientras está agotado en el agua: al expirar vuelve a su punto del faro.
+        [Networked] private TickTimer ExhaustedTimer { get; set; }
 
         // Eventos visuales (UI, audio, animación), se lanzan en Render.
         public event Action OnJumped;
+        public event Action<bool> OnSwimmingChanged;
 
         public float HorizontalSpeed
         {
@@ -35,17 +43,24 @@ namespace FaroALaDeriva.Player
 
         public bool IsGrounded => _ncc.Grounded;
 
+        // Por debajo de esta inclinación del input se considera que flota quieto (gasto reducido).
+        private const float IdleInputThreshold = 0.05f;
+
         private NetworkCharacterController _ncc;
+        private CharacterController _controller;
         private PlayerPlatformRider _platformRider;
         private PlayerIdentity _identity;
+        private PlayerStamina _stamina;
         private ChangeDetector _changes;
         private PropertyReader<int> _jumpCountReader;
 
         private void Awake()
         {
             _ncc = GetComponent<NetworkCharacterController>();
+            _controller = GetComponent<CharacterController>();
             _platformRider = GetComponent<PlayerPlatformRider>();
             _identity = GetComponent<PlayerIdentity>();
+            _stamina = GetComponent<PlayerStamina>();
         }
 
         public override void Spawned()
@@ -67,40 +82,149 @@ namespace FaroALaDeriva.Player
         public override void FixedUpdateNetwork()
         {
             // Primero se hereda el movimiento de la plataforma (faro) sobre la que estaba apoyado.
+            // Flotando nunca está apoyado: solo engancha si pisa la rampa desde el agua.
             if (_platformRider != null)
             {
                 _platformRider.Carry(_ncc.Grounded);
             }
 
-            if (!GetInput(out PlayerInputData input))
+            // Sin input (p. ej. se perdió el paquete): quieto, solo gravedad / flotación y frenado.
+            var hasInput = GetInput(out PlayerInputData input);
+            var pressed = default(NetworkButtons);
+            var move = Vector3.zero;
+            if (hasInput)
             {
-                // Sin input (p. ej. se perdió el paquete): solo gravedad y frenado.
-                _ncc.Move(Vector3.zero);
-                CheckFallReset();
-                return;
+                pressed = input.Buttons.GetPressed(PreviousButtons);
+                PreviousButtons = input.Buttons;
+                // Dirección en el plano según el yaw de la vista que envió el jugador.
+                move = Quaternion.Euler(0f, input.ViewYaw, 0f) * new Vector3(input.Move.x, 0f, input.Move.y);
             }
-
-            var pressed = input.Buttons.GetPressed(PreviousButtons);
-            PreviousButtons = input.Buttons;
-
-            // Dirección en el plano según el yaw de la vista que envió el jugador.
-            var move = Quaternion.Euler(0f, input.ViewYaw, 0f) * new Vector3(input.Move.x, 0f, input.Move.y);
             var amount = Mathf.Clamp01(move.magnitude);
 
-            var running = input.Buttons.IsSet(PlayerButton.Sprint);
+            var depth = SeaDepth();
+            UpdateSwimState(depth);
+
+            if (IsSwimming)
+            {
+                Swim(move, amount, depth);
+            }
+            else
+            {
+                _stamina.Simulate(0f);
+                var running = hasInput && input.Buttons.IsSet(PlayerButton.Sprint);
+                Walk(move, amount, running, pressed.IsSet(PlayerButton.Jump));
+            }
+            CheckFallReset();
+        }
+
+        private void Walk(Vector3 move, float amount, bool running, bool jumpPressed)
+        {
             var targetSpeed = running ? settings.runSpeed : settings.walkSpeed;
             // Con stick analógico, la velocidad máxima escala con la inclinación.
             _ncc.maxSpeed = targetSpeed * amount;
 
-            if (pressed.IsSet(PlayerButton.Jump) && _ncc.Grounded)
+            if (jumpPressed && _ncc.Grounded)
             {
                 _ncc.Jump(false, JumpImpulse());
                 JumpCount++;
             }
 
             _ncc.Move(move);
-            CheckFallReset();
         }
+
+        // ---------- Nado ----------
+
+        // Profundidad de los pies bajo el mar de gameplay en este tick (> 0 = bajo el agua).
+        private float SeaDepth()
+        {
+            var p = transform.position;
+            var seaTime = Runner.Tick * (double)Runner.DeltaTime;
+            return SeaWaves.Height(p.x, p.z, seaTime) - p.y;
+        }
+
+        // Entra al pasar swimEnterDepth y sale por encima de swimExitDepth (histéresis: sin parpadeo en la rampa).
+        private void UpdateSwimState(float depth)
+        {
+            var swimming = IsSwimming ? depth >= settings.swimExitDepth : depth >= settings.swimEnterDepth;
+            if (swimming == IsSwimming)
+            {
+                return;
+            }
+            IsSwimming = swimming;
+            ExhaustedTimer = default;
+            if (Runner.IsForward)
+            {
+                Debug.Log($"[PlayerMovement] {Object.InputAuthority} {(swimming ? "entra en" : "sale del")} agua " +
+                          $"(tick {Runner.Tick.Raw}, estamina {_stamina.Stamina:F1}).");
+            }
+        }
+
+        private void Swim(Vector3 move, float amount, float depth)
+        {
+            var moving = amount > IdleInputThreshold;
+            _stamina.Simulate(settings.swimStaminaDrain * (moving ? 1f : settings.swimIdleDrainFactor));
+
+            var exhausted = _stamina.IsDepleted;
+            if (exhausted)
+            {
+                if (!ExhaustedTimer.IsRunning)
+                {
+                    ExhaustedTimer = TickTimer.CreateFromSeconds(Runner, settings.exhaustedReturnDelay);
+                    if (Runner.IsForward)
+                    {
+                        Debug.Log($"[PlayerMovement] {Object.InputAuthority} sin estamina en el agua: se hunde (tick {Runner.Tick.Raw}).");
+                    }
+                }
+                if (ExhaustedTimer.Expired(Runner) || depth >= settings.exhaustedReturnDepth)
+                {
+                    ReturnToSpawn("agotado en el agua");
+                    return;
+                }
+            }
+            else
+            {
+                ExhaustedTimer = default;
+            }
+
+            // Vertical: muelle hacia la profundidad de flotación (sigue las olas), limitado en velocidad y
+            // aceleración; agotado, se hunde despacio.
+            var targetVertical = exhausted
+                ? -settings.exhaustedSinkSpeed
+                : Mathf.Clamp((depth - settings.swimFloatDepth) * settings.buoyancyStiffness,
+                    -settings.buoyancyMaxSpeed, settings.buoyancyMaxSpeed);
+            var vertical = Mathf.MoveTowards(_ncc.Velocity.y, targetVertical, settings.buoyancyAcceleration * Runner.DeltaTime);
+
+            var speed = (exhausted ? settings.exhaustedSwimSpeed : settings.swimSpeed) * amount;
+            SwimMove(move, speed, vertical);
+        }
+
+        // Como NetworkCharacterController.Move pero sin gravedad y con la velocidad vertical dada
+        // (Move anula la vertical negativa al tocar suelo y en la rampa el apoyo parpadearía).
+        private void SwimMove(Vector3 direction, float maxSpeed, float vertical)
+        {
+            var dt = Runner.DeltaTime;
+            var previous = transform.position;
+            var velocity = _ncc.Velocity;
+            var horizontal = new Vector3(velocity.x, 0f, velocity.z);
+
+            if (direction == Vector3.zero)
+            {
+                horizontal = Vector3.Lerp(horizontal, Vector3.zero, settings.swimBraking * dt);
+            }
+            else
+            {
+                direction = direction.normalized;
+                horizontal = Vector3.ClampMagnitude(horizontal + direction * settings.swimAcceleration * dt, maxSpeed);
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction),
+                    settings.rotationSpeed * dt);
+            }
+
+            _controller.Move(new Vector3(horizontal.x, vertical, horizontal.z) * dt);
+            _ncc.Velocity = (transform.position - previous) * Runner.TickRate;
+            _ncc.Grounded = _controller.isGrounded;
+        }
+
+        // ---------- Salto y vuelta al faro ----------
 
         // Velocidad inicial para alcanzar jumpHeight; compensa la integración por ticks.
         private float JumpImpulse()
@@ -109,15 +233,19 @@ namespace FaroALaDeriva.Player
             return Mathf.Sqrt(2f * g * settings.jumpHeight) + 0.5f * g * Runner.DeltaTime;
         }
 
-        // Por debajo de fallResetHeight vuelve a su punto del faro con la pose del faro en este tick
-        // (determinista: el cliente lo predice igual que el host).
+        // Red de seguridad: por debajo de fallResetHeight vuelve a su punto del faro.
         private void CheckFallReset()
         {
-            if (transform.position.y >= settings.fallResetHeight)
+            if (transform.position.y < settings.fallResetHeight)
             {
-                return;
+                ReturnToSpawn("cayó al vacío");
             }
+        }
 
+        // Vuelve a su punto del faro con la pose del faro en este tick
+        // (determinista: el cliente lo predice igual que el host).
+        private void ReturnToSpawn(string reason)
+        {
             var position = SpawnPosition;
             var rotation = transform.rotation;
             var onPlatform = false;
@@ -132,11 +260,13 @@ namespace FaroALaDeriva.Player
             _ncc.Teleport(position, rotation);
             // Apoyado desde ya: el siguiente tick hereda el movimiento del faro (PlayerPlatformRider).
             _ncc.Grounded = onPlatform;
+            IsSwimming = false;
+            ExhaustedTimer = default;
 
             if (Runner.IsForward)
             {
-                Debug.Log($"[PlayerMovement] {Object.InputAuthority} cayó al vacío: vuelve a {position:F2} " +
-                          $"({(onPlatform ? "punto del faro" : "posición de reserva")}).");
+                Debug.Log($"[PlayerMovement] {Object.InputAuthority} {reason}: vuelve a {position:F2} " +
+                          $"({(onPlatform ? "punto del faro" : "posición de reserva")}, tick {Runner.Tick.Raw}).");
             }
         }
 
@@ -157,15 +287,19 @@ namespace FaroALaDeriva.Player
         {
             foreach (var change in _changes.DetectChanges(this, out var previous, out var current))
             {
-                if (change != nameof(JumpCount))
+                switch (change)
                 {
-                    continue;
-                }
-                // Solo cuando sube: una corrección de predicción que lo baja no es un salto.
-                var (before, after) = _jumpCountReader.Read(previous, current);
-                if (after > before)
-                {
-                    OnJumped?.Invoke();
+                    case nameof(JumpCount):
+                        // Solo cuando sube: una corrección de predicción que lo baja no es un salto.
+                        var (before, after) = _jumpCountReader.Read(previous, current);
+                        if (after > before)
+                        {
+                            OnJumped?.Invoke();
+                        }
+                        break;
+                    case nameof(IsSwimming):
+                        OnSwimmingChanged?.Invoke(IsSwimming);
+                        break;
                 }
             }
         }

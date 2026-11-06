@@ -1,4 +1,5 @@
 using FaroALaDeriva.Player;
+using FaroALaDeriva.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -202,9 +203,10 @@ namespace FaroALaDeriva.Cameras
             // ya con esa altura para no meter la cámara en geometría de arriba.
             var back = -(rotation * Vector3.forward);
             var desired = lookPoint + back * config.distance;
-            if (desired.y < config.minWorldHeight)
+            var minHeight = MinHeightAt(desired);
+            if (desired.y < minHeight)
             {
-                desired.y = config.minWorldHeight;
+                desired.y = minHeight;
             }
             var offset = desired - lookPoint;
             var maxDistance = offset.magnitude;
@@ -231,6 +233,17 @@ namespace FaroALaDeriva.Cameras
 
             var position = lookPoint + direction * _currentDistance;
             transform.SetPositionAndRotation(position, rotation);
+        }
+
+        // Altura mínima de la cámara en un punto: sobre el mar fijo y sobre la ola que se dibuja ahí.
+        private float MinHeightAt(Vector3 point)
+        {
+            var min = config.minWorldHeight;
+            if (SeaWaves.HasShaderTime)
+            {
+                min = Mathf.Max(min, SeaWaves.Height(point.x, point.z, SeaWaves.ShaderTime) + config.minHeightAboveSea);
+            }
+            return min;
         }
 
         // Distancia libre en una dirección (spherecast), ignorando al propio jugador, a otros jugadores y triggers.

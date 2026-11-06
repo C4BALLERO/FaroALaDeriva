@@ -7,6 +7,7 @@ namespace FaroALaDeriva.Player
     // en esta instancia (local o proxy). Sirve para comprobar la red con MPPM leyendo los logs.
     // Además, cada N ticks (editorLogEveryTicks), la posición simulada al final del tick: en el cliente
     // dueño es la primera predicción; si coincide con la del host en el mismo tick, no hubo error de predicción.
+    // F1-08: añade nado y estamina, y una barra de estamina OnGUI del jugador local (no es la HUD, que es de @ui).
     public class PlayerDebugLog : NetworkBehaviour, IAfterTick
     {
         [SerializeField] private PlayerConfig settings;
@@ -22,7 +23,10 @@ namespace FaroALaDeriva.Player
                 return;
             }
             var peer = Runner.IsServer ? "Host" : "Client";
-            Debug.Log($"[PlayerTick][{peer}] {Object.InputAuthority} tick={Runner.Tick.Raw} pos={transform.position.ToString("F4")}");
+            var movement = GetComponent<PlayerMovement>();
+            var stamina = GetComponent<PlayerStamina>();
+            Debug.Log($"[PlayerTick][{peer}] {Object.InputAuthority} tick={Runner.Tick.Raw} pos={transform.position.ToString("F4")} " +
+                      $"nadando={movement.IsSwimming} estamina={(stamina != null ? stamina.Stamina : -1f):F2}");
         }
 #else
         void IAfterTick.AfterTick() { }
@@ -47,7 +51,31 @@ namespace FaroALaDeriva.Player
             var platform = Object.IsInSimulation ? (rider != null && rider.CurrentPlatform != null ? "si" : "no") : "-";
             Debug.Log($"[PlayerDebug][{peer}] {Object.InputAuthority} ({role}, {model}) pos={transform.position:F2} " +
                       $"speed={movement.HorizontalSpeed:F2} grounded={movement.IsGrounded} saltos={movement.JumpCount} " +
-                      $"plataforma={platform}");
+                      $"plataforma={platform} nadando={movement.IsSwimming} " +
+                      $"estamina={(GetComponent<PlayerStamina>() is PlayerStamina s ? s.Stamina : -1f):F1}");
+        }
+
+        // Barra de depuración de la estamina del jugador local (esquina inferior izquierda).
+        private void OnGUI()
+        {
+            if (settings == null || !settings.editorShowStaminaBar || Object == null || !Object.IsValid || !HasInputAuthority)
+            {
+                return;
+            }
+            var stamina = GetComponent<PlayerStamina>();
+            if (stamina == null)
+            {
+                return;
+            }
+            const float width = 200f, height = 18f, margin = 12f;
+            var rect = new Rect(margin, Screen.height - height - margin, width, height);
+            var previous = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.6f);
+            GUI.DrawTexture(rect, Texture2D.whiteTexture);
+            GUI.color = GetComponent<PlayerMovement>().IsSwimming ? new Color(0.3f, 0.7f, 1f) : new Color(0.9f, 0.8f, 0.3f);
+            GUI.DrawTexture(new Rect(rect.x + 2f, rect.y + 2f, (width - 4f) * stamina.Normalized, height - 4f), Texture2D.whiteTexture);
+            GUI.color = previous;
+            GUI.Label(new Rect(rect.x + 6f, rect.y, width, height + 4f), $"[debug] Estamina {stamina.Stamina:F0}");
         }
 #endif
     }

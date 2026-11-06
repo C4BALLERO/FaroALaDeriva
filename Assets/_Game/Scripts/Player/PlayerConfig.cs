@@ -10,6 +10,27 @@ namespace FaroALaDeriva.Player
         AllInstances    // todas las instancias del editor se mueven solas
     }
 
+    // Qué hace el input automático de prueba.
+    public enum EditorAutoMovePattern
+    {
+        Circle,   // círculo con salto periódico
+        Waypoints // recorre editorAutoWaypoints en bucle
+    }
+
+    // Punto de la ruta automática de prueba: posición XZ de mundo y espera al llegar.
+    [System.Serializable]
+    public struct EditorWaypoint
+    {
+        public Vector2 position;
+        [Min(0f)] public float waitSeconds;
+
+        public EditorWaypoint(float x, float z, float wait)
+        {
+            position = new Vector2(x, z);
+            waitSeconds = wait;
+        }
+    }
+
     // Datos de diseño del guardafaros: movimiento, animación, aparición y pruebas.
     [CreateAssetMenu(fileName = "PlayerConfig", menuName = "Faro a la Deriva/Player/Player Config")]
     public class PlayerConfig : ScriptableObject
@@ -70,12 +91,90 @@ namespace FaroALaDeriva.Player
         [Tooltip("Holgura (m) sobre el punto de aparición de la cubierta: el jugador aparece apoyado, sin caída.")]
         [Min(0f)] public float spawnClearance = 0.02f;
 
-        [Tooltip("Provisional hasta F1-08 (nadar): por debajo de esta altura el jugador vuelve a su punto del faro.")]
+        [Tooltip("Red de seguridad: por debajo de esta altura el jugador vuelve a su punto del faro " +
+                 "(normalmente el agua lo recoge antes, ver Nado).")]
         public float fallResetHeight = -15f;
 
+        [Header("Nado (profundidad = altura del mar - pies, m)")]
+        [Tooltip("Velocidad nadando (no se puede correr).")]
+        [Min(0f)] public float swimSpeed = 2f;
+
+        [Tooltip("Aceleración horizontal nadando (m/s²).")]
+        [Min(0f)] public float swimAcceleration = 8f;
+
+        [Tooltip("Frenado nadando al soltar el movimiento (factor por segundo).")]
+        [Min(0f)] public float swimBraking = 3f;
+
+        [Tooltip("Profundidad de los pies a la que empieza a nadar.")]
+        [Min(0f)] public float swimEnterDepth = 1f;
+
+        [Tooltip("Profundidad de los pies por debajo de la cual deja de nadar (menor que la de entrada: histéresis).")]
+        [Min(0f)] public float swimExitDepth = 0.7f;
+
+        [Tooltip("Profundidad de los pies al flotar: con la cápsula de 1,8 m deja cabeza y hombros fuera del agua.")]
+        [Min(0f)] public float swimFloatDepth = 1.3f;
+
+        [Tooltip("Rigidez de la flotación (1/s): velocidad vertical = error de profundidad × rigidez.")]
+        [Min(0f)] public float buoyancyStiffness = 4f;
+
+        [Tooltip("Velocidad vertical máxima de la flotación (m/s): ni se hunde ni sale disparado.")]
+        [Min(0f)] public float buoyancyMaxSpeed = 2f;
+
+        [Tooltip("Aceleración vertical en el agua (m/s²): frena la caída al entrar y suaviza las olas.")]
+        [Min(0f)] public float buoyancyAcceleration = 25f;
+
+        [Header("Estamina")]
+        [Tooltip("Estamina máxima (GDD: 100).")]
+        [Min(1f)] public float maxStamina = 100f;
+
+        [Tooltip("Estamina que gasta nadar por segundo.")]
+        [Min(0f)] public float swimStaminaDrain = 5f;
+
+        [Tooltip("Fracción del gasto al flotar quieto (sin input de movimiento).")]
+        [Range(0f, 1f)] public float swimIdleDrainFactor = 0.5f;
+
+        [Tooltip("Estamina que se recupera por segundo fuera del agua.")]
+        [Min(0f)] public float staminaRegen = 15f;
+
+        [Tooltip("Segundos sin gastar antes de empezar a recuperar.")]
+        [Min(0f)] public float staminaRegenDelay = 1f;
+
+        [Header("Agotado nadando (estamina a 0)")]
+        [Tooltip("Velocidad nadando sin estamina.")]
+        [Min(0f)] public float exhaustedSwimSpeed = 1f;
+
+        [Tooltip("Velocidad (m/s) a la que se hunde sin estamina.")]
+        [Min(0f)] public float exhaustedSinkSpeed = 0.4f;
+
+        [Tooltip("Segundos a 0 de estamina en el agua antes de volver a su punto del faro.")]
+        [Min(0f)] public float exhaustedReturnDelay = 4f;
+
+        [Tooltip("Profundidad de los pies a la que, agotado, vuelve a su punto del faro aunque no haya pasado el tiempo.")]
+        [Min(0f)] public float exhaustedReturnDepth = 2.6f;
+
         [Header("Solo editor (pruebas de red)")]
-        [Tooltip("Input automático en círculo (con salto periódico) para probar el movimiento en red sin teclado.")]
+        [Tooltip("Barra de estamina de depuración (OnGUI) del jugador local. No es la HUD.")]
+        public bool editorShowStaminaBar = true;
+
+        [Tooltip("Input automático (círculo o ruta) para probar el movimiento en red sin teclado.")]
         public EditorAutoMoveMode editorAutoMove = EditorAutoMoveMode.Off;
+
+        [Tooltip("Qué hace el input automático: círculo con saltos o recorrer la ruta de abajo.")]
+        public EditorAutoMovePattern editorAutoMovePattern = EditorAutoMovePattern.Circle;
+
+        [Tooltip("Ruta del input automático (XZ de mundo; el faro está en el origen). Por defecto, prueba de nado: " +
+                 "rodea la torre, baja por la rampa (cara a 135°), nada, vuelve a cubierta a recuperar y después " +
+                 "se queda en el mar hasta agotarse.")]
+        public EditorWaypoint[] editorAutoWaypoints =
+        {
+            new EditorWaypoint(-3.54f, 3.54f, 0f),
+            new EditorWaypoint(3.54f, 3.54f, 0f),
+            new EditorWaypoint(3.54f, -3.54f, 0f),
+            new EditorWaypoint(11.31f, -11.31f, 5f),
+            new EditorWaypoint(7.07f, -7.07f, 0f),
+            new EditorWaypoint(3.54f, -3.54f, 10f),
+            new EditorWaypoint(11.31f, -11.31f, 60f),
+        };
 
         [Tooltip("Vueltas por segundo del círculo automático.")]
         [Min(0.01f)] public float editorAutoMoveTurnsPerSecond = 0.25f;

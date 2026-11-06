@@ -26,6 +26,8 @@ namespace FaroALaDeriva.Player
 
 #if UNITY_EDITOR
         private float _nextAutoJumpTime;
+        private int _waypointIndex;
+        private float _waypointWaitUntil = -1f;
 #endif
 
         public override void Spawned()
@@ -128,8 +130,50 @@ namespace FaroALaDeriva.Player
             }
         }
 
-        // Camina en círculo (relativo al mundo) y salta cada cierto tiempo.
         private void FillEditorAutoMove(ref PlayerInputData data)
+        {
+            if (settings.editorAutoMovePattern == EditorAutoMovePattern.Waypoints)
+            {
+                FillEditorWaypoints(ref data);
+                return;
+            }
+            FillEditorCircle(ref data);
+        }
+
+        // Recorre la ruta en bucle (relativa al mundo); al llegar a cada punto espera su tiempo.
+        private void FillEditorWaypoints(ref PlayerInputData data)
+        {
+            const float arriveDistance = 0.6f;
+            data.ViewYaw = 0f;
+            var route = settings.editorAutoWaypoints;
+            if (route == null || route.Length == 0)
+            {
+                return;
+            }
+            _waypointIndex %= route.Length;
+            var waypoint = route[_waypointIndex];
+            var position = transform.position;
+            var toTarget = waypoint.position - new Vector2(position.x, position.z);
+            if (toTarget.magnitude > arriveDistance && _waypointWaitUntil < 0f)
+            {
+                data.Move = toTarget.normalized;
+                return;
+            }
+            if (_waypointWaitUntil < 0f)
+            {
+                _waypointWaitUntil = Time.time + waypoint.waitSeconds;
+                Debug.Log($"[PlayerInput] Ruta de prueba: llega al punto {_waypointIndex} {waypoint.position} " +
+                          $"(espera {waypoint.waitSeconds:F0} s).");
+            }
+            if (Time.time >= _waypointWaitUntil)
+            {
+                _waypointWaitUntil = -1f;
+                _waypointIndex = (_waypointIndex + 1) % route.Length;
+            }
+        }
+
+        // Camina en círculo (relativo al mundo) y salta cada cierto tiempo.
+        private void FillEditorCircle(ref PlayerInputData data)
         {
             var angle = Time.time * settings.editorAutoMoveTurnsPerSecond * 2f * Mathf.PI;
             data.Move = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle));

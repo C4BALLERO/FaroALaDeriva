@@ -30,3 +30,4 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967291
   minWorldHeight: 0.8
+  minHeightAboveSea: 0.6

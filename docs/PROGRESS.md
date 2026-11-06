@@ -12,7 +12,7 @@ tags: [faro, progreso]
 ## Estado actual
 
 - **Fase actual:** F0 — Preparación
-- **Tarea actual:** F1-08 · F0-07 pendiente del usuario
+- **Tarea actual:** F4-01 adelantada (ver [[Adelantar islas y enemigos]]) · qa pendiente de F1-08 · F1-09 cuando el usuario pida qa · F0-07 pendiente del usuario
 - **Última sesión:** 2026-11-05 — F1-03, F1-04, F1-06 y F1-07 cerradas
 - **Bloqueos:** F0-07 (packs) pendiente del usuario; F1-02 usa modelo placeholder hasta entonces
 - **Notas de F1-03 para @red:** (1) volver a ejecutar `ArtSource/Gameplay/Player/PlayerBuilder.cs` después de `MarBuilder` o `GuardafaroBuilder` (borran la plataforma, el `PlayerSpawner` y el ajuste del blend tree); F1-06 sustituye `Plataforma_Provisional_F1-06`. (2) El clon de MPPM puede quedarse con otra escena abierta: abrir `Bootstrap` en el clon antes de probar. (3) F1-06: `ThirdPersonCamera` aplica `minWorldHeight` (0,8 m) antes del spherecast; comprobar la colisión de cámara con el faro flotando. (4) Combate: el clic que re-bloquea el cursor también dispara `Attack`, y `PlayerInputProvider.Despawned` desactiva todo el mapa `Player` (incluido `Look`). (5) `Editor/MppmFusionDependencySync.cs` usa reflexión sobre tipos internos de Fusion: revisarlo al actualizar el SDK.
@@ -49,7 +49,7 @@ tags: [faro, progreso]
 - [x] **F1-05** `@mundo` Escena `Mar`: plano de agua, skybox, niebla básica de URP.
 - [x] **F1-06** `@red` Faro placeholder (piso 1) flotando con balanceo suave, sincronizado.
 - [x] **F1-07** `@red` Spawn de jugadores en el faro; nombre visible sobre cada jugador.
-- [ ] **F1-08** `@red` Nadar: al caer al agua, movimiento lento + consumo de estamina.
+- [~] **F1-08** `@red` Nadar: al caer al agua, movimiento lento + consumo de estamina. *(hecho, qa pendiente)*
 - [ ] **F1-09** `@qa` Prueba de hito con 2 instancias. *Hecho cuando:* ambos jugadores se ven moverse sin tirones en las 2 ventanas.
 
 ## F2 — Sistemas base (5 nov – 11 nov) · Hito: recolectar, craftear y ciclo día/noche
@@ -91,7 +91,7 @@ tags: [faro, progreso]
 
 ## F4 — Zona 2 y exploración (19 nov – 25 nov) · Hito: navegación, procedural y Zona 2
 
-- [ ] **F4-01** `@mundo` Generador de islas procedural por semilla (piezas de layout + puntos de recurso + cofres). Solo se sincroniza la semilla.
+- [~] **F4-01** `@mundo` Generador de islas procedural por semilla (piezas de layout + puntos de recurso + cofres). Solo se sincroniza la semilla.
 - [ ] **F4-02** `@red` Piso 3 (Timón): elegir hacia qué isla va el faro.
 - [ ] **F4-03** `@ui` Mapa de navegación del Timón.
 - [ ] **F4-04** `@mundo` Transición entre zonas (cambio de bioma, niebla y spawns).
@@ -157,6 +157,7 @@ Bugs graves o difíciles: además de la fila, una nota en `bugs/` con la plantil
 | B-02 | `Mesh_WaterGrid` no es uniforme fuera de unos 5 m del centro (3–5 m por quad a 20–50 m): al seguir a la cámara en pasos de 5 m (`WaterFollowCamera`), la espuma y las facetas a media distancia cambian un poco en cada ajuste. Propuesta: núcleo uniforme de 2,5 m hasta 40–60 m o diagonal fija; valorar adelantar la zona densa | @mundo | Abierto (menor) |
 | B-03 | Tras reiniciar el editor, el clon de MPPM falla con "Failed to load NetworkProjectConfigAsset" hasta reenviar las dependencias de Fusion: `MppmFusionDependencySync` solo actúa al abrir el editor principal. Arreglo temporal: salir de Play, llamar a `MppmFusionDependencySync.Resend()` con el clon parado y volver a entrar | @red | Resuelto en F1-07 (`MppmFusionDependencySync` reenvía al conectarse un clon) |
 | B-04 | El clon de MPPM registra "GetBool can only be called from the main thread" al hacer ping a regiones: MPPM recibe un log que Photon Realtime escribe desde un hilo secundario (`RegionPinger`). No afecta al juego | @red | Abierto (bajo) |
+| B-05 | Tras `OnDisconnectedFromServer` (p. ej. timeout del cliente), el cliente se queda en `InSession` con el runner vivo y no vuelve al menú: no puede volver a unirse sin `LeaveGame()` manual (`NetworkLauncher`) | @red | Abierto |
 
 ## Decisiones tomadas
 
@@ -166,6 +167,7 @@ Cada decisión tiene su nota en `decisiones/`:
 - [[Destino final en el Cerro Tunari]]
 - [[Agentes por área]]
 - [[Adelantar F1 sin Fusion]]
+- [[Adelantar islas y enemigos]]
 - Estilo low-poly con assets del Asset Store; sin modelado 3D propio.
 
 ## Registro de sesiones
@@ -190,3 +192,4 @@ Detalle de cada día en `devlog/` (una nota por fecha, ej. [[2026-10-29]]).
 | 2026-11-05 | F1-04 | red-gameplay (2 vueltas) + qa | `ThirdPersonCamera` local (sigue solo al jugador con input authority vía `PlayerCameraTarget`, órbita con ratón/stick, colisión por spherecast, cursor bloqueado) y `CameraConfig`; el yaw del input sale de la cámara. `Camara_Previsualizacion` pasa a `Camara_Jugador`. `WaterFollowCamera`: el agua sigue a la cámara en pasos de 5 m (2 quads, por el damero de diagonales). Ver bug B-02 |
 | 2026-11-05 | F1-06 | red-gameplay (2 vueltas) + qa | `Faro_Placeholder` (piso 1: cubierta octogonal, borde 1,0 m + barrera invisible, torre con hueco) que flota con `LighthouseFloat`: pose = función del tick + ancla `[Networked]`, idéntica en host y cliente. `_SeaTime` de red en el shader del agua y `SeaWaves` para la altura de gameplay. `PlayerPlatformRider`: plataforma móvil determinista y corrección visual de los proxies. Plataforma provisional eliminada. Ver bug B-03 |
 | 2026-11-05 | F1-07 | red-gameplay (2 vueltas) + qa | 4 puntos de aparición sobre la cubierta, hijos del faro (`LighthouseSpawnPoints`, pose por tick); los jugadores aparecen apoyados y enganchados a la plataforma, y el reset por caída vuelve a su punto. Nombre en red (`PlayerIdentity`, RPC validado, uno por spawn) desde un campo opcional del menú o "Guardafaro N"; etiqueta con el color del hueco, visible a través de la torre, propia oculta. Resuelto B-03 |
+| 2026-11-05 | F1-08 | red-gameplay (qa pendiente) | Nado: `IsSwimming` en red con detección por `SeaWaves.Height` en el tick, flotación por muelle, 2 m/s; `PlayerStamina` (gasta 5/s nadando, recupera 15/s); sin estamina se hunde y vuelve al faro. Rampa placeholder en la cara 3 para subir. Falta clip Swim (@personajes). Ver bug B-05 |

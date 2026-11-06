@@ -58,5 +58,9 @@ namespace FaroALaDeriva.Cameras
 
         [Tooltip("Altura mínima de la cámara en el mundo (m): no baja de la superficie del mar.")]
         public float minWorldHeight = 0.8f;
+
+        [Tooltip("Altura mínima de la cámara sobre la ola que tiene debajo (m), con el mar en tiempo de red. " +
+                 "Nadando, la cámara no se mete bajo la superficie aunque la ola suba.")]
+        [Min(0f)] public float minHeightAboveSea = 0.6f;
     }
 }
