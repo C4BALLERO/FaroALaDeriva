@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c71517ad3fe1fc24fbd1b5af3f03168e, type: 3}
+  m_Name: IslandEnemySpawnConfig
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Enemies.IslandEnemySpawnConfig
+  enemyPrefab: {fileID: 197223873245298087, guid: d23e8f5c59e051343b5791eb58062fca, type: 3}
+  spawnEnabled: 1
+  groupsPerIsland: 1
+  groupSize: {x: 2, y: 4}
+  groupSpread: 1.5
+  maxActiveEnemies: 40
+  respawnEnabled: 0
+  respawnDelay: 180
+  minWalkableHeight: 0.3
+  navAgentRadius: 0.3
+  navAgentHeight: 0.6
+  navAgentClimb: 0.3
+  navAgentSlope: 40
+  logSpawns: 1
+  logStateChanges: 0

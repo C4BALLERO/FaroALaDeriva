@@ -251,7 +251,8 @@ namespace FaroALaDeriva.Network
             _runner.AddCallbacks(this);
 
             var sceneManager = runnerObject.AddComponent<NetworkSceneManagerDefault>();
-            var objectProvider = runnerObject.AddComponent<NetworkObjectProviderDefault>();
+            // Con pool para los prefabs NetworkPoolable (enemigos)
+            var objectProvider = runnerObject.AddComponent<PooledNetworkObjectProvider>();
 
             var args = new StartGameArgs
             {

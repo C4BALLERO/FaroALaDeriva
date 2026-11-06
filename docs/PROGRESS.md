@@ -12,8 +12,8 @@ tags: [faro, progreso]
 ## Estado actual
 
 - **Fase actual:** F0 — Preparación
-- **Tarea actual:** F3-03 + F3-04 adelantadas (ver [[Adelantar islas y enemigos]]) · qa pendiente de F1-08 · F1-09 cuando el usuario pida qa · F0-07 pendiente del usuario
-- **Última sesión:** 2026-11-05 — F1-03, F1-04, F1-06 y F1-07 cerradas
+- **Tarea actual:** esperando al usuario (versión jugable con islas, nado y enemigos lista; qa pendiente de F1-08, F4-01, F2-01, F3-02, F3-03, F3-04; F1-09 cuando se pida qa) (ver [[Adelantar islas y enemigos]]) · qa pendiente de F1-08 · F1-09 cuando el usuario pida qa · F0-07 pendiente del usuario
+- **Última sesión:** 2026-11-06 — adelantadas F4-01, F2-01, F3-02, F3-03 y F3-04 (qa pendiente)
 - **Bloqueos:** F0-07 (packs) pendiente del usuario; F1-02 usa modelo placeholder hasta entonces; **sin internet desde el 5 nov por la noche**: no responden github.com ni Photon Cloud (`ns.photonengine.io:443`), así que no hay push ni pruebas en red real
 - **Notas de F1-03 para @red:** (1) volver a ejecutar `ArtSource/Gameplay/Player/PlayerBuilder.cs` después de `MarBuilder` o `GuardafaroBuilder` (borran la plataforma, el `PlayerSpawner` y el ajuste del blend tree); F1-06 sustituye `Plataforma_Provisional_F1-06`. (2) El clon de MPPM puede quedarse con otra escena abierta: abrir `Bootstrap` en el clon antes de probar. (3) F1-06: `ThirdPersonCamera` aplica `minWorldHeight` (0,8 m) antes del spherecast; comprobar la colisión de cámara con el faro flotando. (4) Combate: el clic que re-bloquea el cursor también dispara `Attack`, y `PlayerInputProvider.Despawned` desactiva todo el mapa `Player` (incluido `Look`). (5) `Editor/MppmFusionDependencySync.cs` usa reflexión sobre tipos internos de Fusion: revisarlo al actualizar el SDK.
 - **Notas de F1-06:** orden de builders si se reconstruye: `MarBuilder` → `PlayerBuilder` → `LighthouseBuilder`. Las olas están duplicadas en `Water_Stylized.shader` y `SeaWaves.Height` (cambiar las dos). `SeaWaves` lee el material en `Awake` (llamar a `Configure` si cambia el material). Si el faro deriva en fases futuras, el ancla debe ser función del tick. Barrera invisible de la barandilla en capa Ignore Raycast, fuera de `CameraConfig.collisionMask`. F1-09: vigilar el coste de `Physics.SyncTransforms()` y de reactivar el `CharacterController` en cada tick, y los avisos "input buffer was full" del clon al unirse.
@@ -74,8 +74,8 @@ tags: [faro, progreso]
 
 - [ ] **F3-01** `@red` Haz de luz giratorio que daña a enemigos dentro del cono.
 - [~] **F3-02** `@personajes` Shader/material compartido de "niebla" para los ecos + fichas y prefabs visuales de Chispa Gris y Trepador. *(hecho, qa pendiente)*
-- [~] **F3-03** `@ia` IA base reutilizable (`EnemyBrain`: buscar → moverse → atacar → aturdido → morir), solo en el Host.
-- [~] **F3-04** `@ia` Enemigo Chispa Gris (ataca jugadores en grupo).
+- [~] **F3-03** `@ia` IA base reutilizable (`EnemyBrain`: buscar → moverse → atacar → aturdido → morir), solo en el Host. *(hecho, qa pendiente; falta la prueba en red)*
+- [~] **F3-04** `@ia` Enemigo Chispa Gris (ataca jugadores en grupo). *(hecho, qa pendiente; falta la prueba en red)*
 - [ ] **F3-05** `@ia` Enemigo Trepador (escala el faro y daña integridad).
 - [ ] **F3-06** `@ia` Spawner de oleadas nocturnas por datos (`WaveData`), límite 40 enemigos activos.
 - [ ] **F3-07** `@red` Combate cuerpo a cuerpo: remo-garrote y arpón; daño doble a ecos dentro del haz.
@@ -196,3 +196,4 @@ Detalle de cada día en `devlog/` (una nota por fecha, ej. [[2026-10-29]]).
 | 2026-11-05 | F4-01 | mundo (qa pendiente) | Adelantada. [[Islas procedurales]]: `IslandField` con `[Networked] int Seed`, generación local determinista (SplitMix64), 4–6 islas a 15–35 m del faro alcanzables nadando, playa subible (≤36°), marcadores Resource/Chest/EnemySpawn. Mismo hash en host y clon; prueba en red real pendiente por falta de conexión |
 | 2026-11-05 | F2-01 | red-gameplay (qa pendiente) | Adelantada. `PlayerHealth` (`[Networked] Health`, `IDamageable.ApplyDamage(float, DamageSource)` solo en host, invulnerabilidad 0,5 s, regeneración 2/s tras 5 s; a 0 vuelve al faro con vida llena hasta F2-02) + fachada `PlayerStats`. Modo offline de editor `NetworkLauncher.StartOfflineTest()` (GameMode.Single). Probado offline; prueba en red pendiente |
 | 2026-11-06 | F3-02 | personajes (qa pendiente) | Adelantada. Shader HLSL `FaroALaDeriva/Eco Niebla` (sin sombras, SRP Batcher; `_HitFlash`, `_Stunned`, `_Dissolve`) + prefabs `ChispaGris_Visual` (420 tris) y `Trepador_Visual` (600 tris) en `Prefabs/Enemies/` con Animator (Speed, Attack, Hit, Stunned, Die). Fichas [[Chispa Gris]] y [[Trepador]]. Avisos: B-01 sigue capturando [[Chispa Gris]]; `style.md` pedía Shader Graph y ruta `Prefabs/Characters/` |
+| 2026-11-06 | F3-03 + F3-04 | enemigos-ia (qa pendiente) | Adelantadas. `EnemyBrain` solo en host (Idle/Patrol/Chase/Attack/Stunned/Dead/Return, `IDamageable`, `Stun()`), NavMesh por isla en tiempo de ejecución sin entrar al agua, `EnemyDirector` spawnea 2–4 Chispas Grises por isla (límite 40), ataque en grupo escalonado (8 de daño), dejan de perseguir si el jugador nada. Pool de `NetworkObject`. Probado offline; prueba en red pendiente. Debug: `EnemyDebug` |

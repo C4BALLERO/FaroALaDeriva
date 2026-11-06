@@ -19,3 +19,4 @@ MonoBehaviour:
   menuScenePath: Assets/_Game/Scenes/Bootstrap.unity
   gameScenePath: Assets/_Game/Scenes/Mar.unity
   editorAutoJoinMppmClones: 1
+  editorStartOfflineOnPlay: 0
