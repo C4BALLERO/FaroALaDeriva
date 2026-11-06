@@ -9,7 +9,9 @@
 //       entre caras, borde de 1 m (+ barrera invisible de 2 m), arranque de la torre (1 piso) con hueco de puerta hacia -Z y tejado plano.
 //       Se borra y se vuelve a crear entero.
 //     - Borra Plataforma_Provisional_F1-06 (F1-03) si sigue.
-//     - SpawnPoint_Faro sobre la cubierta, delante de la puerta (fuera de la torre).
+//     - F1-07: PuntosAparicion (hijos del faro, siguen su balanceo): 4 puntos sobre la cubierta, uno por hueco
+//       (P1 delante de la puerta, el resto cada 90°), mirando hacia la torre, + LighthouseSpawnPoints en la raíz.
+//       Borra el SpawnPoint_Faro de mundo (F1-03/F1-06) y asigna los puntos al PlayerSpawner si existe.
 //     - Mar_Agua con SeaSurface (olas de gameplay y _SeaTime de red).
 // El modelo definitivo vendrá de @personajes/@mundo: este solo da forma, escala y colliders.
 // Idempotente. Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
@@ -40,7 +42,9 @@ public static class LighthouseBuilder
 
     const string RootName = "Faro_Placeholder";
     const string LegacyPlatformName = "Plataforma_Provisional_F1-06";
-    const string SpawnPointName = "SpawnPoint_Faro";
+    const string LegacySpawnPointName = "SpawnPoint_Faro"; // punto de mundo de F1-03/F1-06, sustituido en F1-07
+    const string SpawnPointsName = "PuntosAparicion";
+    const string SpawnerName = "PlayerSpawner";
     const string WaterName = "Mar_Agua";
 
     // Colores de style.md 1.1 (sRGB). Sin amarillo: es solo para la luz del faro.
@@ -65,8 +69,13 @@ public static class LighthouseBuilder
     const int DoorSide = 4; // cara hacia -Z
     const float RoofApothem = 2.9f, RoofThickness = 0.3f;
     const float TrimApothem = 2.7f, TrimHeight = 0.3f;
-    // Punto de aparición: delante de la puerta, entre la torre y el borde
+    // Puntos de aparición (F1-07): en el anillo libre entre la torre (cara exterior a 2,6 m) y la barrera invisible
+    // (cara interior a 6,1 m). A 4,2 m del centro quedan 1,25 m hasta la torre y 1,55 m hasta la barrera
+    // con la cápsula del jugador (radio 0,35 m), y 5,9 m entre puntos vecinos.
     const float SpawnDistance = 4.2f;
+    // Ángulo (yaw desde +Z) de cada hueco: P1 delante de la puerta (-Z), luego -X, +Z y +X
+    static readonly float[] SpawnAngles = { 180f, 270f, 0f, 90f };
+    static readonly string[] SpawnSlotNames = { "P1_Rojo", "P2_Verde", "P3_Violeta", "P4_Hueso" };
 
     public static string Run()
     {
@@ -199,16 +208,48 @@ public static class LighthouseBuilder
         roofCollider.convex = true;
         log.AppendLine(RootName + " creado (cubierta " + (DeckApothem * 2f) + " m entre caras, torre de 1 piso)");
 
-        // Punto de aparición sobre la cubierta, delante de la puerta
-        var roots = scene.GetRootGameObjects();
-        var spawn = roots.FirstOrDefault(r => r.name == SpawnPointName);
-        if (spawn == null)
+        // Puntos de aparición sobre la cubierta (hijos del faro): miran hacia la torre, así la cámara
+        // (detrás del jugador) queda sobre el mar y encuadra al jugador con el faro de fondo
+        var spawnRoot = new GameObject(SpawnPointsName).transform;
+        spawnRoot.SetParent(root.transform, false);
+        var points = new Transform[SpawnAngles.Length];
+        for (var i = 0; i < SpawnAngles.Length; i++)
         {
-            spawn = new GameObject(SpawnPointName);
-            log.AppendLine("AVISO: faltaba " + SpawnPointName + "; creado (volver a ejecutar PlayerBuilder)");
+            var point = new GameObject("SpawnPoint_" + SpawnSlotNames[i]).transform;
+            point.SetParent(spawnRoot, false);
+            var outward = Quaternion.Euler(0f, SpawnAngles[i], 0f);
+            point.localPosition = outward * Vector3.forward * SpawnDistance + Vector3.up * DeckTop;
+            point.localRotation = Quaternion.Euler(0f, SpawnAngles[i] + 180f, 0f);
+            points[i] = point;
         }
-        spawn.transform.SetPositionAndRotation(new Vector3(0f, DeckTop, -SpawnDistance), Quaternion.identity);
-        log.AppendLine(SpawnPointName + " en " + spawn.transform.position);
+        var spawnPoints = root.AddComponent<LighthouseSpawnPoints>();
+        var pointsSo = new SerializedObject(spawnPoints);
+        var pointsProp = pointsSo.FindProperty("points");
+        pointsProp.arraySize = points.Length;
+        for (var i = 0; i < points.Length; i++)
+            pointsProp.GetArrayElementAtIndex(i).objectReferenceValue = points[i];
+        pointsSo.ApplyModifiedPropertiesWithoutUndo();
+        log.AppendLine(SpawnPointsName + ": " + points.Length + " puntos a " + SpawnDistance + " m del centro");
+
+        var roots = scene.GetRootGameObjects();
+        foreach (var legacy in roots.Where(r => r.name == LegacySpawnPointName))
+        {
+            Object.DestroyImmediate(legacy);
+            log.AppendLine(LegacySpawnPointName + " borrado (sustituido por " + SpawnPointsName + ")");
+        }
+        roots = scene.GetRootGameObjects();
+
+        var spawner = roots.FirstOrDefault(r => r.name == SpawnerName);
+        var spawnerComponent = spawner != null ? spawner.GetComponent<FaroALaDeriva.Network.PlayerSpawner>() : null;
+        if (spawnerComponent == null)
+        {
+            log.AppendLine("AVISO: falta " + SpawnerName + " en Mar (ejecutar PlayerBuilder y después este)");
+        }
+        else
+        {
+            SetRef(spawnerComponent, "spawnPoints", spawnPoints);
+            log.AppendLine(SpawnerName + " usa " + SpawnPointsName);
+        }
 
         // Mar: olas de gameplay y reloj de red del shader
         var water = roots.FirstOrDefault(r => r.name == WaterName);

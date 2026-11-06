@@ -52,14 +52,25 @@ namespace FaroALaDeriva.Player
         [Tooltip("Prefabs visuales por hueco de jugador (P1 Rojo, P2 Verde, P3 Violeta, P4 Hueso).")]
         public GameObject[] visualVariants = new GameObject[0];
 
+        [Header("Identidad (por hueco de jugador)")]
+        [Tooltip("Color de cada hueco (abrigo, style.md 1.7): nombres y, más adelante, flechas y lobby. " +
+                 "P1 Rojo, P2 Verde, P3 Violeta, P4 Hueso.")]
+        public Color[] slotColors =
+        {
+            new Color32(0xC0, 0x39, 0x2B, 0xFF),
+            new Color32(0x4F, 0xAE, 0x5A, 0xFF),
+            new Color32(0x8E, 0x6A, 0xD6, 0xFF),
+            new Color32(0xED, 0xE6, 0xD6, 0xFF),
+        };
+
+        [Tooltip("Nombre si el jugador no escribe ninguno. {0} = número de hueco (1–4).")]
+        public string defaultNameFormat = "Guardafaro {0}";
+
         [Header("Aparición")]
-        [Tooltip("Distancia al punto de aparición en la que se reparte a cada jugador.")]
-        [Min(0f)] public float spawnRingRadius = 1.5f;
+        [Tooltip("Holgura (m) sobre el punto de aparición de la cubierta: el jugador aparece apoyado, sin caída.")]
+        [Min(0f)] public float spawnClearance = 0.02f;
 
-        [Tooltip("Altura sobre el punto de aparición a la que se crea al jugador (cae al suelo).")]
-        [Min(0f)] public float spawnHeight = 1.5f;
-
-        [Tooltip("Provisional hasta F1-08 (nadar): por debajo de esta altura el jugador vuelve a su punto de aparición.")]
+        [Tooltip("Provisional hasta F1-08 (nadar): por debajo de esta altura el jugador vuelve a su punto del faro.")]
         public float fallResetHeight = -15f;
 
         [Header("Solo editor (pruebas de red)")]
@@ -81,5 +92,22 @@ namespace FaroALaDeriva.Player
         [Tooltip("Cada cuántos ticks se escribe la posición simulada de cada jugador (0 = nunca). " +
                  "Mismos ticks en host y cliente: sirve para detectar errores de predicción.")]
         [Min(0)] public int editorLogEveryTicks = 0;
+
+        // Color del hueco (se reparte en módulo); blanco si no hay colores.
+        public Color GetSlotColor(int slot)
+        {
+            if (slotColors == null || slotColors.Length == 0)
+            {
+                return Color.white;
+            }
+            return slotColors[Mathf.Abs(slot) % slotColors.Length];
+        }
+
+        // Nombre por defecto del hueco ("Guardafaro 2").
+        public string GetDefaultName(int slot)
+        {
+            var format = string.IsNullOrEmpty(defaultNameFormat) ? "{0}" : defaultNameFormat;
+            return PlayerNameRules.Sanitize(format.Replace("{0}", (Mathf.Abs(slot) + 1).ToString()));
+        }
     }
 }

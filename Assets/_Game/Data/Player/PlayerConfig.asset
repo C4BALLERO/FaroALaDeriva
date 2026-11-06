@@ -27,8 +27,13 @@ MonoBehaviour:
   - {fileID: 8438734541683090023, guid: 17de791610d896549bcf8d7c4bf5c7d2, type: 3}
   - {fileID: 8878743822682146738, guid: 37e0eb21ce3f54b48b6b6b0a559d93d9, type: 3}
   - {fileID: 2209501918917742932, guid: 26cdbab3aa1410c4b85dc12cb1d1b705, type: 3}
-  spawnRingRadius: 1.5
-  spawnHeight: 1.5
+  slotColors:
+  - {r: 0.7529412, g: 0.22352941, b: 0.16862746, a: 1}
+  - {r: 0.30980393, g: 0.68235296, b: 0.3529412, a: 1}
+  - {r: 0.5568628, g: 0.41568628, b: 0.8392157, a: 1}
+  - {r: 0.92941177, g: 0.9019608, b: 0.8392157, a: 1}
+  defaultNameFormat: Guardafaro {0}
+  spawnClearance: 0.02
   fallResetHeight: -15
   editorAutoMove: 0
   editorAutoMoveTurnsPerSecond: 0.25

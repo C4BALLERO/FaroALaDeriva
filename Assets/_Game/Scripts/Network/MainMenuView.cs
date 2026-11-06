@@ -1,9 +1,10 @@
+using FaroALaDeriva.Player;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace FaroALaDeriva.Network
 {
-    // Menú mínimo provisional (uGUI): Crear partida / Unirse con código.
+    // Menú mínimo provisional (uGUI): Nombre (opcional), Crear partida / Unirse con código.
     // Solo pinta el estado del NetworkLauncher; la UI definitiva es de @ui.
     public class MainMenuView : MonoBehaviour
     {
@@ -11,6 +12,8 @@ namespace FaroALaDeriva.Network
 
         [Header("Menú")]
         [SerializeField] private GameObject menuPanel;
+        [Tooltip("Opcional: nombre visible sobre el jugador. Vacío = \"Guardafaro N\" según el hueco.")]
+        [SerializeField] private InputField nameInput;
         [SerializeField] private Button createButton;
         [SerializeField] private InputField codeInput;
         [SerializeField] private Button joinButton;
@@ -32,6 +35,14 @@ namespace FaroALaDeriva.Network
             codeInput.onValidateInput += FilterCodeChar;
             codeInput.onSubmit.AddListener(_ => OnJoinClicked());
 
+            if (nameInput != null)
+            {
+                nameInput.characterLimit = PlayerNameRules.MaxLength;
+                nameInput.text = LocalPlayerProfile.RequestedName;
+                nameInput.onValidateInput += FilterNameChar;
+                nameInput.onEndEdit.AddListener(SaveName);
+            }
+
             launcher.OnStateChanged += HandleStateChanged;
             launcher.OnStatusMessageChanged += HandleStatusChanged;
             launcher.OnSessionCodeChanged += HandleSessionCodeChanged;
@@ -49,14 +60,47 @@ namespace FaroALaDeriva.Network
             codeInput.onValidateInput -= FilterCodeChar;
             codeInput.onSubmit.RemoveAllListeners();
 
+            if (nameInput != null)
+            {
+                nameInput.onValidateInput -= FilterNameChar;
+                nameInput.onEndEdit.RemoveListener(SaveName);
+            }
+
             launcher.OnStateChanged -= HandleStateChanged;
             launcher.OnStatusMessageChanged -= HandleStatusChanged;
             launcher.OnSessionCodeChanged -= HandleSessionCodeChanged;
         }
 
-        private void OnCreateClicked() => launcher.CreateGame();
+        private void OnCreateClicked()
+        {
+            SaveCurrentName();
+            launcher.CreateGame();
+        }
 
-        private void OnJoinClicked() => launcher.JoinGame(codeInput.text);
+        private void OnJoinClicked()
+        {
+            SaveCurrentName();
+            launcher.JoinGame(codeInput.text);
+        }
+
+        private void SaveCurrentName()
+        {
+            if (nameInput != null)
+            {
+                SaveName(nameInput.text);
+            }
+        }
+
+        // Guarda el nombre en PlayerPrefs (ya limpio); el host lo vuelve a validar al recibirlo.
+        private void SaveName(string value)
+        {
+            LocalPlayerProfile.RequestedName = value;
+            var clean = LocalPlayerProfile.RequestedName;
+            if (nameInput != null && nameInput.text != clean)
+            {
+                nameInput.SetTextWithoutNotify(clean);
+            }
+        }
 
         private void OnLeaveClicked() => launcher.LeaveGame();
 
@@ -70,6 +114,10 @@ namespace FaroALaDeriva.Network
             createButton.interactable = idle;
             joinButton.interactable = idle;
             codeInput.interactable = idle;
+            if (nameInput != null)
+            {
+                nameInput.interactable = idle;
+            }
         }
 
         private void HandleStatusChanged(string message)
@@ -80,6 +128,12 @@ namespace FaroALaDeriva.Network
         private void HandleSessionCodeChanged(string code)
         {
             sessionCodeText.text = string.IsNullOrEmpty(code) ? string.Empty : $"Sala: {code}";
+        }
+
+        // Nombre: solo caracteres que el host acepta (PlayerNameRules).
+        private static char FilterNameChar(string text, int index, char added)
+        {
+            return PlayerNameRules.IsAllowedChar(added) ? added : '\0';
         }
 
         // Solo deja escribir caracteres del alfabeto de códigos (en mayúsculas).

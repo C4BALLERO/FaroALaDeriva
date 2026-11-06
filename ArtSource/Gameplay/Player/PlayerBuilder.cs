@@ -9,6 +9,10 @@
 //          (ArtSource/Gameplay/Lighthouse/LighthouseBuilder.cs). El prefab lleva PlayerPlatformRider.
 //   F1-04: Assets/_Game/Data/Camera/CameraConfig.asset; en Mar, Camara_Previsualizacion pasa a Camara_Jugador
 //          (ThirdPersonCamera, conserva la vista previa hasta el spawn) y Mar_Agua sigue a la cámara (WaterFollowCamera).
+//   F1-07: Assets/_Game/Data/Player/NameLabelConfig.asset; el prefab lleva PlayerIdentity (hueco y nombre en red) y
+//          PlayerNameLabel con la etiqueta "NameLabel" (Canvas World Space + Text + Outline) dentro de Visual
+//          (ZTest Always por material de instancia en PlayerNameLabel: UI/Default no deja guardarlo en un .mat).
+//          El PlayerSpawner usa los LighthouseSpawnPoints de Faro_Placeholder (los crea LighthouseBuilder).
 // Idempotente: se puede volver a ejecutar tras MarBuilder (que reconstruye Mar.unity entera).
 // Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Player/PlayerBuilder.cs" --entry "PlayerBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
@@ -26,11 +30,13 @@ using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public static class PlayerBuilder
 {
     const string DataDir = "Assets/_Game/Data/Player";
     const string SettingsPath = DataDir + "/PlayerConfig.asset";
+    const string NameLabelConfigPath = DataDir + "/NameLabelConfig.asset";
     const string PrefabDir = "Assets/_Game/Prefabs/Player";
     const string PrefabPath = PrefabDir + "/Player.prefab";
     const string CharactersDir = "Assets/_Game/Prefabs/Characters";
@@ -51,6 +57,9 @@ public static class PlayerBuilder
     // Cápsula del guardafaros (modelo ~1,85 m con sombrero)
     const float CapsuleHeight = 1.8f, CapsuleRadius = 0.35f, StepOffset = 0.3f, SkinWidth = 0.05f;
 
+    // Etiqueta de nombre: rectángulo del Canvas en píxeles de la fuente (la escala la pone PlayerNameLabel)
+    const float LabelWidth = 600f, LabelHeight = 80f;
+
     // Velocidad para la que se animaron los clips (GuardafaroBuilder: Walk 0,9 s, Run 0,55 s)
     const float WalkClipSpeed = 2f, RunClipSpeed = 5f;
 
@@ -68,9 +77,10 @@ public static class PlayerBuilder
         EnsureFolder(CameraDataDir);
 
         var settings = BuildSettings(log);
+        var labelConfig = BuildNameLabelConfig(log);
         BuildCameraConfig(log);
         TuneController(settings, log);
-        var prefab = BuildPrefab(settings, log);
+        var prefab = BuildPrefab(settings, labelConfig, log);
         AssetDatabase.SaveAssets();
         SetupMar(prefab, settings, log);
 
@@ -119,7 +129,54 @@ public static class PlayerBuilder
         log.AppendLine($"Locomotion: Walk {children[0].threshold} m/s x{children[0].timeScale:F2}, Run {children[1].threshold} m/s x{children[1].timeScale:F2}");
     }
 
-    static NetworkObject BuildPrefab(PlayerConfig settings, System.Text.StringBuilder log)
+    static NameLabelConfig BuildNameLabelConfig(System.Text.StringBuilder log)
+    {
+        var config = AssetDatabase.LoadAssetAtPath<NameLabelConfig>(NameLabelConfigPath);
+        if (config != null) return config; // conserva el tuning
+        config = ScriptableObject.CreateInstance<NameLabelConfig>();
+        AssetDatabase.CreateAsset(config, NameLabelConfigPath);
+        log.AppendLine("NameLabelConfig creado");
+        return config;
+    }
+
+    // Canvas en World Space con el nombre (hijo de Visual: sigue la corrección de plataforma del modelo)
+    static (Transform root, Text text, Outline outline) BuildNameLabel(Transform visualRoot, NameLabelConfig config)
+    {
+        var labelGo = new GameObject("NameLabel", typeof(RectTransform), typeof(Canvas));
+        labelGo.layer = LayerMask.NameToLayer("UI");
+        var rect = (RectTransform)labelGo.transform;
+        rect.SetParent(visualRoot, false);
+        rect.sizeDelta = new Vector2(LabelWidth, LabelHeight);
+        rect.pivot = new Vector2(0.5f, 0f);
+        rect.localPosition = Vector3.up * config.heightAboveFeet;
+        rect.localScale = Vector3.one * 0.01f;
+        labelGo.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+
+        var textGo = new GameObject("Text", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text), typeof(Outline));
+        textGo.layer = labelGo.layer;
+        var textRect = (RectTransform)textGo.transform;
+        textRect.SetParent(rect, false);
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = Vector2.zero;
+        textRect.offsetMax = Vector2.zero;
+        var text = textGo.GetComponent<Text>();
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.fontSize = config.fontSize;
+        text.fontStyle = FontStyle.Bold;
+        text.alignment = TextAnchor.LowerCenter;
+        text.horizontalOverflow = HorizontalWrapMode.Overflow;
+        text.verticalOverflow = VerticalWrapMode.Overflow;
+        text.supportRichText = false;
+        text.raycastTarget = false;
+        text.text = string.Empty;
+        var outline = textGo.GetComponent<Outline>();
+        outline.effectColor = config.outlineColor;
+        outline.effectDistance = new Vector2(config.outlineDistance, -config.outlineDistance);
+        return (rect, text, outline);
+    }
+
+    static NetworkObject BuildPrefab(PlayerConfig settings, NameLabelConfig labelConfig, System.Text.StringBuilder log)
     {
         var root = new GameObject("Player");
         try
@@ -143,6 +200,10 @@ public static class PlayerBuilder
             var visualRoot = new GameObject("Visual").transform;
             visualRoot.SetParent(root.transform, false);
 
+            // F1-07: hueco y nombre en red (antes del resto: PlayerVisual y PlayerNameLabel lo requieren)
+            var identity = root.AddComponent<PlayerIdentity>();
+            SetRef(identity, "settings", settings);
+
             var movement = root.AddComponent<PlayerMovement>();
             SetRef(movement, "settings", settings);
 
@@ -162,6 +223,13 @@ public static class PlayerBuilder
             var rider = root.AddComponent<PlayerPlatformRider>();
             SetRef(rider, "settings", settings);
             SetRef(rider, "visualRoot", visualRoot);
+
+            var label = BuildNameLabel(visualRoot, labelConfig);
+            var nameLabel = root.AddComponent<PlayerNameLabel>();
+            SetRef(nameLabel, "config", labelConfig);
+            SetRef(nameLabel, "labelRoot", label.root);
+            SetRef(nameLabel, "label", label.text);
+            SetRef(nameLabel, "outline", label.outline);
 
             var debug = root.AddComponent<PlayerDebugLog>();
             SetRef(debug, "settings", settings);
@@ -183,12 +251,6 @@ public static class PlayerBuilder
         playerPrefab = AssetDatabase.LoadAssetAtPath<NetworkObject>(PrefabPath);
         settings = AssetDatabase.LoadAssetAtPath<PlayerConfig>(SettingsPath);
         var roots = scene.GetRootGameObjects();
-        var spawnPoint = roots.FirstOrDefault(r => r.name == "SpawnPoint_Faro");
-        if (spawnPoint == null)
-        {
-            log.AppendLine("AVISO: falta SpawnPoint_Faro en Mar; se crea en el origen");
-            spawnPoint = new GameObject("SpawnPoint_Faro");
-        }
 
         // F1-06: el suelo es el faro (LighthouseBuilder); la plataforma provisional ya no se crea
         var legacyPlatform = roots.FirstOrDefault(r => r.name == LegacyPlatformName);
@@ -198,8 +260,11 @@ public static class PlayerBuilder
             roots = scene.GetRootGameObjects();
             log.AppendLine(LegacyPlatformName + " borrada");
         }
-        if (!roots.Any(r => r.name == "Faro_Placeholder"))
-            log.AppendLine("AVISO: falta Faro_Placeholder en Mar: ejecutar LighthouseBuilder");
+        // F1-07: puntos de aparición del faro (LighthouseBuilder los crea y también los asigna al spawner)
+        var faro = roots.FirstOrDefault(r => r.name == "Faro_Placeholder");
+        var spawnPoints = faro != null ? faro.GetComponent<FaroALaDeriva.Lighthouse.LighthouseSpawnPoints>() : null;
+        if (spawnPoints == null)
+            log.AppendLine("AVISO: falta Faro_Placeholder con LighthouseSpawnPoints en Mar: ejecutar LighthouseBuilder");
 
         // Spawner de jugadores (objeto de red de escena; solo actúa en el host)
         var spawnerGo = roots.FirstOrDefault(r => r.name == "PlayerSpawner");
@@ -212,7 +277,7 @@ public static class PlayerBuilder
         }
         var spawner = spawnerGo.GetComponent<PlayerSpawner>();
         SetRef(spawner, "playerPrefab", playerPrefab);
-        SetRef(spawner, "spawnPoint", spawnPoint.transform);
+        SetRef(spawner, "spawnPoints", spawnPoints);
         SetRef(spawner, "settings", settings);
 
         SetupCamera(roots, log);

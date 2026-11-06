@@ -4,16 +4,14 @@ using UnityEngine;
 namespace FaroALaDeriva.Player
 {
     // Elige y crea el modelo visual del guardafaros según el hueco del jugador (color P1–P4).
-    // El modelo es solo local (no es objeto de red); el hueco lo asigna el host al aparecer.
+    // El modelo es solo local (no es objeto de red); el hueco lo asigna el host al aparecer (PlayerIdentity).
+    [RequireComponent(typeof(PlayerIdentity))]
     public class PlayerVisual : NetworkBehaviour
     {
         [SerializeField] private PlayerConfig settings;
 
         [Tooltip("Hijo donde se coloca el modelo visual.")]
         [SerializeField] private Transform visualRoot;
-
-        // Hueco del jugador (0..3): decide el color y el reparto en el punto de aparición.
-        [Networked] public int SlotIndex { get; set; }
 
         public Animator Animator { get; private set; }
         public GameObject Model { get; private set; }
@@ -27,7 +25,8 @@ namespace FaroALaDeriva.Player
                 return;
             }
 
-            var prefab = variants[Mathf.Abs(SlotIndex) % variants.Length];
+            var slot = GetComponent<PlayerIdentity>().SlotIndex;
+            var prefab = variants[Mathf.Abs(slot) % variants.Length];
             Model = Instantiate(prefab, visualRoot, false);
             Model.name = prefab.name;
             Animator = Model.GetComponentInChildren<Animator>();

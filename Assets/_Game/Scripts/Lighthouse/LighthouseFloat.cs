@@ -96,6 +96,12 @@ namespace FaroALaDeriva.Lighthouse
             return new Pose(position, rotation);
         }
 
+        // Pose del faro en un tick de simulación (la misma en host y clientes).
+        public Pose EvaluatePoseAtTick(int tick)
+        {
+            return EvaluatePose(TickTime(tick));
+        }
+
         public Vector3 MovePoint(Vector3 worldPoint, int fromTick, int toTick)
         {
             return MovePointAtTime(worldPoint, TickTime(fromTick), TickTime(toTick));

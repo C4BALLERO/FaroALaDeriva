@@ -50,6 +50,11 @@ namespace FaroALaDeriva.Player
         public override void Spawned()
         {
             _spawned = true;
+            // Si aparece ya sobre una plataforma, la corrección visual de los proxies entra sin fundido.
+            if (PlatformId.IsValid)
+            {
+                _visualWeight = 1f;
+            }
             if (settings == null)
             {
                 Debug.LogWarning("[PlatformRider] Falta PlayerConfig: se usan valores por defecto.", this);
@@ -60,6 +65,12 @@ namespace FaroALaDeriva.Player
         {
             _spawned = false;
             ResetVisual();
+        }
+
+        // Solo host, al crear el jugador (callback de Runner.Spawn): aparece apoyado en esta plataforma.
+        public void SetInitialPlatform(NetworkBehaviour platform)
+        {
+            PlatformId = platform is IMovingPlatform ? platform.Id : default;
         }
 
         // wasGrounded: Grounded del tick anterior (estado de red del NetworkCharacterController).

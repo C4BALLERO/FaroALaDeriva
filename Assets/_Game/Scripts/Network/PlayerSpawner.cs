@@ -1,3 +1,4 @@
+using FaroALaDeriva.Lighthouse;
 using FaroALaDeriva.Player;
 using Fusion;
 using UnityEngine;
@@ -5,20 +6,36 @@ using UnityEngine;
 namespace FaroALaDeriva.Network
 {
     // Host: crea el jugador de cada PlayerRef al entrar y lo quita al salir.
-    // Vive en la escena de juego (objeto de red de escena); el spawn definitivo en el faro es F1-07.
+    // Vive en la escena de juego (objeto de red de escena). Cada jugador aparece en el punto del faro de su
+    // hueco (LighthouseSpawnPoints), con la pose del faro en el tick actual y ya apoyado en la cubierta.
     public class PlayerSpawner : NetworkBehaviour, IPlayerJoined, IPlayerLeft
     {
         [SerializeField] private NetworkObject playerPrefab;
-        [SerializeField] private Transform spawnPoint;
+
+        [Tooltip("Puntos de aparición sobre la cubierta del faro (uno por hueco).")]
+        [SerializeField] private LighthouseSpawnPoints spawnPoints;
+
         [SerializeField] private PlayerConfig settings;
+
+        // Los jugadores que ya estaban al cargar la escena se crean en el primer tick:
+        // así el faro (otro objeto de escena) ya ha hecho Spawned y su ancla de red es válida.
+        private bool _initialSpawnDone;
 
         public override void Spawned()
         {
-            if (!HasStateAuthority)
+            if (HasStateAuthority && spawnPoints == null)
+            {
+                Debug.LogError("[Spawner] Falta asignar LighthouseSpawnPoints: los jugadores aparecerán en el spawner.", this);
+            }
+        }
+
+        public override void FixedUpdateNetwork()
+        {
+            if (!HasStateAuthority || _initialSpawnDone)
             {
                 return;
             }
-            // El host ya estaba en la sesión antes de cargar la escena: se crean los que falten.
+            _initialSpawnDone = true;
             foreach (var player in Runner.ActivePlayers)
             {
                 SpawnPlayer(player);
@@ -27,7 +44,8 @@ namespace FaroALaDeriva.Network
 
         public void PlayerJoined(PlayerRef player)
         {
-            if (HasStateAuthority)
+            // Antes del primer tick lo crea FixedUpdateNetwork junto con los demás.
+            if (HasStateAuthority && _initialSpawnDone)
             {
                 SpawnPlayer(player);
             }
@@ -53,21 +71,31 @@ namespace FaroALaDeriva.Network
                 return;
             }
 
-            var slotCount = SlotCount;
-            var slot = FindFreeSlot(slotCount);
-            var origin = spawnPoint != null ? spawnPoint.position : transform.position;
-            var facing = spawnPoint != null ? spawnPoint.rotation : Quaternion.identity;
-            // Reparto en círculo alrededor del punto, un hueco por jugador.
-            var offset = Quaternion.Euler(0f, slot * (360f / slotCount), 0f) * Vector3.right * settings.spawnRingRadius;
-            var position = origin + offset + Vector3.up * settings.spawnHeight;
+            var slot = FindFreeSlot(SlotCount);
+            var hasPoints = spawnPoints != null;
+            // Pose del punto con el faro en este tick: el primer tick del jugador hereda el movimiento desde aquí.
+            var pose = hasPoints
+                ? spawnPoints.GetSpawnPose(slot, Runner.Tick)
+                : new Pose(transform.position, transform.rotation);
+            var position = pose.position + Vector3.up * settings.spawnClearance;
 
-            var playerObject = Runner.Spawn(playerPrefab, position, facing, player, (runner, obj) =>
+            var playerObject = Runner.Spawn(playerPrefab, position, pose.rotation, player, (runner, obj) =>
             {
-                obj.GetComponent<PlayerVisual>().SlotIndex = slot;
-                obj.GetComponent<PlayerMovement>().SpawnPosition = position;
+                obj.GetComponent<PlayerIdentity>().SlotIndex = slot;
+                var movement = obj.GetComponent<PlayerMovement>();
+                movement.SpawnPosition = position;
+                if (!hasPoints)
+                {
+                    return;
+                }
+                movement.SpawnPointsId = spawnPoints.Id;
+                // Apoyado en la cubierta desde el primer tick: sin caída ni tirón.
+                obj.GetComponent<NetworkCharacterController>().Grounded = true;
+                obj.GetComponent<PlayerPlatformRider>().SetInitialPlatform(spawnPoints.Floater);
             });
             Runner.SetPlayerObject(player, playerObject);
-            Debug.Log($"[Spawner] Jugador {player} creado en hueco {slot} ({position:F1}).");
+            Debug.Log($"[Spawner] Jugador {player} creado en hueco {slot} ({position:F2}, yaw {pose.rotation.eulerAngles.y:F0}) " +
+                      $"tick={Runner.Tick.Raw}{(hasPoints ? " sobre el faro" : string.Empty)}.");
         }
 
         // Un hueco (color P1–P4) por variante visual.
@@ -80,10 +108,10 @@ namespace FaroALaDeriva.Network
             foreach (var other in Runner.ActivePlayers)
             {
                 if (Runner.TryGetPlayerObject(other, out var obj) && obj != null
-                    && obj.TryGetComponent<PlayerVisual>(out var visual)
-                    && visual.SlotIndex >= 0 && visual.SlotIndex < slotCount)
+                    && obj.TryGetComponent<PlayerIdentity>(out var identity)
+                    && identity.SlotIndex >= 0 && identity.SlotIndex < slotCount)
                 {
-                    used[visual.SlotIndex] = true;
+                    used[identity.SlotIndex] = true;
                 }
             }
             for (var i = 0; i < slotCount; i++)

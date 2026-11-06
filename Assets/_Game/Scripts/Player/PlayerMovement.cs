@@ -1,4 +1,5 @@
 using System;
+using FaroALaDeriva.World;
 using Fusion;
 using UnityEngine;
 
@@ -13,7 +14,10 @@ namespace FaroALaDeriva.Player
 
         // Contador de saltos: los proxies lo usan para disparar la animación de salto.
         [Networked] public int JumpCount { get; private set; }
-        // Punto al que vuelve si cae al vacío (provisional hasta F1-08).
+        // Puntos de aparición (faro) a los que vuelve si cae al vacío (provisional hasta F1-08).
+        // Se guarda el proveedor y no una posición: el punto se mueve con el faro.
+        [Networked] public NetworkBehaviourId SpawnPointsId { get; set; }
+        // Reserva si no hay puntos de aparición: posición de mundo donde apareció.
         [Networked] public Vector3 SpawnPosition { get; set; }
         [Networked] private NetworkButtons PreviousButtons { get; set; }
 
@@ -33,6 +37,7 @@ namespace FaroALaDeriva.Player
 
         private NetworkCharacterController _ncc;
         private PlayerPlatformRider _platformRider;
+        private PlayerIdentity _identity;
         private ChangeDetector _changes;
         private PropertyReader<int> _jumpCountReader;
 
@@ -40,6 +45,7 @@ namespace FaroALaDeriva.Player
         {
             _ncc = GetComponent<NetworkCharacterController>();
             _platformRider = GetComponent<PlayerPlatformRider>();
+            _identity = GetComponent<PlayerIdentity>();
         }
 
         public override void Spawned()
@@ -103,13 +109,48 @@ namespace FaroALaDeriva.Player
             return Mathf.Sqrt(2f * g * settings.jumpHeight) + 0.5f * g * Runner.DeltaTime;
         }
 
+        // Por debajo de fallResetHeight vuelve a su punto del faro con la pose del faro en este tick
+        // (determinista: el cliente lo predice igual que el host).
         private void CheckFallReset()
         {
-            if (transform.position.y < settings.fallResetHeight)
+            if (transform.position.y >= settings.fallResetHeight)
             {
-                _ncc.Velocity = Vector3.zero;
-                _ncc.Teleport(SpawnPosition);
+                return;
             }
+
+            var position = SpawnPosition;
+            var rotation = transform.rotation;
+            var onPlatform = false;
+            if (TryGetSpawnPose(out var pose))
+            {
+                position = pose.position + Vector3.up * settings.spawnClearance;
+                rotation = pose.rotation;
+                onPlatform = true;
+            }
+
+            _ncc.Velocity = Vector3.zero;
+            _ncc.Teleport(position, rotation);
+            // Apoyado desde ya: el siguiente tick hereda el movimiento del faro (PlayerPlatformRider).
+            _ncc.Grounded = onPlatform;
+
+            if (Runner.IsForward)
+            {
+                Debug.Log($"[PlayerMovement] {Object.InputAuthority} cayó al vacío: vuelve a {position:F2} " +
+                          $"({(onPlatform ? "punto del faro" : "posición de reserva")}).");
+            }
+        }
+
+        private bool TryGetSpawnPose(out Pose pose)
+        {
+            pose = default;
+            if (!SpawnPointsId.IsValid || _identity == null
+                || !Runner.TryFindBehaviour(SpawnPointsId, out var behaviour)
+                || !(behaviour is ISpawnPointProvider provider))
+            {
+                return false;
+            }
+            pose = provider.GetSpawnPose(_identity.SlotIndex, Runner.Tick);
+            return true;
         }
 
         public override void Render()
