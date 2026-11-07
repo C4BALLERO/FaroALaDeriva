@@ -118,4 +118,88 @@ public static class GuardafaroVerify
         finally { Object.DestroyImmediate(inst); }
         return sb.ToString();
     }
+
+    // Nado, golpe y socket (GuardafaroBuilder.RunSwimAttack). Simula en una escena de previsualizacion (no ensucia
+    // la escena abierta). Ejecutar con --entry "GuardafaroVerify.RunSwimAttack".
+    // Agua al flotar: PlayerConfig.swimFloatDepth (1,3 m sobre los pies).
+    public static string RunSwimAttack()
+    {
+        var sb = new System.Text.StringBuilder();
+        const float water = 1.3f;
+        var ac = AssetDatabase.LoadAssetAtPath<AnimatorController>("Assets/_Game/Art/Characters/Guardafaro/Animations/Guardafaro.controller");
+        sb.AppendLine("Params: " + string.Join(", ", ac.parameters.Select(p => p.name + ":" + p.type)));
+        for (int li = 0; li < ac.layers.Length; li++)
+        {
+            var layer = ac.layers[li];
+            sb.AppendLine("Capa " + li + " " + layer.name + " peso=" + layer.defaultWeight + " modo=" + layer.blendingMode + " mascara=" + (layer.avatarMask ? layer.avatarMask.name : "-"));
+            foreach (var cs in layer.stateMachine.states)
+            {
+                var st = cs.state;
+                string motion = st.motion is BlendTree bt ? "BlendTree(" + bt.blendParameter + ": " + string.Join(", ", bt.children.Select(c => c.motion.name + "@" + c.threshold + "x" + c.timeScale)) + ")" : st.motion ? st.motion.name : "(vacio)";
+                sb.AppendLine("  " + st.name + " -> " + motion + " WD=" + st.writeDefaultValues + " | " + string.Join("; ", st.transitions.Select(t => t.destinationState.name + "[" + string.Join(",", t.conditions.Select(c => c.parameter + " " + c.mode + " " + c.threshold)) + (t.hasExitTime ? " exit" + t.exitTime : "") + "]")));
+            }
+        }
+        var attackClip = AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/_Game/Art/Characters/Guardafaro/Animations/Guardafaro_Attack.anim");
+        sb.AppendLine("Attack: " + attackClip.length.ToString("0.000") + " s, eventos: " + string.Join(", ", AnimationUtility.GetAnimationEvents(attackClip).Select(e => e.functionName + "@" + e.time.ToString("0.000"))));
+
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Characters/Guardafaro_Visual_P2_Verde.prefab");
+        var scene = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
+        try
+        {
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+            var socket = inst.transform.Find("Model/Hips/Torso/Arm_R/Hand_R_Socket");
+            sb.AppendLine("Socket en variante: " + (socket ? "si" : "NO") + ", eventos: " + (inst.GetComponent("CharacterAnimationEvents") ? "si" : "NO"));
+            var a = inst.GetComponent<Animator>();
+            a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            a.Rebind();
+            var t = inst.transform;
+            Transform F(string p) => t.Find(p);
+            var torso = F("Model/Hips/Torso"); var head = F("Model/Hips/Torso/Head"); var armR = F("Model/Hips/Torso/Arm_R"); var armL = F("Model/Hips/Torso/Arm_L");
+            string S(int layer) => ac.layers[layer].stateMachine.states.First(s => s.state.nameHash == a.GetCurrentAnimatorStateInfo(layer).shortNameHash).state.name;
+            void Step(float s) { for (int i = 0; i < Mathf.RoundToInt(s / 0.02f); i++) a.Update(0.02f); }
+            string Heights()
+            {
+                // hombros (pivote del brazo), coronilla (cabeza +0,28) y mano derecha, en m sobre los pies
+                float sh = Mathf.Min(armR.position.y, armL.position.y);
+                float crown = head.TransformPoint(new Vector3(0, 0.28f, 0)).y;
+                float hand = socket.position.y;
+                return "hombros " + sh.ToString("0.00") + " cabeza " + crown.ToString("0.00") + " mano " + hand.ToString("0.00");
+            }
+
+            a.SetFloat("Speed", 0f); Step(0.3f);
+            sb.AppendLine("Sim inicio: " + S(0) + " / " + S(1));
+            a.SetBool("IsSwimming", true); Step(0.5f);
+            float minSh = 9, minCrown = 9;
+            for (int i = 0; i < 22; i++) { Step(0.1f); minSh = Mathf.Min(minSh, Mathf.Min(armR.position.y, armL.position.y)); minCrown = Mathf.Min(minCrown, head.TransformPoint(new Vector3(0, 0.28f, 0)).y); }
+            sb.AppendLine("SwimIdle: " + S(0) + " " + Heights() + " | min hombros " + minSh.ToString("0.00") + " min cabeza " + minCrown.ToString("0.00") + " (agua " + water + ")");
+            a.SetFloat("Speed", 2f); Step(0.6f);
+            minSh = 9; minCrown = 9; float maxSh = 0;
+            for (int i = 0; i < 22; i++) { Step(0.05f); var sh = Mathf.Min(armR.position.y, armL.position.y); minSh = Mathf.Min(minSh, sh); maxSh = Mathf.Max(maxSh, sh); minCrown = Mathf.Min(minCrown, head.TransformPoint(new Vector3(0, 0.28f, 0)).y); }
+            sb.AppendLine("Swim 2 m/s: " + Heights() + " | hombros " + minSh.ToString("0.00") + "-" + maxSh.ToString("0.00") + " min cabeza " + minCrown.ToString("0.00"));
+            a.SetFloat("Speed", 1.5f); Step(0.5f);
+            sb.AppendLine("Swim 1,5 m/s (Alma): " + Heights());
+            a.SetBool("IsSwimming", false); a.SetFloat("Speed", 4f); Step(0.6f);
+            sb.AppendLine("Sale del agua caminando: " + S(0) + " cadera rot " + F("Model/Hips").localEulerAngles.ToString("0") + " pos " + F("Model/Hips").localPosition.ToString("0.00"));
+
+            // Capa UpperBody vacia: el torso sigue a la locomocion (Walk gira el torso en Y)
+            float minY = 999, maxY = -999;
+            for (int i = 0; i < 25; i++) { Step(0.04f); var y = Mathf.DeltaAngle(0, torso.localEulerAngles.y); minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y); }
+            sb.AppendLine("Caminando con UpperBody=" + S(1) + ": giro del torso " + minY.ToString("0.0") + ".." + maxY.ToString("0.0") + " (debe moverse)");
+
+            a.SetTrigger("Attack"); Step(0.06f);
+            sb.AppendLine("Attack caminando: capa1=" + S(1) + " base=" + S(0));
+            Step(0.12f); sb.AppendLine("  anticipacion: brazoR x " + Mathf.DeltaAngle(0, armR.localEulerAngles.x).ToString("0") + " " + Heights());
+            Step(0.06f); sb.AppendLine("  impacto: brazoR x " + Mathf.DeltaAngle(0, armR.localEulerAngles.x).ToString("0") + " torso x " + Mathf.DeltaAngle(0, torso.localEulerAngles.x).ToString("0") + " " + Heights() + " tool fwd " + socket.forward.ToString("0.00"));
+            Step(0.5f); sb.AppendLine("  despues: capa1=" + S(1) + " brazoR x " + Mathf.DeltaAngle(0, armR.localEulerAngles.x).ToString("0"));
+            a.SetFloat("AttackSpeed", 2f); a.SetTrigger("Attack"); Step(0.1f); var n1 = a.GetCurrentAnimatorStateInfo(1).normalizedTime;
+            a.SetTrigger("Attack"); Step(0.08f); var n2 = a.GetCurrentAnimatorStateInfo(1).normalizedTime;
+            sb.AppendLine("  AttackSpeed 2 y reinicio: " + n1.ToString("0.00") + " -> " + n2.ToString("0.00") + " (" + S(1) + ")");
+            a.SetFloat("AttackSpeed", 1f);
+            Step(0.6f);
+            a.SetBool("IsSwimming", true); a.SetFloat("Speed", 2f); Step(0.5f); a.SetTrigger("Attack"); Step(0.2f);
+            sb.AppendLine("Attack nadando: " + S(0) + " / " + S(1) + " " + Heights());
+        }
+        finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
+        return sb.ToString();
+    }
 }

@@ -12,7 +12,7 @@ tags: [faro, progreso]
 ## Estado actual
 
 - **Fase actual:** F0 — Preparación
-- **Tarea actual:** esperando al usuario (siguiente: F2-07 herramientas, `red-gameplay`) · qa pendiente de F1-08, F4-01, F2-01, F3-02, F3-03, F3-04, F2-02, F2-03, F2-04, F2-05 y F2-06 (ver [[Adelantar islas y enemigos]]) · F1-09 cuando el usuario pida qa · F0-07 pendiente del usuario
+- **Tarea actual:** F3-07 combate cuerpo a cuerpo (`red-gameplay`); animación de nadar y de golpe hecha (ver [[Adelantar combate y animación de nado]]) · qa pendiente de F1-08, F4-01, F2-01, F3-02, F3-03, F3-04, F2-02, F2-03, F2-04, F2-05 y F2-06 (ver [[Adelantar islas y enemigos]]) · F1-09 cuando el usuario pida qa · F0-07 pendiente del usuario
 - **Última sesión:** 2026-11-07 — F2-05 nodos de recursos y F2-06 recolección en red (qa pendiente)
 - **Bloqueos:** F0-07 (packs) pendiente del usuario; F1-02 usa modelo placeholder hasta entonces; internet de vuelta el 6 nov (commits subidos); quedan pendientes las pruebas en red (MPPM) de F1-08, F4-01, F2-01, F3-03/F3-04 y F2-02
 - **Notas de F1-03 para @red:** (1) volver a ejecutar `ArtSource/Gameplay/Player/PlayerBuilder.cs` después de `MarBuilder` o `GuardafaroBuilder` (borran la plataforma, el `PlayerSpawner` y el ajuste del blend tree); F1-06 sustituye `Plataforma_Provisional_F1-06`. (2) El clon de MPPM puede quedarse con otra escena abierta: abrir `Bootstrap` en el clon antes de probar. (3) F1-06: `ThirdPersonCamera` aplica `minWorldHeight` (0,8 m) antes del spherecast; comprobar la colisión de cámara con el faro flotando. (4) Combate: el clic que re-bloquea el cursor también dispara `Attack`, y `PlayerInputProvider.Despawned` desactiva todo el mapa `Player` (incluido `Look`). (5) `Editor/MppmFusionDependencySync.cs` usa reflexión sobre tipos internos de Fusion: revisarlo al actualizar el SDK.
@@ -80,7 +80,7 @@ tags: [faro, progreso]
 - [~] **F3-04** `@ia` Enemigo Chispa Gris (ataca jugadores en grupo). *(hecho, qa pendiente; falta la prueba en red)*
 - [ ] **F3-05** `@ia` Enemigo Trepador (escala el faro y daña integridad).
 - [ ] **F3-06** `@ia` Spawner de oleadas nocturnas por datos (`WaveData`), límite 40 enemigos activos.
-- [ ] **F3-07** `@red` Combate cuerpo a cuerpo: remo-garrote y arpón; daño doble a ecos dentro del haz.
+- [~] **F3-07** `@red` Combate cuerpo a cuerpo: remo-garrote y arpón; daño doble a ecos dentro del haz.
 - [ ] **F3-08** `@red` Arma de luz: linterna (cono que aturde, gasta Aceite de Luz).
 - [ ] **F3-09** `@red` Derrota: combustible 0 → daño continuo; integridad 0 → repetir la noche desde el amanecer.
 - [ ] **F3-10** `@red` Bote de remos (1–2 jugadores) sincronizado.
@@ -170,6 +170,7 @@ Cada decisión tiene su nota en `decisiones/`:
 - [[Agentes por área]]
 - [[Adelantar F1 sin Fusion]]
 - [[Adelantar islas y enemigos]]
+- [[Adelantar combate y animación de nado]]
 - Estilo low-poly con assets del Asset Store; sin modelado 3D propio.
 
 ## Registro de sesiones
@@ -204,3 +205,4 @@ Detalle de cada día en `devlog/` (una nota por fecha, ej. [[2026-10-29]]).
 | 2026-11-06 | F2-04 | red-gameplay (qa pendiente) | `PlayerInventory`: `[Networked, Capacity(22)] NetworkArray<ItemStack>` (0–5 barra rápida, 6–21 mochila) + `SelectedSlot` predicho (teclas 1–6 y rueda). API host `TryAdd`/`TryRemove`/`Count`/`HasSpaceFor`; RPC del dueño validadas en host `RequestMove`/`RequestSplit`/`RequestSelectSlot`. El inventario se conserva al morir; el Alma no puede mover ni partir. Vista de depuración OnGUI (F7) y `InventoryDebug`. Probado offline (27/27) y en red con MPPM. Nota [[Inventario]] |
 | 2026-11-07 | F2-05 | mundo (qa pendiente) | 6 prefabs procedurales en `Prefabs/World/ResourceNodes/` (2 árboles, 2 rocas, tablones y barril) con estado agotado. `ResourceNodeData` (Árbol: Madera 2×3, hacha; Roca: Piedra 2×4, pico; Restos: Madera 2×2, red; a mano 1/0/1; regeneración 240/300/180 s), `ResourceNodeView`, colocación determinista por semilla (3–6 por isla + 4–8 restos flotantes), `ResourceNodeRegistry` (`NodeId` 0..N-1, máx. 64). `ToolType` en Items. Cambia el layout de islas por semilla (`resourcesPerIsland` 3–6). Mismo hash en host y clon (MPPM). Falta Fibra. Nota [[Nodos de recursos]] |
 | 2026-11-07 | F2-06 | red-gameplay (qa pendiente) | `ResourceNodeNetState` en `IslandField` (`[Networked, Capacity(64)]` por `NodeId`: golpes, agotado, `TickTimer` de regeneración; se reinicia al cambiar la semilla). `PlayerGatherer`: golpe con `Attack` (`PlayerButton.Gather`), solo en el host, cadencia 0,5 s, nodo más cercano delante (80°) en alcance; a mano por ahora (`IGatherToolProvider` para F2-07). Inventario lleno: no gasta golpe; parcial: se pierde el resto. Nadando solo restos flotantes. Alma no recolecta. Aviso OnGUI y sacudida apagables (`GatheringConfig`); `GatherDebug`. Probado offline y en red con MPPM (sin duplicados, entrada tarde correcta) |
+| 2026-11-07 | Anim. nadar y golpe | personajes (qa pendiente) | Adelantada (ver [[Adelantar combate y animación de nado]]). Clips procedurales Swim (crol, 1,1 s), SwimIdle (2,2 s) y Attack (0,5 s, impacto a 0,225 s = 45 %) en `Guardafaro.controller`: parámetros `IsSwimming`, `AttackSpeed`, trigger `Attack`; capa UpperBody con máscara (golpea caminando o nadando). `PlayerAnimator.PlayAttack()` y `OnAttackImpact`; el golpe de recolección ya se anima. Socket `Hand_R_Socket` y placeholders `RemoGarrote_Visual`/`Arpon_Visual`. Builder idempotente `GuardafaroBuilder.RunSwimAttack`. Probado en Play y en red (MPPM) |

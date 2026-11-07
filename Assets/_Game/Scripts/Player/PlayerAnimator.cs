@@ -1,3 +1,5 @@
+using System;
+using FaroALaDeriva.Gathering;
 using Fusion;
 using UnityEngine;
 
@@ -5,37 +7,64 @@ namespace FaroALaDeriva.Player
 {
     // Alimenta el Animator del guardafaros en Render() desde el estado de red,
     // así anima igual el jugador local y los proxies remotos.
+    // Nado: IsSwimming viene de PlayerMovement ([Networked]). Golpe: PlayAttack(), que hoy dispara
+    // PlayerGatherer.OnSwing (SwingCount en red) y que reutilizará el combate (F3-07).
     [RequireComponent(typeof(PlayerMovement), typeof(PlayerVisual))]
     public class PlayerAnimator : NetworkBehaviour
     {
+        // Clip Guardafaro_Attack (capa UpperBody): duración a velocidad 1 y momento de impacto.
+        // El combate debe aplicar el daño en la simulación (p. ej. un TickTimer de AttackImpactSeconds),
+        // no desde el evento de animación, que es solo visual.
+        public const float AttackClipLength = 0.5f;
+        public const float AttackImpactNormalizedTime = 0.45f;
+        public const float AttackImpactSeconds = AttackClipLength * AttackImpactNormalizedTime;
+
         private static readonly int SpeedId = Animator.StringToHash("Speed");
         private static readonly int IsGroundedId = Animator.StringToHash("IsGrounded");
         private static readonly int JumpId = Animator.StringToHash("Jump");
-        // Opcional: solo se usa si el controller lo tiene (aún no hay estado Swim, pendiente de @personajes).
         private static readonly int IsSwimmingId = Animator.StringToHash("IsSwimming");
+        private static readonly int AttackId = Animator.StringToHash("Attack");
+        private static readonly int AttackSpeedId = Animator.StringToHash("AttackSpeed");
 
         [SerializeField] private PlayerConfig settings;
 
+        // Impacto del golpe en esta instancia (evento del clip; solo para sonido y efectos locales).
+        public event Action OnAttackImpact;
+
         private PlayerMovement _movement;
         private PlayerVisual _visual;
+        private PlayerGatherer _gatherer;
         private bool _wasGrounded = true;
         private Animator _paramsCheckedFor;
         private bool _hasSwimParam;
+        private bool _hasAttackSpeedParam;
+        private CharacterAnimationEvents _events;
 
         private void Awake()
         {
             _movement = GetComponent<PlayerMovement>();
             _visual = GetComponent<PlayerVisual>();
+            _gatherer = GetComponent<PlayerGatherer>();
         }
 
         public override void Spawned()
         {
             _movement.OnJumped += HandleJumped;
+            if (_gatherer != null)
+            {
+                _gatherer.OnSwing += HandleSwing;
+            }
         }
 
         public override void Despawned(NetworkRunner runner, bool hasState)
         {
             _movement.OnJumped -= HandleJumped;
+            if (_gatherer != null)
+            {
+                _gatherer.OnSwing -= HandleSwing;
+            }
+            BindEvents(null);
+            _paramsCheckedFor = null;
         }
 
         public override void Render()
@@ -46,13 +75,9 @@ namespace FaroALaDeriva.Player
                 return;
             }
 
-            if (animator != _paramsCheckedFor)
-            {
-                _paramsCheckedFor = animator;
-                _hasSwimParam = HasParameter(animator, IsSwimmingId, AnimatorControllerParameterType.Bool);
-            }
+            CheckAnimator(animator);
 
-            // Nadando cuenta como apoyado: sin clip de nado, se queda en Locomotion (lenta) en vez de Fall.
+            // Nadando cuenta como apoyado: así no pasa a Fall al salir del agua por la rampa.
             var swimming = _movement.IsSwimming;
             var grounded = _movement.IsGrounded || swimming;
             if (_hasSwimParam)
@@ -68,6 +93,54 @@ namespace FaroALaDeriva.Player
                 animator.ResetTrigger(JumpId);
             }
             _wasGrounded = grounded;
+        }
+
+        // Golpe visual en esta instancia (capa UpperBody: se puede golpear caminando).
+        // speedMultiplier escala el clip (parámetro AttackSpeed): para armas más rápidas o lentas.
+        // Llamarlo desde Render o un evento visual en TODAS las instancias (p. ej. al subir un contador [Networked]).
+        public void PlayAttack(float speedMultiplier = 1f)
+        {
+            var animator = _visual != null ? _visual.Animator : null;
+            if (animator == null)
+            {
+                return;
+            }
+            CheckAnimator(animator);
+            if (_hasAttackSpeedParam)
+            {
+                animator.SetFloat(AttackSpeedId, Mathf.Max(0.1f, speedMultiplier));
+            }
+            animator.SetTrigger(AttackId);
+        }
+
+        // Cachea los parámetros opcionales y engancha los eventos del modelo si cambió.
+        private void CheckAnimator(Animator animator)
+        {
+            if (animator == _paramsCheckedFor)
+            {
+                return;
+            }
+            _paramsCheckedFor = animator;
+            _hasSwimParam = HasParameter(animator, IsSwimmingId, AnimatorControllerParameterType.Bool);
+            _hasAttackSpeedParam = HasParameter(animator, AttackSpeedId, AnimatorControllerParameterType.Float);
+            BindEvents(animator.GetComponent<CharacterAnimationEvents>());
+        }
+
+        private void BindEvents(CharacterAnimationEvents events)
+        {
+            if (_events == events)
+            {
+                return;
+            }
+            if (_events != null)
+            {
+                _events.OnAttackImpact -= HandleAttackImpact;
+            }
+            _events = events;
+            if (_events != null)
+            {
+                _events.OnAttackImpact += HandleAttackImpact;
+            }
         }
 
         private static bool HasParameter(Animator animator, int id, AnimatorControllerParameterType type)
@@ -89,6 +162,16 @@ namespace FaroALaDeriva.Player
             {
                 animator.SetTrigger(JumpId);
             }
+        }
+
+        private void HandleSwing()
+        {
+            PlayAttack();
+        }
+
+        private void HandleAttackImpact()
+        {
+            OnAttackImpact?.Invoke();
         }
     }
 }

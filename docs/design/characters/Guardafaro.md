@@ -70,7 +70,7 @@ Ningún guardafaro usa amarillo, cian, azul oscuro ni gris oscuro: son colores d
 
 | Prefab | Qué es |
 | --- | --- |
-| `Assets/_Game/Prefabs/Characters/Guardafaro_Visual.prefab` | Base. Raíz `Guardafaro_Visual` con el `Animator`; hijo `Model` con el placeholder. Material del jugador 1. |
+| `Assets/_Game/Prefabs/Characters/Guardafaro_Visual.prefab` | Base. Raíz `Guardafaro_Visual` con el `Animator` y `CharacterAnimationEvents` (receptor de eventos de animación, solo visual); hijo `Model` con el placeholder. Material del jugador 1. |
 | `Guardafaro_Visual_P1_Rojo` … `P4_Hueso` | Prefab variants de la base. Solo cambian el material de los 7 renderers, con un override explícito en las cuatro (también en P1, aunque use el mismo material que la base). El Animator se hereda sin overrides. |
 
 Jerarquía (las rutas importan: los clips animan estos nombres):
@@ -84,11 +84,12 @@ Guardafaro_Visual            (Animator, sin root motion)
       │  │  └─ Hat           (sombrero)
       │  ├─ Arm_L
       │  └─ Arm_R
+      │     └─ Hand_R_Socket (anclaje de herramientas y armas)
       ├─ Leg_L               (pantalón y bota)
       └─ Leg_R
 ```
 
-- Solo es visual: sin `NetworkObject`, colliders, scripts ni cámara. El jugador en red (F1-03) anida una variante dentro de su prefab y escribe los parámetros del Animator.
+- Solo es visual: sin `NetworkObject`, colliders ni cámara. Su único script es `CharacterAnimationEvents`, que solo reenvía eventos de animación para efectos locales. El jugador en red (F1-03) anida una variante dentro de su prefab y escribe los parámetros del Animator.
 - `Animator`: Culling Mode "Cull Update Transforms", `Apply Root Motion` desactivado. La lógica de movimiento no debe depender de la animación ([[style]] §2.3).
 - **Presupuesto:** 466 triángulos y 7 renderers con el mismo material (límite 5.000, objetivo 3.500).
 
@@ -103,7 +104,10 @@ Animator Controller: `Assets/_Game/Art/Characters/Guardafaro/Animations/Guardafa
 | `Speed` | float | Velocidad horizontal en m/s |
 | `IsGrounded` | bool (por defecto `true`) | Está tocando el suelo |
 | `Jump` | trigger | Inicio del salto |
-| `Attack`, `Hit`, `Die` | trigger | Parámetros estándar del proyecto; aún sin estados |
+| `IsSwimming` | bool | En el agua. Lo escribe `PlayerAnimator` desde `PlayerMovement.IsSwimming` (`[Networked]`) |
+| `Attack` | trigger | Un golpe (capa UpperBody). Lo dispara `PlayerAnimator.PlayAttack()` |
+| `AttackSpeed` | float (por defecto 1) | Multiplicador de velocidad del clip Attack (armas más rápidas o lentas) |
+| `Hit`, `Die` | trigger | Parámetros estándar del proyecto; aún sin estados |
 | `Stunned` | bool | Parámetro estándar del proyecto; aún sin estado |
 
 **Estados**
@@ -114,6 +118,14 @@ Animator Controller: `Assets/_Game/Art/Characters/Guardafaro/Animations/Guardafa
 | Locomotion | Blend tree 1D por `Speed`: `Guardafaro_Walk` en 4 m/s (timeScale 2), `Guardafaro_Run` en 7 m/s (timeScale 1,4). `GuardafaroBuilder` deja 2/5 m/s y `PlayerBuilder` (F1-03) lo reajusta | `Speed > 0,0999` | Idle, Jump, Fall |
 | Jump | `Guardafaro_Jump` (0,35 s) | trigger `Jump` desde Idle o Locomotion | Fall al 90 % del clip |
 | Fall | `Guardafaro_Fall` (0,6 s, bucle) | después de Jump, o `IsGrounded = false` (caer de un borde) | Idle o Locomotion cuando `IsGrounded = true`, según `Speed` |
+| Swim | Blend tree 1D por `Speed`: `Guardafaro_SwimIdle` en 0 m/s y `Guardafaro_Swim` en `PlayerConfig.swimSpeed` (2 m/s, timeScale 1) | `IsSwimming = true` desde Idle, Locomotion, Jump o Fall (0,3 s; es la primera transición de cada estado) | Idle o Locomotion cuando `IsSwimming = false`, según `Speed` (0,3 s) |
+
+**Capa UpperBody** (índice 1, Override, peso 1). Usa la máscara `Guardafaro_UpperBody.mask`, que incluye `Torso` y todo lo que cuelga de él (cabeza, sombrero, brazos y socket). La cadera y las piernas quedan fuera.
+
+| Estado | Clip | Entra cuando | Sale a |
+| --- | --- | --- | --- |
+| Empty (por defecto) | Ninguno: deja pasar la Base Layer | — | Attack con el trigger `Attack` (0,05 s) |
+| Attack | `Guardafaro_Attack` (0,5 s, sin bucle; velocidad × `AttackSpeed`) | trigger `Attack` | Attack otra vez si llega otro trigger (reinicia el golpe); Empty al 85 % del clip (0,1 s) |
 
 Las condiciones de `Speed` son `Less 0,1` para ir a Idle y `Greater 0,0999` para ir a Locomotion. Así, con `Speed` exactamente en 0,1 siempre hay una salida, también desde Fall.
 
@@ -125,12 +137,64 @@ La zancada de caminar es de ±20° para que las piernas no atraviesen el bajo de
 - [x] Moverse (`Speed`): caminar y correr, con balanceo de brazos y piernas; al correr se inclina hacia delante.
 - [x] Saltar (`Jump`): agacharse y estirarse con los brazos arriba.
 - [x] Caer (`IsGrounded`): brazos abiertos con aleteo.
-- [ ] Atacar (`Attack`): con la herramienta o el arma en mano (fase de combate).
+- [x] Atacar (`Attack`): golpe de arriba abajo con la mano derecha, en la capa UpperBody (se puede golpear caminando). Hoy lo dispara la recolección (F2-06); lo reutilizarán las herramientas (F2-07) y el combate (F3-07).
 - [ ] Recibir golpe (`Hit`).
 - [ ] Aturdido (`Stunned`).
 - [ ] Morir (`Die`): caer como "Alma" ([[GDD]], "Jugador").
-- [ ] Nadar y trepar escaleras ([[GDD]], "Jugador").
-- [ ] Recolectar (talar, picar) e interactuar.
+- [x] Nadar (`IsSwimming`): crol con la cabeza fuera y flotar en vertical. El Alma usa los mismos clips, más despacio.
+- [ ] Trepar escaleras ([[GDD]], "Jugador").
+- [ ] Recolectar con animación propia (talar, picar) e interactuar. Por ahora la recolección usa el golpe `Attack`.
+
+### Nadar
+
+![[guardafaro-nadar.png]]
+
+- **Swim** (`Guardafaro_Swim`, 1,1 s en bucle, animado para 2 m/s): crol estilo socorrista, con la cabeza fuera.
+  - El cuerpo va inclinado 55° (rotación de `Hips`) y retrasado 0,2 m.
+  - Los brazos dan vueltas completas y alternas: entran delante, tiran por debajo, salen atrás y se recobran por arriba. Van abiertos hacia fuera para no atravesar el sombrero.
+  - El tronco rota ±12° hacia el brazo que tira y la cabeza lo compensa para seguir mirando al frente. Patada de 6 tiempos.
+- **SwimIdle** (`Guardafaro_SwimIdle`, 2,2 s en bucle): flota casi vertical (15°). Las manos reman a los lados justo bajo la superficie, las piernas pedalean despacio y la cabeza mira a los lados.
+- **Altura respecto al agua:** al flotar, `PlayerMovement` deja los pies `swimFloatDepth` = 1,3 m bajo la superficie. Por eso los clips suben la cadera: 1,11–1,14 m en Swim y 0,92–0,96 m en SwimIdle.
+  - Así los hombros quedan a unos 1,40 m (entre 1,39 y 1,45 m, de 10 a 15 cm fuera del agua) y la coronilla a 1,78 m.
+  - No hace falta mover el modelo por código: solo cambia la pose del clip.
+  - Si se cambia `swimFloatDepth`, hay que ajustar la cadera de los dos clips.
+- A velocidades intermedias, el blend tree mezcla los dos clips. El Alma nada a 1,5 m/s (75 % Swim) y el jugador agotado a 1 m/s.
+- Al salir por la rampa o al volver al faro, `IsSwimming` pasa a `false` y en 0,3 s vuelve a Idle o Locomotion. La rotación de `Hips` vuelve a 0 por Write Defaults.
+
+### Golpe
+
+![[guardafaro-golpe.png]]
+
+- **Attack** (`Guardafaro_Attack`, 0,5 s): golpe de arriba abajo con la mano derecha. La izquierda se abre para equilibrar.
+  - Anticipación (0–0,16 s): el brazo sube por la derecha y la herramienta queda detrás de la cabeza. El torso se echa 10° atrás y gira 22° a la derecha.
+  - **Impacto en 0,225 s (45 % del clip):** el brazo cae al frente y la herramienta queda horizontal a la altura de la cintura. El torso va 20° adelante y gira 15° a la izquierda.
+  - Seguimiento hasta 0,30 s y vuelta a la pose de reposo a los 0,5 s.
+- **Evento** `AttackImpact` en 0,225 s: lo recibe `CharacterAnimationEvents` en la raíz del prefab y `PlayerAnimator` lo reenvía como `OnAttackImpact`.
+  - Es **solo visual y local**: para sonido, partículas o sacudida de cámara.
+  - El daño no debe depender de este evento, porque el Animator usa Cull Update Transforms.
+- **Constantes en código:** `PlayerAnimator.AttackClipLength` (0,5), `AttackImpactNormalizedTime` (0,45) y `AttackImpactSeconds` (0,225). Si `AttackSpeed` ≠ 1, el impacto llega en `AttackImpactSeconds / AttackSpeed`.
+- Va en la capa UpperBody, así que las piernas siguen caminando, corriendo o nadando.
+  - Si golpea nadando, el torso hace la pose de pie sobre la cadera inclinada. Se ve aceptable, pero no es un golpe pensado para el agua.
+
+### Anclaje de la mano
+
+- `Hand_R_Socket`, hijo de `Arm_R`, en (0; −0,66; 0,01), el centro del puño, con rotación (30°, 0, 0). Lo heredan las 4 variantes.
+- Convención: la herramienta o el arma se cuelga como hijo del socket con posición y rotación locales a cero.
+  - Su origen es el punto de agarre y su +Z apunta hacia la punta.
+  - Con la mano colgando, el arma apunta adelante y un poco hacia abajo; en el impacto queda horizontal.
+- Placeholders sin lógica, con la paleta de [[style]]: madera `#8A5A3B`, madera oscura `#5B4636`, cuero `#4A3528`, latón `#8F7650`, hierro oxidado `#7A6A5E` y cuerda `#E9D3A6`.
+  - Usan Simple Lit, una textura de paleta de 64×64 y un solo material: `Assets/_Game/Art/Weapons/Materials/Armas.mat`.
+  - `Assets/_Game/Prefabs/Weapons/RemoGarrote_Visual.prefab`: remo-garrote de 1,05 m y 148 triángulos. La pala es ancha y plana y golpea con la cara.
+  - `Assets/_Game/Prefabs/Weapons/Arpon_Visual.prefab`: arpón de 1,75 m y 142 triángulos, con punta de hierro con aletas, ligadura de cuerda y regatón de latón.
+  - Los dos tienen un hijo `Tip` en la zona de golpe, solo para efectos.
+
+### Código (lado del jugador en red)
+
+- `PlayerAnimator` trabaja en `Render`, en todas las instancias:
+  - Escribe `IsSwimming` desde `PlayerMovement.IsSwimming`.
+  - Se suscribe a `PlayerGatherer.OnSwing`, que sale de `SwingCount` (`[Networked]`), y llama a `PlayAttack()`. Así todos ven el golpe al recolectar.
+- `PlayerAnimator.PlayAttack(float speedMultiplier = 1)` es público para reutilizarlo con las armas (F3-07) sin duplicar código. Hay que llamarlo en todas las instancias, cuando sube un contador `[Networked]`.
+- `PlayerAnimator.OnAttackImpact` es el evento local del impacto.
 
 Las animaciones actuales son clips por transform sobre las piezas del placeholder: baratas y suficientes para probar el movimiento. Con el modelo definitivo se sustituyen por animaciones Humanoid del pack o de Mixamo (anotadas en [[credits|Créditos]]), con los mismos nombres de estado y parámetros.
 
@@ -155,7 +219,10 @@ Las animaciones actuales son clips por transform sobre las piezas del placeholde
 Están en `ArtSource/Characters/Guardafaro/`, fuera de `Assets/`, así que Unity no los compila. Se ejecutan en memoria contra el Editor abierto con `unity command "script run" --file <script> --entry <Clase>.Run`; la cabecera de cada archivo trae el comando completo.
 
 - `GuardafaroBuilder.cs`: genera o actualiza en su sitio mallas, paletas, materiales, clips, controller, prefab base y variantes. Conserva los GUID y los fileID.
-- `GuardafaroVerify.cs`: comprueba parámetros, estados, prefabs, triángulos, keywords, overrides y paletas, y simula el Animator.
+  - `Run` lo rehace todo, incluidos nado, golpe y socket, y vacía el controller. Después hay que ejecutar `PlayerBuilder`, que reajusta Locomotion.
+  - `RunSwimAttack` solo añade o actualiza nado, golpe, máscara, capa UpperBody, `Hand_R_Socket` y `CharacterAnimationEvents`. Es idempotente y no toca Locomotion, los materiales ni `Player.prefab`.
+- `GuardafaroVerify.cs`: comprueba parámetros, estados, prefabs, triángulos, keywords, overrides y paletas, y simula el Animator. Su entrada `RunSwimAttack` simula el nado y el golpe en una escena de previsualización y mide los hombros y la cabeza respecto al agua.
+- `ArtSource/Weapons/WeaponsVisualBuilder.cs`: crea los placeholders del remo-garrote y del arpón.
 - `GuardafaroCapture.cs`: rehace las tres capturas en una escena temporal sin guardar.
 
 ## Notas para F1-03
@@ -188,4 +255,4 @@ La prueba de silueta a 20 m está en la sección **Silueta**.
 - Guía visual: [[style]] (§1.7 paleta, §2 presupuesto, §3 siluetas)
 - Decisión: [[Adelantar F1 sin Fusion]]
 - Personajes: [[Vela]] · [[Capitán de Niebla]]
-- Tareas: [[PROGRESS]] (F1-02)
+- Tareas: [[PROGRESS]] (F1-02; nado y golpe adelantados, ver [[Adelantar combate y animación de nado]])

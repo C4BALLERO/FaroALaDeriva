@@ -6,6 +6,8 @@
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Characters/Guardafaro/GuardafaroBuilder.cs" --entry "GuardafaroBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
 // Requiere el paquete com.unity.pipeline. Usar "script run", no "script eval": el archivo tiene clases y metodos auxiliares.
 // Despues: ejecutar GuardafaroVerify.cs y GuardafaroCapture.cs, y revisar la consola.
+// Run rehace todo y tambien llama a RunSwimAttack (nado, golpe, Hand_R_Socket). Despues de Run hay que ejecutar
+// PlayerBuilder (reajusta Locomotion). Para anadir solo nado/golpe/socket sin rehacer nada: --entry "GuardafaroBuilder.RunSwimAttack".
 // Cuando llegue el modelo del pack (F0-07) este script deja de usarse: se reemplaza el hijo Model a mano.
 
 using System.Collections.Generic;
@@ -67,8 +69,271 @@ public static class GuardafaroBuilder
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
+        // Nado, golpe y anclaje de la mano: Run vacia el controller, asi que se vuelven a anadir
+        log.Append(RunSwimAttack());
         log.AppendLine("OK");
         return log.ToString();
+    }
+
+    // ---------- Nado, golpe y anclaje de la mano (anadido tras F2-06; ver ficha, "Animaciones") ----------
+    // Paso idempotente que NO rehace el resto (no toca mallas, materiales, Locomotion ni Player.prefab):
+    //   clips Guardafaro_Swim / SwimIdle / Attack, mascara Guardafaro_UpperBody.mask,
+    //   parametros IsSwimming / AttackSpeed, estado Swim (blend tree por Speed) en Base Layer,
+    //   capa UpperBody (Empty <-> Attack), Hand_R_Socket y CharacterAnimationEvents en Guardafaro_Visual.
+    // Se ejecuta solo, sin necesidad de PlayerBuilder despues:
+    //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Characters/Guardafaro/GuardafaroBuilder.cs" --entry "GuardafaroBuilder.RunSwimAttack" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
+    public const string HandSocketName = "Hand_R_Socket";
+    // Mano derecha: centro del puno. +Z del socket = hacia donde apunta la herramienta (agarre en el origen),
+    // inclinada 30 grados hacia la mano para que el golpe llegue horizontal al impacto.
+    static readonly Vector3 HandSocketPos = new Vector3(0f, -0.66f, 0.01f);
+    static readonly Vector3 HandSocketEuler = new Vector3(30f, 0f, 0f);
+    // Velocidad para la que se animo Swim (el blend tree escala el timeScale a PlayerConfig.swimSpeed)
+    const float SwimClipSpeed = 2f;
+    const string PlayerConfigPath = "Assets/_Game/Data/Player/PlayerConfig.asset";
+    const string UpperBodyLayer = "UpperBody";
+
+    public static string RunSwimAttack()
+    {
+        var log = new System.Text.StringBuilder();
+        var ac = AssetDatabase.LoadAssetAtPath<AnimatorController>(AnimDir + "/Guardafaro.controller");
+        if (ac == null) return "ABORT: falta Guardafaro.controller (ejecutar GuardafaroBuilder.Run)";
+        var config = AssetDatabase.LoadAssetAtPath<FaroALaDeriva.Player.PlayerConfig>(PlayerConfigPath);
+        float swimSpeed = config != null && config.swimSpeed > 0.1f ? config.swimSpeed : SwimClipSpeed;
+        if (config == null) log.AppendLine("AVISO: falta PlayerConfig; Swim en " + SwimClipSpeed + " m/s");
+
+        var clips = BuildSwimAttackClips();
+        var mask = BuildUpperBodyMask();
+        AddSwimState(ac, clips, swimSpeed, log);
+        AddUpperBodyLayer(ac, clips["Attack"], mask, log);
+        EditorUtility.SetDirty(ac);
+        AssetDatabase.SaveAssets();
+        AddHandSocket(log);
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        log.AppendLine("Nado y golpe OK");
+        return log.ToString();
+    }
+
+    // Curva con tangentes lineales (giros continuos de los brazos al nadar)
+    static AnimationCurve Lin(params float[] tv)
+    {
+        var keys = new Keyframe[tv.Length / 2];
+        for (int i = 0; i < keys.Length; i++) keys[i] = new Keyframe(tv[i * 2], tv[i * 2 + 1]);
+        var c = new AnimationCurve(keys);
+        for (int i = 0; i < c.length; i++) { AnimationUtility.SetKeyLeftTangentMode(c, i, AnimationUtility.TangentMode.Linear); AnimationUtility.SetKeyRightTangentMode(c, i, AnimationUtility.TangentMode.Linear); }
+        return c;
+    }
+
+    static void HipsPose(AnimationClip clip, AnimationCurve y, float z, AnimationCurve pitch)
+    {
+        clip.SetCurve(PHips, typeof(Transform), "localPosition.x", AnimationCurve.Constant(0, CurLen, 0));
+        clip.SetCurve(PHips, typeof(Transform), "localPosition.y", y);
+        clip.SetCurve(PHips, typeof(Transform), "localPosition.z", AnimationCurve.Constant(0, CurLen, z));
+        Rot(clip, PHips, pitch, null, null);
+    }
+
+    // Altura del agua respecto a los pies al flotar: PlayerConfig.swimFloatDepth (1,3 m). Los clips colocan
+    // la cadera para que hombros (pivote de los brazos) y cabeza queden por encima de esa linea.
+    static Dictionary<string, AnimationClip> BuildSwimAttackClips()
+    {
+        var clips = new Dictionary<string, AnimationClip>();
+        AnimationCurve C(float v) => AnimationCurve.Constant(0, CurLen, v);
+
+        // Swim: crol con la cabeza fuera (estilo socorrista). Ciclo 1,1 s a 2 m/s. Cuerpo inclinado 55 grados,
+        // cadera 1,11-1,14 m (hombros ~1,40 m, coronilla ~1,78 m), brazos en molinete alterno, patada de 6 tiempos.
+        {
+            float L = 1.1f; var c = NewClip("Swim", true, L);
+            HipsPose(c, Loop(L, 1.14f, 1.11f, 1.14f, 1.11f), -0.2f, Loop(L, 55f, 52f, 55f, 52f));
+            c.SetCurve(PTorso, typeof(Transform), "localScale.x", C(1));
+            c.SetCurve(PTorso, typeof(Transform), "localScale.y", C(1));
+            c.SetCurve(PTorso, typeof(Transform), "localScale.z", C(1));
+            // giro del cuerpo hacia el brazo que tira; la cabeza lo compensa y mira al frente
+            Rot(c, PTorso, C(-5f), Loop(L, 0f, 12f, 0f, -12f), C(0));
+            Rot(c, PHead, C(-45f), Loop(L, 0f, -10f, 0f, 10f), C(0));
+            // brazo derecho: entra delante (-145), tira por debajo (-55), sale atras (35) y recobra por arriba (125 -> 215)
+            Rot(c, PArmR, Lin(0f, -145f, 0.3f * L, -55f, 0.55f * L, 35f, 0.78f * L, 125f, L, 215f), C(0),
+                Keys(0f, 10f, 0.3f * L, 6f, 0.55f * L, 12f, 0.78f * L, 35f, L, 10f));
+            // brazo izquierdo: medio ciclo de desfase (mismos angulos +360 tras la vuelta)
+            Rot(c, PArmL, Lin(0f, 17f, 0.05f * L, 35f, 0.28f * L, 125f, 0.5f * L, 215f, 0.8f * L, 305f, L, 377f), C(0),
+                Keys(0f, -8f, 0.05f * L, -12f, 0.28f * L, -35f, 0.5f * L, -10f, 0.8f * L, -6f, L, -8f));
+            Rot(c, PLegL, Loop(L, 30f, -6f, 30f, -6f, 30f, -6f), C(0), C(-4f));
+            Rot(c, PLegR, Loop(L, -6f, 30f, -6f, 30f, -6f, 30f), C(0), C(4f));
+            clips["Swim"] = SaveClip(c);
+        }
+        // SwimIdle: flotar en vertical (pedaleo). Ciclo 2,2 s. Cuerpo inclinado 15 grados, cadera 0,92-0,96 m (hombros ~1,40 m),
+        // manos remando a los lados bajo la superficie, piernas en bicicleta lenta.
+        {
+            float L = 2.2f; var c = NewClip("SwimIdle", true, L);
+            HipsPose(c, Loop(L, 0.96f, 0.92f), -0.05f, Loop(L, 15f, 12f));
+            c.SetCurve(PTorso, typeof(Transform), "localScale.x", C(1));
+            c.SetCurve(PTorso, typeof(Transform), "localScale.y", C(1));
+            c.SetCurve(PTorso, typeof(Transform), "localScale.z", C(1));
+            Rot(c, PTorso, C(0f), Loop(L, 0f, 5f, 0f, -5f), C(0));
+            Rot(c, PHead, C(-12f), Loop(L, 0f, 15f, 0f, -15f), C(0));
+            Rot(c, PArmR, Loop(L, -35f, -45f, -35f, -45f), Loop(L, 20f, -20f, 20f, -20f), Loop(L, 55f, 30f, 55f, 30f));
+            Rot(c, PArmL, Loop(L, -35f, -45f, -35f, -45f), Loop(L, -20f, 20f, -20f, 20f), Loop(L, -55f, -30f, -55f, -30f));
+            Rot(c, PLegL, Loop(L, 30f, -5f, 30f, -5f), C(0), C(-6f));
+            Rot(c, PLegR, Loop(L, -5f, 30f, -5f, 30f), C(0), C(6f));
+            clips["SwimIdle"] = SaveClip(c);
+        }
+        // Attack: golpe de arriba abajo con la mano derecha (herramienta en Hand_R_Socket). 0,5 s, sin bucle.
+        // Anticipacion 0-0,16 s (brazo arriba a la derecha, torso atras y girado), impacto en 0,225 s (45 %),
+        // seguimiento hasta 0,30 s y recuperacion a la pose de reposo en 0,5 s. Solo torso, cabeza y brazos
+        // (capa UpperBody con mascara): las piernas siguen con la locomocion.
+        {
+            float L = FaroALaDeriva.Player.PlayerAnimator.AttackClipLength;
+            float hit = L * FaroALaDeriva.Player.PlayerAnimator.AttackImpactNormalizedTime;
+            var c = NewClip("Attack", false, L);
+            float a = 0.16f, f = 0.30f;
+            Rot(c, PTorso, Keys(0f, 0f, a, -10f, hit, 20f, f, 24f, L, 0f), Keys(0f, 0f, a, 22f, hit, -15f, f, -20f, L, 0f), C(0));
+            Rot(c, PHead, Keys(0f, 0f, a, 5f, hit, -10f, f, -12f, L, 0f), Keys(0f, 0f, a, -15f, hit, 10f, f, 14f, L, 0f), C(0));
+            Rot(c, PArmR, Keys(0f, 0f, a, -160f, hit, -50f, f, -25f, L, 0f), C(0), Keys(0f, 6f, a, 30f, hit, -10f, f, -12f, L, 6f));
+            Rot(c, PArmL, Keys(0f, 0f, a, -50f, hit, 15f, f, 20f, L, 0f), C(0), Keys(0f, -6f, a, -30f, hit, -15f, f, -12f, L, -6f));
+            AnimationUtility.SetAnimationEvents(c, new[] { new AnimationEvent { time = hit, functionName = "AttackImpact" } });
+            clips["Attack"] = SaveClip(c);
+        }
+        return clips;
+    }
+
+    // Mascara de la capa UpperBody: Torso y todo lo que cuelga de el (cabeza, sombrero, brazos, socket)
+    static AvatarMask BuildUpperBodyMask()
+    {
+        var path = AnimDir + "/Guardafaro_UpperBody.mask";
+        var mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(path);
+        if (mask == null) { mask = new AvatarMask { name = "Guardafaro_UpperBody" }; AssetDatabase.CreateAsset(mask, path); }
+        string[] paths = { "", "Model", PHips, PTorso, PHead, PHead + "/Hat", PArmL, PArmR, PArmR + "/" + HandSocketName, PLegL, PLegR };
+        mask.transformCount = paths.Length;
+        for (int i = 0; i < paths.Length; i++)
+        {
+            mask.SetTransformPath(i, paths[i]);
+            mask.SetTransformActive(i, paths[i].StartsWith(PTorso));
+        }
+        EditorUtility.SetDirty(mask);
+        return mask;
+    }
+
+    static void EnsureParam(AnimatorController ac, string name, AnimatorControllerParameterType type, float defaultFloat = 0f)
+    {
+        var existing = ac.parameters.FirstOrDefault(p => p.name == name);
+        if (existing != null && existing.type == type) return;
+        if (existing != null) ac.RemoveParameter(existing);
+        ac.AddParameter(new AnimatorControllerParameter { name = name, type = type, defaultFloat = defaultFloat });
+    }
+
+    static AnimatorStateTransition Trans(AnimatorState from, AnimatorState to, float dur, bool exit = false, float exitTime = 0f)
+    {
+        var t = from.AddTransition(to);
+        t.duration = dur; t.hasExitTime = exit; t.exitTime = exitTime; t.hasFixedDuration = true;
+        t.interruptionSource = TransitionInterruptionSource.None;
+        return t;
+    }
+
+    // Base Layer: estado Swim (blend tree 1D por Speed: SwimIdle en 0, Swim en swimSpeed)
+    static void AddSwimState(AnimatorController ac, Dictionary<string, AnimationClip> clips, float swimSpeed, System.Text.StringBuilder log)
+    {
+        EnsureParam(ac, "IsSwimming", AnimatorControllerParameterType.Bool);
+        var sm = ac.layers[0].stateMachine;
+        var old = sm.states.Select(s => s.state).FirstOrDefault(s => s.name == "Swim");
+        if (old != null)
+        {
+            foreach (var cs in sm.states)
+                foreach (var t in cs.state.transitions.Where(t => t.destinationState == old).ToArray())
+                    cs.state.RemoveTransition(t);
+            sm.RemoveState(old);
+        }
+        foreach (var o in AssetDatabase.LoadAllAssetsAtPath(AnimDir + "/Guardafaro.controller"))
+            if (o is BlendTree bt && bt.name == "Swim") Object.DestroyImmediate(bt, true);
+
+        var tree = new BlendTree { name = "Swim", blendType = BlendTreeType.Simple1D, blendParameter = "Speed", useAutomaticThresholds = false, hideFlags = HideFlags.HideInHierarchy };
+        AssetDatabase.AddObjectToAsset(tree, ac);
+        tree.AddChild(clips["SwimIdle"], 0f);
+        tree.AddChild(clips["Swim"], swimSpeed);
+        var children = tree.children;
+        children[1].timeScale = swimSpeed / SwimClipSpeed;
+        tree.children = children;
+
+        var swim = sm.AddState("Swim", new Vector3(0, 240, 0));
+        swim.motion = tree;
+
+        // Entrar al agua desde cualquier estado del suelo o del aire: la transicion va primero
+        foreach (var name in new[] { "Idle", "Locomotion", "Jump", "Fall" })
+        {
+            var st = sm.states.Select(s => s.state).FirstOrDefault(s => s.name == name);
+            if (st == null) { log.AppendLine("AVISO: falta el estado " + name); continue; }
+            var t = Trans(st, swim, 0.3f);
+            t.AddCondition(AnimatorConditionMode.If, 0, "IsSwimming");
+            st.transitions = new[] { t }.Concat(st.transitions.Where(x => x != t)).ToArray();
+        }
+        // Salir del agua (rampa o vuelta al faro): al suelo segun la velocidad; si no hay suelo, Idle pasa a Fall
+        var idle = sm.states.Select(s => s.state).First(s => s.name == "Idle");
+        var loco = sm.states.Select(s => s.state).First(s => s.name == "Locomotion");
+        var outIdle = Trans(swim, idle, 0.3f);
+        outIdle.AddCondition(AnimatorConditionMode.IfNot, 0, "IsSwimming");
+        outIdle.AddCondition(AnimatorConditionMode.Less, MoveEpsilon, "Speed");
+        var outLoco = Trans(swim, loco, 0.3f);
+        outLoco.AddCondition(AnimatorConditionMode.IfNot, 0, "IsSwimming");
+        outLoco.AddCondition(AnimatorConditionMode.Greater, MoveEpsilonHigh, "Speed");
+        log.AppendLine($"Swim: SwimIdle@0, Swim@{swimSpeed} m/s x{children[1].timeScale:F2}");
+    }
+
+    // Capa UpperBody (Override, peso 1, mascara de torso y brazos): Empty <-> Attack
+    static void AddUpperBodyLayer(AnimatorController ac, AnimationClip attackClip, AvatarMask mask, System.Text.StringBuilder log)
+    {
+        EnsureParam(ac, "Attack", AnimatorControllerParameterType.Trigger);
+        EnsureParam(ac, "AttackSpeed", AnimatorControllerParameterType.Float, 1f);
+
+        int idx = System.Array.FindIndex(ac.layers, l => l.name == UpperBodyLayer);
+        if (idx < 0) { ac.AddLayer(UpperBodyLayer); idx = ac.layers.Length - 1; }
+        var layers = ac.layers;
+        layers[idx].defaultWeight = 1f;
+        layers[idx].blendingMode = AnimatorLayerBlendingMode.Override;
+        layers[idx].avatarMask = mask;
+        layers[idx].iKPass = false;
+        ac.layers = layers;
+
+        var sm = ac.layers[idx].stateMachine;
+        foreach (var st in sm.states.ToArray()) sm.RemoveState(st.state);
+        foreach (var t in sm.anyStateTransitions.ToArray()) sm.RemoveAnyStateTransition(t);
+
+        // Empty: sin motion, deja pasar la Base Layer
+        var empty = sm.AddState("Empty", new Vector3(300, 0, 0));
+        var attack = sm.AddState("Attack", new Vector3(300, 120, 0));
+        attack.motion = attackClip;
+        attack.speedParameterActive = true;
+        attack.speedParameter = "AttackSpeed";
+        sm.defaultState = empty;
+
+        Trans(empty, attack, 0.05f).AddCondition(AnimatorConditionMode.If, 0, "Attack");
+        // Otro golpe antes de terminar: reinicia el clip
+        Trans(attack, attack, 0.05f).AddCondition(AnimatorConditionMode.If, 0, "Attack");
+        var back = Trans(attack, empty, 0.1f, true, 0.85f);
+        back.interruptionSource = TransitionInterruptionSource.Source;
+        log.AppendLine("Capa " + UpperBodyLayer + " (indice " + idx + "): Empty <-> Attack, impacto en " +
+                       FaroALaDeriva.Player.PlayerAnimator.AttackImpactSeconds.ToString("0.000") + " s");
+    }
+
+    // Anclaje de herramientas/armas en la mano derecha y receptor de eventos en la raiz del prefab base
+    // (las 4 variantes lo heredan)
+    static void AddHandSocket(System.Text.StringBuilder log)
+    {
+        var path = PrefabDir + "/Guardafaro_Visual.prefab";
+        var root = PrefabUtility.LoadPrefabContents(path);
+        try
+        {
+            if (root.GetComponent<FaroALaDeriva.Player.CharacterAnimationEvents>() == null)
+                root.AddComponent<FaroALaDeriva.Player.CharacterAnimationEvents>();
+            var arm = root.transform.Find("Model/Hips/Torso/Arm_R");
+            if (arm == null) { log.AppendLine("AVISO: falta Arm_R en " + path); return; }
+            var socket = arm.Find(HandSocketName);
+            if (socket == null) socket = new GameObject(HandSocketName).transform;
+            socket.SetParent(arm, false);
+            socket.localPosition = HandSocketPos;
+            socket.localRotation = Quaternion.Euler(HandSocketEuler);
+            socket.localScale = Vector3.one;
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            log.AppendLine(HandSocketName + " en Arm_R " + HandSocketPos + " rot " + HandSocketEuler);
+        }
+        finally { PrefabUtility.UnloadPrefabContents(root); }
     }
 
     // ---------- utilidades ----------
@@ -456,7 +721,7 @@ public static class GuardafaroBuilder
         ac.AddParameter("Speed", AnimatorControllerParameterType.Float);
         ac.AddParameter(new AnimatorControllerParameter { name = "IsGrounded", type = AnimatorControllerParameterType.Bool, defaultBool = true });
         ac.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
-        // Parametros estandar del proyecto (aun sin estados para el guardafaros)
+        // Parametros estandar del proyecto (Attack lo usa la capa UpperBody de RunSwimAttack; Hit, Die y Stunned aun sin estados)
         ac.AddParameter("Attack", AnimatorControllerParameterType.Trigger);
         ac.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
         ac.AddParameter("Die", AnimatorControllerParameterType.Trigger);
