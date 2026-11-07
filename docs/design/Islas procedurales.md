@@ -60,7 +60,7 @@ El nadador flota con los pies a 1,3 m bajo la ola y sale del agua por encima de 
 | Tipo | Cantidad por isla |
 | --- | --- |
 | `EnemySpawn` | 2–4, nunca menos de 2 |
-| `Resource` | 2–4 |
+| `Resource` | 3–6, con 1,1 m de radio libre (ver [[Nodos de recursos]]) |
 | `Chest` | 1 si el radio es ≥ 6 m; si no, con un 50 % de probabilidad |
 
 Como todas las instancias generan lo mismo, el host puede nombrar un marcador por `(IslandIndex, Index)` sin sincronizar objetos. Se buscan con `IslandField.Instance.Islands[i].GetMarkers(tipo, lista)` y el evento `OnGenerated` avisa cuando están listos.
@@ -91,6 +91,6 @@ Como todas las instancias generan lo mismo, el host puede nombrar un marcador po
 - LOD y culling de islas lejanas cuando haya más islas o estén más lejos.
 - Arte definitivo: sustituir las piezas por las de un pack low-poly (variantes de prefab) si se compra uno.
 - Si el faro deriva (fases futuras), las islas tendrán que ir por zonas o regenerarse alrededor del ancla.
-- Recursos, cofres y enemigos reales sobre los marcadores (F2-05/F2-06 y tareas de IA).
+- Cofres sobre los marcadores `Chest` y recolección en red sobre los nodos (F2-06). Los nodos de recurso ya se colocan: ver [[Nodos de recursos]].
 
 ← [[00 Inicio]] · [[GDD]] · [[style]] · [[Mar]]

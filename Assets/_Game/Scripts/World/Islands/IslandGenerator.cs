@@ -262,15 +262,15 @@ namespace FaroALaDeriva.World.Islands
             var hasChest = placement.Radius >= config.chestAlwaysRadius || rng.Chance(config.chestChance);
             for (var i = 0; i < enemyCount; i++)
             {
-                AddMarker(island, markers, IslandMarkerType.EnemySpawn, shape, rng, occupied, 0.15f, 0.7f, config, hash, ref markerIndex);
+                AddMarker(island, markers, IslandMarkerType.EnemySpawn, shape, rng, occupied, 0.15f, 0.7f, 0.6f, config, hash, ref markerIndex);
             }
             for (var i = 0; i < resourceCount; i++)
             {
-                AddMarker(island, markers, IslandMarkerType.Resource, shape, rng, occupied, 0.15f, 0.75f, config, hash, ref markerIndex);
+                AddMarker(island, markers, IslandMarkerType.Resource, shape, rng, occupied, 0.15f, 0.75f, config.resourceMarkerRadius, config, hash, ref markerIndex);
             }
             if (hasChest)
             {
-                AddMarker(island, markers, IslandMarkerType.Chest, shape, rng, occupied, 0f, 0.5f, config, hash, ref markerIndex);
+                AddMarker(island, markers, IslandMarkerType.Chest, shape, rng, occupied, 0f, 0.5f, 0.6f, config, hash, ref markerIndex);
             }
 
             // Palmeras
@@ -340,10 +340,11 @@ namespace FaroALaDeriva.World.Islands
         }
 
         private static void AddMarker(ProceduralIsland island, Transform parent, IslandMarkerType type, Shape shape,
-            IslandRandom rng, List<Vector3> occupied, float rhoMin, float rhoMax, IslandGenConfig config, Fnv64 hash,
-            ref int markerIndex)
+            IslandRandom rng, List<Vector3> occupied, float rhoMin, float rhoMax, float clearRadius, IslandGenConfig config,
+            Fnv64 hash, ref int markerIndex)
         {
-            if (!TryPlace(shape, rng, occupied, rhoMin, rhoMax, 0.6f, 0.3f, config.minPropSpacing, out var p, out var h, out var angle))
+            // clearRadius: radio que el marcador reserva (las piezas y otros marcadores quedan fuera)
+            if (!TryPlace(shape, rng, occupied, rhoMin, rhoMax, clearRadius, 0.3f, config.minPropSpacing, out var p, out var h, out var angle))
             {
                 return;
             }

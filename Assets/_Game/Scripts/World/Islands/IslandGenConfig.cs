@@ -72,7 +72,10 @@ namespace FaroALaDeriva.World.Islands
         [Min(0f)] public float minPropSpacing = 1.6f;
 
         [Header("Marcadores por isla")]
-        public Vector2Int resourcesPerIsland = new Vector2Int(2, 4);
+        [Tooltip("Marcadores Resource por isla (min, max). Cada uno es un nodo de recurso (F2-05): árbol o roca.")]
+        public Vector2Int resourcesPerIsland = new Vector2Int(3, 6);
+        [Tooltip("Radio libre alrededor de cada marcador Resource (m): sitio para la copa del árbol o la roca.")]
+        [Min(0.3f)] public float resourceMarkerRadius = 1.1f;
         [Tooltip("Probabilidad de cofre en islas pequeñas; las de radio >= chestAlwaysRadius siempre tienen uno.")]
         [Range(0f, 1f)] public float chestChance = 0.5f;
         [Min(0f)] public float chestAlwaysRadius = 6f;

@@ -41,7 +41,8 @@ MonoBehaviour:
   bushSize: {x: 0.9, y: 1.8}
   rockSize: {x: 0.6, y: 1.8}
   minPropSpacing: 1.6
-  resourcesPerIsland: {x: 2, y: 4}
+  resourcesPerIsland: {x: 3, y: 6}
+  resourceMarkerRadius: 1.1
   chestChance: 0.5
   chestAlwaysRadius: 6
   enemySpawnsPerIsland: {x: 2, y: 4}

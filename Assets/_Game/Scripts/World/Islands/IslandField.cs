@@ -25,6 +25,8 @@ namespace FaroALaDeriva.World.Islands
 
         // Se lanza en local cada vez que se generan las islas (con la semilla nueva).
         public event Action<IslandField> OnGenerated;
+        // Se lanza en local justo antes de borrar las islas (cambio de semilla o Despawned).
+        public event Action<IslandField> OnCleared;
 
         private readonly List<ProceduralIsland> _islands = new List<ProceduralIsland>();
         private readonly List<Mesh> _meshes = new List<Mesh>();
@@ -109,15 +111,15 @@ namespace FaroALaDeriva.World.Islands
             {
                 return;
             }
+            OnCleared?.Invoke(this);
             var meshes = new HashSet<Mesh>(_meshes);
             _meshes.Clear();
-            foreach (var filter in _root.GetComponentsInChildren<MeshFilter>(true))
+            // Solo las mallas de las piezas generadas (y las combinadas por static batching que las sustituyen):
+            // lo que otros sistemas cuelguen de las islas (nodos de recurso) usa mallas de assets que no se borran.
+            foreach (var piece in _root.GetComponentsInChildren<IslandPiece>(true))
             {
-                if (filter.sharedMesh != null) meshes.Add(filter.sharedMesh);
-            }
-            foreach (var collider in _root.GetComponentsInChildren<MeshCollider>(true))
-            {
-                if (collider.sharedMesh != null) meshes.Add(collider.sharedMesh);
+                if (piece.TryGetComponent<MeshFilter>(out var filter) && filter.sharedMesh != null) meshes.Add(filter.sharedMesh);
+                if (piece.TryGetComponent<MeshCollider>(out var collider) && collider.sharedMesh != null) meshes.Add(collider.sharedMesh);
             }
             Destroy(_root.gameObject);
             foreach (var mesh in meshes)
