@@ -39,6 +39,8 @@ namespace FaroALaDeriva.World.ResourceNodes
         // Punto de golpe actual (visual; en los restos flotantes oscila con las olas).
         public Vector3 HitPosition => hitPoint != null ? hitPoint.position : transform.position;
         public Transform HitPoint => hitPoint;
+        // Visual del nodo entero (F2-06 lo sacude en local al recibir un golpe).
+        public GameObject FullVisual => fullVisual;
         public float InteractRange => data != null ? data.InteractRange : 2.5f;
 
         // Se lanza en local al cambiar el estado visual agotado (para partículas y sonido de F2-06/audio).

@@ -1,9 +1,9 @@
 ---
 tipo: diseño
 fecha: 2026-11-07
-tarea: F2-05
+tarea: F2-05, F2-06
 estado: vigente
-tags: [faro, recursos, recoleccion, islas, mundo, datos]
+tags: [faro, recursos, recoleccion, islas, mundo, datos, red]
 ---
 
 # Nodos de recursos
@@ -100,12 +100,111 @@ Si el host cambia la semilla, todos regeneran las islas y los nodos con el mismo
 
 ## Para F2-06 (red)
 
+*Hecho: ver [[#Recolección en red (F2-06)]].*
+
 - No hace falta un `NetworkObject` por nodo. Basta con un `NetworkBehaviour` del host con un `[Networked, Capacity(64)]` indexado por `NodeId`, de tamaño `ResourceNodeRegistry.MaxNodes`. Puede guardar los golpes que le quedan a cada nodo y el tick en que se regenera.
 - En cada instancia, cuando cambie ese estado, se llama a `ResourceNodeRegistry.TryGet(id, out node)` y a `node.SetDepleted(bool)`. Para partículas y sonido está el evento local `DepletedChanged`.
 - El host valida la distancia con `node.RestHitPosition`, que es igual en todas las instancias. `HitPosition` es solo visual: en los restos flotantes oscila con las olas.
 - Para buscar con qué nodo interactúa el jugador está `ResourceNodeRegistry.FindNearest(posición)`, que no usa física ni triggers.
 - Al cambiar la semilla, el registro se rehace. `ResourceNodeRegistry.Changed` avisa y el estado de red hay que reiniciarlo.
 - El hueco que deja un árbol o una roca agotados en la NavMesh no se cierra. Los enemigos lo rodean igual que si el nodo siguiera allí, lo que se puede aceptar.
+
+## Recolección en red (F2-06)
+
+![[recolectar.png]]
+*El guardafaros acaba de dar el tercer golpe a un árbol: el aviso de depuración dice "+1 Madera", el árbol ya es un tocón y la barra rápida muestra la madera.*
+
+### Estado de red
+
+- `ResourceNodeNetState` va en el `NetworkObject` de escena de `IslandField` (Mar.unity). Es **un solo array** `[Networked, Capacity(64)]` indexado por `NodeId`. No hay un `NetworkObject` por nodo.
+- Cada entrada (`ResourceNodeNetEntry`) guarda:
+  - `HitsTaken`: los golpes recibidos. Los golpes restantes son `HitsToDeplete - HitsTaken`.
+  - `Depleted`: si está agotado.
+  - `Regen`: un `TickTimer` con los segundos de regeneración del `ResourceNodeData`.
+  - `HitCount`: un contador de golpes para la sacudida.
+- Todo a cero significa que el nodo está lleno. Por eso reiniciar el estado es vaciar el array.
+- `StateSeed` es la semilla de islas a la que pertenece el estado. Si el host cambia la semilla, el estado se vacía y todos los nodos vuelven llenos.
+- **Solo el host** resta golpes, agota y regenera. Cuando el `TickTimer` termina, el nodo vuelve lleno y con todos sus golpes.
+- **Todas las instancias** ponen el visual (`SetDepleted`) en `Render`. Lo hacen cuando cambia el estado de red (`ChangeDetector`) o cuando se rehace la lista local de nodos (`ResourceNodeRegistry.Changed`). Un cliente que entra tarde ve el estado correcto en cuanto genera las islas.
+- Si sube `HitCount`, el nodo se **sacude** en todas las instancias (`ResourceNodeHitFeedback`, solo visual y local). La sacudida mueve `Visual_Lleno`, no la raíz.
+- Para audio y partículas (@audio) hay eventos locales: `ResourceNodeNetState.NodeHit` y `NodeDepletedChanged`, y el `DepletedChanged` de cada nodo.
+
+### El golpe
+
+1. El jugador pulsa **Atacar**: clic izquierdo, botón oeste del mando o Enter. El input de red lleva `PlayerButton.Gather`.
+   - El clic que vuelve a bloquear el cursor tras Escape no cuenta.
+   - El bit se mantiene al menos 3 ticks. Así, si se pierde el input de un tick, el host sigue viendo la pulsación.
+   - Mantener pulsado no repite golpes: el host solo cuenta el momento de pulsar.
+2. El host (`PlayerGatherer`) solo acepta un golpe cada `hitCooldown` (0,5 s). El golpe sale aunque no dé nada, y `SwingCount` sube para la animación de F2-07.
+3. Elige el nodo **activo más cercano** que cumpla dos condiciones:
+   - Está dentro de su alcance (2,5 m), medido desde el pecho del jugador (`reachHeight`, 1 m) hasta `RestHitPosition`.
+   - Está delante del cuerpo o de la cámara, a menos de `facingAngle` (80°).
+4. Calcula la cantidad con la herramienta. Hoy siempre se golpea a mano (`ToolType.None`), así que se usa `BareHandAmountPerHit`. Si da 0, rechaza el golpe con "Necesitas pico".
+5. Comprueba el inventario, resta un golpe, mete el item con `TryAdd` en el inventario del que golpeó y agota el nodo si llega a 0.
+6. El resultado vuelve por RPC solo al que golpeó (`PlayerGatherer.OnGatherResult`). Ahí lo recoge el aviso de depuración, que la HUD de F2-10 sustituirá.
+
+Dos jugadores que golpean el mismo nodo no duplican nada. El host procesa los golpes uno detrás de otro, y el que llega a un nodo agotado ya no lo encuentra.
+
+### Reglas
+
+| Caso | Qué pasa |
+| --- | --- |
+| Alma | No golpea ni recolecta (`PlayerLife.CanAct`). Tampoco gasta la cadencia. |
+| Nadando | Solo se golpean restos flotantes. Árboles y rocas, desde tierra. Se puede cambiar con `landNodesWhileSwimming`. |
+| En tierra | Se puede golpear cualquier nodo al alcance, también un resto flotante desde la orilla. |
+| Inventario lleno | Si no cabe ni una unidad, el golpe no cuenta (el nodo no pierde golpe) y sale "Inventario lleno". |
+| Cabe una parte | Se da lo que cabe y el resto se pierde, porque no hay objetos en el suelo. El aviso lo dice. |
+| Sin herramienta | Árbol y restos: 1 por golpe. Roca: rechazo con "Necesitas pico". |
+| Nada delante | El golpe no da nada y no sale aviso (solo el log del host). |
+
+### Configuración
+
+`Assets/_Game/Data/Gathering/GatheringConfig.asset` (`GatheringConfig`):
+
+- **Golpe:** cadencia, altura del alcance, ángulo y si se golpea nadando.
+- **Registro:** `logHits`, `logRejected` y `logStateChanges`.
+- **Aviso de depuración:** `showDebugNotice` lo apaga. También se ajustan la duración y el tamaño de letra.
+- **Sacudida:** `hitShake` la apaga. También se ajustan la duración, la escala, el ángulo y la frecuencia.
+
+### Comandos de depuración
+
+`FaroALaDeriva.Gathering.GatherDebug`, para `script eval`:
+
+| Comando | Dónde | Qué hace |
+| --- | --- | --- |
+| `Dump()` | Cualquiera | Estado de red y visual de los nodos tocados. Marca DESAJUSTE si el visual no coincide. |
+| `List()` | Cualquiera | Id, tipo, isla y punto de golpe de cada nodo. |
+| `DepleteAll()`, `RegenAll()`, `Deplete(id)`, `Regen(id)` | Host | Agota o llena nodos sin dar items. |
+| `SetRegenSeconds(s)` | Host | Regeneración de prueba solo en memoria. `-1` vuelve a la del asset. |
+| `GoTo(id, playerId)` | Host | Lleva al jugador junto al nodo, mirándolo. |
+| `HitNearest(playerId)` | Host | Un golpe sin input, sin cadencia y sin comprobar el frente. |
+| `Press()` | Jugador local | Un golpe por el input de red real. |
+| `Last()` | Jugador local | Último aviso recibido. |
+| `SetSeed(n)` | Host | Cambia la semilla de islas. |
+| `SendToClones("Press")` | Editor principal | Lo ejecuta el jugador del clon de MPPM. También vale con `Dump` y `Last`. |
+
+Con MPPM, al clon es mejor mandarle órdenes con `SendToClones` que con `script eval`. Cada `script eval` compila código en el clon y lo congela uno o dos segundos. Durante ese tiempo Fusion descarta sus inputs ("input buffer full") y se pierden golpes.
+
+### Pruebas (2026-11-07)
+
+**Sin conexión** (`StartOfflineTest`):
+
+- Árbol: 3 golpes dan +3 de madera y el árbol queda agotado. El cuarto golpe no encuentra nodo.
+- Roca a mano: "Necesitas pico".
+- Restos nadando: +1 de madera por golpe y se agotan a los 2 golpes.
+- Con la regeneración de prueba a 4 s, el nodo vuelve lleno.
+- Inventario lleno: "Inventario lleno" y el nodo no pierde golpe. Al vaciarlo, el golpe cuenta.
+- Alma: golpe rechazado.
+- Al cambiar de semilla, el estado se reinicia.
+
+**En red** (MPPM, escenario DosJugadores):
+
+- El clon recolecta árbol y restos por su input y la madera llega a su inventario.
+- Agotado y regeneración se ven igual en el host y en el clon.
+- Dos jugadores en el mismo árbol: 3 golpes en total, sin duplicar.
+- El clon sale y vuelve a entrar con nodos agotados: los ve agotados.
+- El Alma del clon no recolecta.
+- Al cambiar de semilla, las dos instancias se reinician.
 
 ## Archivos
 
@@ -116,6 +215,14 @@ Si el host cambia la semilla, todos regeneran las islas y los nodos con el mismo
   - `ResourceNodePlacer`: la colocación determinista.
   - `ResourceNodeField`: va junto a `IslandField` y coloca los nodos en `OnGenerated`.
   - `ResourceNodeRegistry`: la lista de nodos.
+- **Recolección (F2-06):** `Assets/_Game/Scripts/Gathering/`.
+  - `ResourceNodeNetState`: el estado de red de los nodos.
+  - `PlayerGatherer`: el golpe.
+  - `GatherResult`: los resultados, `GatherNotice`, `IGatherToolProvider` y `GatherRules`.
+  - `ResourceNodeHitFeedback`: la sacudida.
+  - `PlayerGatherDebugView`: el aviso OnGUI.
+  - `GatheringConfig` y `GatherDebug`.
+  - Builder: `ArtSource/Gameplay/Gathering/GatheringBuilder.cs`, que pone el estado en Mar. El jugador lo monta `PlayerBuilder`.
 - **`ToolType`:** `Assets/_Game/Scripts/Items/ToolType.cs`.
 - **Arte:** `Assets/_Game/Art/Environment/ResourceNodes/` (materiales `M_Nodo_*` y mallas `Meshes/Nodo_*`). Reutiliza `M_Isla_Tronco`, `M_Isla_Palmera` y `M_Isla_Roca`.
 - **Builder:** `ArtSource/Environment/ResourceNodes/ResourceNodesBuilder.cs`. Es idempotente y va después de `IslandFieldBuilder`.

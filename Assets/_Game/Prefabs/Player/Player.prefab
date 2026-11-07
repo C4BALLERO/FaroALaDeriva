@@ -208,6 +208,8 @@ GameObject:
   - component: {fileID: 4177408512767504795}
   - component: {fileID: 2398981509856253659}
   - component: {fileID: 2712989386243095598}
+  - component: {fileID: 6701589648594862171}
+  - component: {fileID: 8365314047527191063}
   - component: {fileID: 4467380043927082637}
   - component: {fileID: 5602644169571859287}
   - component: {fileID: 7896385615766814432}
@@ -265,6 +267,7 @@ MonoBehaviour:
   - {fileID: 1254746928157871911}
   - {fileID: 4177408512767504795}
   - {fileID: 2398981509856253659}
+  - {fileID: 6701589648594862171}
   - {fileID: 4467380043927082637}
   - {fileID: 5602644169571859287}
   - {fileID: 7896385615766814432}
@@ -440,6 +443,33 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Inventory.PlayerInventoryDebugView
   config: {fileID: 11400000, guid: f972861ff3e837e42b9a5eb71c2d2f4a, type: 2}
+--- !u!114 &6701589648594862171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483506406344559484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a5356627cc37284e885f693cdfcef5b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Gathering.PlayerGatherer
+  config: {fileID: 11400000, guid: 78081cf06c4e99541b9d9333186f9cb5, type: 2}
+  _SwingCount: 0
+--- !u!114 &8365314047527191063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483506406344559484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af4db3393c7de544faa400a9e6847016, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Gathering.PlayerGatherDebugView
+  config: {fileID: 11400000, guid: 78081cf06c4e99541b9d9333186f9cb5, type: 2}
 --- !u!114 &4467380043927082637
 MonoBehaviour:
   m_ObjectHideFlags: 0

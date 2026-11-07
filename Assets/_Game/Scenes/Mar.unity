@@ -1529,6 +1529,7 @@ GameObject:
   - component: {fileID: 631742030}
   - component: {fileID: 631742029}
   - component: {fileID: 631742032}
+  - component: {fileID: 631742033}
   m_Layer: 0
   m_Name: IslandField
   m_TagString: Untagged
@@ -1569,6 +1570,7 @@ MonoBehaviour:
   NestedObjects: []
   NetworkedBehaviours:
   - {fileID: 631742029}
+  - {fileID: 631742033}
   ForceRemoteRenderTimeframe: 0
 --- !u!4 &631742031
 Transform:
@@ -1598,6 +1600,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.World.ResourceNodes.ResourceNodeField
   layout: {fileID: 11400000, guid: a71f2a8b59bcab849bbbc5e6ce3f9481, type: 2}
+--- !u!114 &631742033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 631742028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b928a7dea52e24749b2a5489d749e168, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Gathering.ResourceNodeNetState
+  config: {fileID: 11400000, guid: 78081cf06c4e99541b9d9333186f9cb5, type: 2}
+  _StateSeed: 0
 --- !u!1 &837814282
 GameObject:
   m_ObjectHideFlags: 0

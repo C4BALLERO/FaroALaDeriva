@@ -25,6 +25,14 @@ namespace FaroALaDeriva.Player
         private bool _registered;
         private bool _jumpQueued; // un toque corto entre dos ticks no se pierde
 
+        // F2-06: golpe de recolección (acción Attack). El bit viaja mientras se mantiene una pulsación válida y, como
+        // mínimo, MinGatherPulseTicks ticks: si se pierde el input de un tick, el host sigue viendo el flanco de subida.
+        private const int MinGatherPulseTicks = 3;
+        private InputAction _attack;
+        private bool _gatherHeld;      // pulsación válida aún mantenida
+        private int _gatherPulseTicks; // ticks que quedan con el bit puesto aunque ya se haya soltado
+        private bool _cursorWasLocked; // estado del cursor en el cuadro anterior (filtra el clic que lo re-bloquea)
+
         // F2-04: barra rápida (teclas 1–6, rueda, cruceta del mando con Previous/Next)
         private readonly InputAction[] _hotbarKeys = new InputAction[PlayerInventory.HotbarSize];
         private InputAction _hotbarScroll;
@@ -57,6 +65,7 @@ namespace FaroALaDeriva.Player
             _move = _map.FindAction("Move", true);
             _jump = _map.FindAction("Jump", true);
             _sprint = _map.FindAction("Sprint", true);
+            _attack = _map.FindAction("Attack", true);
             for (var i = 0; i < _hotbarKeys.Length; i++)
             {
                 _hotbarKeys[i] = _map.FindAction($"Hotbar{i + 1}", true);
@@ -95,7 +104,47 @@ namespace FaroALaDeriva.Player
             {
                 _jumpQueued = true;
             }
+            QueueGatherInput();
             QueueHotbarInput();
+        }
+
+        // Un clic de ratón solo golpea si el cursor ya estaba bloqueado en este cuadro y en el anterior: el clic que
+        // re-bloquea el cursor tras Escape (ThirdPersonCamera, en Update antes o después de esto) no cuenta.
+        // Mando y teclado (Enter) golpean siempre.
+        private void QueueGatherInput()
+        {
+            var locked = Cursor.lockState == CursorLockMode.Locked;
+            if (_attack.WasPressedThisFrame())
+            {
+                var mouse = _attack.activeControl != null && _attack.activeControl.device is Mouse;
+                if (!mouse || (locked && _cursorWasLocked))
+                {
+                    _gatherHeld = true;
+                    _gatherPulseTicks = MinGatherPulseTicks;
+                }
+            }
+            if (!_attack.IsPressed())
+            {
+                _gatherHeld = false;
+            }
+            _cursorWasLocked = locked;
+        }
+
+        // Bit Gather de este tick. Mantener pulsado no repite golpes: el host solo cuenta el flanco de subida.
+        private bool ConsumeGather()
+        {
+            var set = _gatherHeld || _gatherPulseTicks > 0;
+            if (_gatherPulseTicks > 0)
+            {
+                _gatherPulseTicks--;
+            }
+            return set;
+        }
+
+        // Solo depuración (GatherDebug.Press): un golpe como si se hubiera pulsado y soltado Attack.
+        public void DebugQueueGather()
+        {
+            _gatherPulseTicks = MinGatherPulseTicks;
         }
 
         // Teclas 1–6 eligen ranura; rueda y cruceta avanzan o retroceden un paso por evento.
@@ -162,6 +211,7 @@ namespace FaroALaDeriva.Player
             {
                 FillEditorAutoMove(ref data);
                 data.HotbarSlot = ConsumeHotbarSlot();
+                data.Buttons.Set(PlayerButton.Gather, ConsumeGather());
                 input.Set(data);
                 return;
             }
@@ -172,6 +222,7 @@ namespace FaroALaDeriva.Player
             data.Buttons.Set(PlayerButton.Jump, _jumpQueued || _jump.IsPressed());
             data.Buttons.Set(PlayerButton.Sprint, _sprint.IsPressed());
             data.HotbarSlot = ConsumeHotbarSlot();
+            data.Buttons.Set(PlayerButton.Gather, ConsumeGather());
             _jumpQueued = false;
 
             input.Set(data);

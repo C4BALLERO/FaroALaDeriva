@@ -8,6 +8,8 @@ namespace FaroALaDeriva.Player
     {
         Jump = 0,
         Sprint = 1,
+        // F2-06: golpe de recolección (acción Attack). El host lo cuenta al pulsar (WasPressed por tick).
+        Gather = 2,
     }
 
     // Input de un tick: lo rellena el jugador local en OnInput y lo lee la simulación con GetInput().

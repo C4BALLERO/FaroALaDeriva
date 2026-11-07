@@ -20,6 +20,9 @@
 //          que se instancia en runtime) y la asigna a PlayerConfig.soulMaterialTemplate.
 //   F2-04: Assets/_Game/Data/Inventory/InventoryConfig.asset (se conserva si existe); el prefab lleva PlayerInventory
 //          (22 ranuras en red, con ItemDatabase e InventoryConfig) y PlayerInventoryDebugView (vista OnGUI provisional).
+//   F2-06: Assets/_Game/Data/Gathering/GatheringConfig.asset (se conserva si existe); el prefab lleva PlayerGatherer
+//          (golpe de recolección en red) y PlayerGatherDebugView (aviso OnGUI provisional). El estado de los nodos
+//          (ResourceNodeNetState en IslandField) lo monta ArtSource/Gameplay/Gathering/GatheringBuilder.cs.
 // Idempotente: se puede volver a ejecutar tras MarBuilder (que reconstruye Mar.unity entera).
 // Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Player/PlayerBuilder.cs" --entry "PlayerBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
@@ -28,6 +31,7 @@
 using System.IO;
 using System.Linq;
 using FaroALaDeriva.Cameras;
+using FaroALaDeriva.Gathering;
 using FaroALaDeriva.Inventory;
 using FaroALaDeriva.Items;
 using FaroALaDeriva.Network;
@@ -48,6 +52,8 @@ public static class PlayerBuilder
     const string NameLabelConfigPath = DataDir + "/NameLabelConfig.asset";
     const string InventoryDataDir = "Assets/_Game/Data/Inventory";
     const string InventoryConfigPath = InventoryDataDir + "/InventoryConfig.asset";
+    const string GatheringDataDir = "Assets/_Game/Data/Gathering";
+    const string GatheringConfigPath = GatheringDataDir + "/GatheringConfig.asset";
     const string ItemDatabasePath = "Assets/_Game/Data/Items/ItemDatabase.asset"; // la crea ItemsBuilder (F2-03)
     const string PrefabDir = "Assets/_Game/Prefabs/Player";
     const string PrefabPath = PrefabDir + "/Player.prefab";
@@ -90,13 +96,15 @@ public static class PlayerBuilder
         EnsureFolder(PrefabDir);
         EnsureFolder(CameraDataDir);
         EnsureFolder(InventoryDataDir);
+        EnsureFolder(GatheringDataDir);
 
         var settings = BuildSettings(log);
         var labelConfig = BuildNameLabelConfig(log);
         var inventoryConfig = BuildInventoryConfig(log);
+        var gatheringConfig = BuildGatheringConfig(log);
         BuildCameraConfig(log);
         TuneController(settings, log);
-        var prefab = BuildPrefab(settings, labelConfig, inventoryConfig, log);
+        var prefab = BuildPrefab(settings, labelConfig, inventoryConfig, gatheringConfig, log);
         AssetDatabase.SaveAssets();
         SetupMar(prefab, settings, log);
 
@@ -185,6 +193,17 @@ public static class PlayerBuilder
         return config;
     }
 
+    // F2-06: tuning de la recolección y de su aviso de depuración (se conserva si ya existe)
+    static GatheringConfig BuildGatheringConfig(System.Text.StringBuilder log)
+    {
+        var config = AssetDatabase.LoadAssetAtPath<GatheringConfig>(GatheringConfigPath);
+        if (config != null) return config;
+        config = ScriptableObject.CreateInstance<GatheringConfig>();
+        AssetDatabase.CreateAsset(config, GatheringConfigPath);
+        log.AppendLine("GatheringConfig creado");
+        return config;
+    }
+
     static NameLabelConfig BuildNameLabelConfig(System.Text.StringBuilder log)
     {
         var config = AssetDatabase.LoadAssetAtPath<NameLabelConfig>(NameLabelConfigPath);
@@ -233,7 +252,7 @@ public static class PlayerBuilder
     }
 
     static NetworkObject BuildPrefab(PlayerConfig settings, NameLabelConfig labelConfig, InventoryConfig inventoryConfig,
-                                     System.Text.StringBuilder log)
+                                     GatheringConfig gatheringConfig, System.Text.StringBuilder log)
     {
         var root = new GameObject("Player");
         try
@@ -285,6 +304,12 @@ public static class PlayerBuilder
             SetRef(inventory, "config", inventoryConfig);
             var inventoryView = root.AddComponent<PlayerInventoryDebugView>();
             SetRef(inventoryView, "config", inventoryConfig);
+
+            // F2-06: golpe de recolección (host valida y mete el item en el inventario) y su aviso de depuración
+            var gatherer = root.AddComponent<PlayerGatherer>();
+            SetRef(gatherer, "config", gatheringConfig);
+            var gatherView = root.AddComponent<PlayerGatherDebugView>();
+            SetRef(gatherView, "config", gatheringConfig);
 
             var input = root.AddComponent<PlayerInputProvider>();
             SetRef(input, "actions", AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath));
