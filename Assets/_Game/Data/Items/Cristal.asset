@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8d8e3cdfe188341a14479b17c4a11a, type: 3}
+  m_Name: Cristal
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Items.ItemData
+  id: 6
+  displayName: Cristal
+  description: Cristal de las islas de la Zona 3. Para herramientas y armas de nivel
+    alto.
+  category: 0
+  maxStack: 50
+  icon: {fileID: 0}
+  placeholderColor: {r: 0.6156863, g: 0.72156864, b: 0.8784314, a: 1}

@@ -1,0 +1,142 @@
+// Faro a la Deriva - F2-03. Constructor de los datos de items.
+// Genera o actualiza en su sitio (conserva GUIDs):
+//   Assets/_Game/Data/Items/<Nombre>.asset   (un ItemData por recurso del GDD §2)
+//   Assets/_Game/Data/Items/ItemDatabase.asset (catálogo id -> ItemData con los 7 recursos)
+//   Assets/_Game/Data/Network/NetworkSessionSettings.asset: itemDatabase = ItemDatabase (acceso global en runtime).
+// Si un item ya existe solo se fuerzan id y categoría; nombre, descripción, pila, color e icono se conservan (tuning).
+// Ids fijos (no cambiarlos ni reutilizarlos: los guardan el inventario en red y las partidas guardadas).
+// Rangos: 1–99 recursos, 100–199 herramientas, 200–299 consumibles. Tabla en docs/design/Items.md.
+// No toca escenas. Idempotente. Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
+//   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Items/ItemsBuilder.cs" --entry "ItemsBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 120
+
+using System.Collections.Generic;
+using System.IO;
+using FaroALaDeriva.Items;
+using FaroALaDeriva.Network;
+using UnityEditor;
+using UnityEngine;
+
+public static class ItemsBuilder
+{
+    const string DataDir = "Assets/_Game/Data/Items";
+    const string DatabasePath = DataDir + "/ItemDatabase.asset";
+    const string SessionSettingsPath = "Assets/_Game/Data/Network/NetworkSessionSettings.asset";
+
+    struct ItemDef
+    {
+        public ushort Id;
+        public string Asset;
+        public string Name;
+        public string Description;
+        public ItemCategory Category;
+        public int MaxStack;
+        public string Color; // placeholder, paleta de docs/design/style.md
+
+        public ItemDef(ushort id, string asset, string name, string description, string color)
+        {
+            Id = id;
+            Asset = asset;
+            Name = name;
+            Description = description;
+            Category = ItemCategory.Resource;
+            MaxStack = ItemData.DefaultResourceStack;
+            Color = color;
+        }
+    }
+
+    // GDD §2 Recolección. Amarillo reservado a la luz (style.md): solo el Aceite de Luz lo usa.
+    static readonly ItemDef[] Defs =
+    {
+        new ItemDef(1, "Madera", "Madera",
+            "Tablas y ramas de árboles y restos flotantes. Para construir lo básico y los botes.", "#8A5A3B"),
+        new ItemDef(2, "Piedra", "Piedra",
+            "Roca de las islas. Sostiene los pisos del faro y las trampas.", "#8C8478"),
+        new ItemDef(3, "Metal", "Metal",
+            "Chatarra de naufragios y ruinas. Para herramientas, armas y engranajes.", "#7D8A96"),
+        new ItemDef(4, "Fibra", "Fibra",
+            "Plantas y algas para trenzar. Para cuerdas y vendas.", "#4E8A45"),
+        new ItemDef(5, "AceiteDeLuz", "Aceite de Luz",
+            "Brilla en la oscuridad. Combustible del faro y munición de la linterna.", "#FFC93C"),
+        new ItemDef(6, "Cristal", "Cristal",
+            "Cristal de las islas de la Zona 3. Para herramientas y armas de nivel alto.", "#9DB8E0"),
+        new ItemDef(7, "PerlaDeBruma", "Perla de Bruma",
+            "Rara: la sueltan los jefes y los cofres raros. Para mejoras de alto nivel.", "#D9D2E6"),
+    };
+
+    public static string Run()
+    {
+        var log = new System.Text.StringBuilder();
+        EnsureFolder(DataDir);
+
+        var items = new List<ItemData>();
+        foreach (var def in Defs)
+        {
+            items.Add(BuildItem(def, log));
+        }
+
+        var database = AssetDatabase.LoadAssetAtPath<ItemDatabase>(DatabasePath);
+        if (database == null)
+        {
+            database = ScriptableObject.CreateInstance<ItemDatabase>();
+            database.EditorSetItems(items);
+            AssetDatabase.CreateAsset(database, DatabasePath);
+            log.AppendLine("ItemDatabase creada");
+        }
+        else
+        {
+            database.EditorSetItems(items);
+        }
+        EditorUtility.SetDirty(database);
+
+        var errors = database.Validate();
+        foreach (var error in errors)
+        {
+            log.AppendLine("ERROR: " + error);
+        }
+
+        var settings = AssetDatabase.LoadAssetAtPath<NetworkSessionSettings>(SessionSettingsPath);
+        if (settings == null)
+        {
+            log.AppendLine("AVISO: falta " + SessionSettingsPath + "; itemDatabase sin asignar");
+        }
+        else
+        {
+            settings.itemDatabase = database;
+            EditorUtility.SetDirty(settings);
+        }
+
+        AssetDatabase.SaveAssets();
+        log.AppendLine($"ItemDatabase: {database.Count} items, {errors.Count} errores");
+        return log.ToString();
+    }
+
+    static ItemData BuildItem(ItemDef def, System.Text.StringBuilder log)
+    {
+        var path = $"{DataDir}/{def.Asset}.asset";
+        var item = AssetDatabase.LoadAssetAtPath<ItemData>(path);
+        if (item == null)
+        {
+            item = ScriptableObject.CreateInstance<ItemData>();
+            ColorUtility.TryParseHtmlString(def.Color, out var color);
+            // Antes de CreateAsset: así OnValidate no ve el id 0
+            item.EditorSetup(def.Id, def.Name, def.Description, def.Category, def.MaxStack, color);
+            AssetDatabase.CreateAsset(item, path);
+            log.AppendLine($"{def.Asset} creado (id {def.Id})");
+        }
+        else if (item.Id != def.Id || item.Category != def.Category)
+        {
+            item.EditorSetup(def.Id, item.DisplayName, item.Description, def.Category, item.MaxStack, item.PlaceholderColor);
+            log.AppendLine($"{def.Asset}: id/categoría corregidos a {def.Id}/{def.Category}");
+        }
+        EditorUtility.SetDirty(item);
+        return item;
+    }
+
+    static void EnsureFolder(string path)
+    {
+        if (AssetDatabase.IsValidFolder(path)) return;
+        var parent = Path.GetDirectoryName(path).Replace('\\', '/');
+        EnsureFolder(parent);
+        AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
+    }
+}

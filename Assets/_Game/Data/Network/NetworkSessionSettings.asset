@@ -18,5 +18,6 @@ MonoBehaviour:
   hostCodeAttempts: 3
   menuScenePath: Assets/_Game/Scenes/Bootstrap.unity
   gameScenePath: Assets/_Game/Scenes/Mar.unity
+  itemDatabase: {fileID: 11400000, guid: e0037cbd34060de4f89359aa829407a7, type: 2}
   editorAutoJoinMppmClones: 1
   editorStartOfflineOnPlay: 0

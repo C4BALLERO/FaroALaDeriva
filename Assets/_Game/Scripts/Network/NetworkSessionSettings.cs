@@ -1,3 +1,4 @@
+using FaroALaDeriva.Items;
 using UnityEngine;
 
 namespace FaroALaDeriva.Network
@@ -25,6 +26,10 @@ namespace FaroALaDeriva.Network
 
         [Tooltip("Escena de juego que el anfitrión carga como escena de red.")]
         public string gameScenePath = "Assets/_Game/Scenes/Mar.unity";
+
+        [Header("Datos de juego")]
+        [Tooltip("Catálogo de items (id -> ItemData). Acceso global: NetworkLauncher.Instance.Settings.itemDatabase.")]
+        public ItemDatabase itemDatabase;
 
         [Header("Solo editor (pruebas)")]
         [Tooltip("Con Multiplayer Play Mode: los clones se unen solos a la sala que cree el editor principal.")]

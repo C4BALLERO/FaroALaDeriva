@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d61594547b2dcf47acea4507e8f14de, type: 3}
+  m_Name: ItemDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Items.ItemDatabase
+  items:
+  - {fileID: 11400000, guid: 949b01038c8e0ac4cbaa7c53949c51da, type: 2}
+  - {fileID: 11400000, guid: 042570fe6f35d444eae01235cb58fa41, type: 2}
+  - {fileID: 11400000, guid: cc5b0546f609ab646be0407023d05cd4, type: 2}
+  - {fileID: 11400000, guid: 721dfe8a513f80843b62a2165f2731af, type: 2}
+  - {fileID: 11400000, guid: 77a9c9e0a1fc8e040bcac3f102109ecd, type: 2}
+  - {fileID: 11400000, guid: 9898114a09da8f349a3b1c2cafb4b9ce, type: 2}
+  - {fileID: 11400000, guid: 5326c76400eb1c44e99082057389e009, type: 2}
