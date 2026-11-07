@@ -16,5 +16,8 @@ namespace FaroALaDeriva.Player
         public NetworkButtons Buttons;
         public Vector2 Move;     // x = derecha, y = delante (magnitud 0..1)
         public float ViewYaw;    // yaw de la vista (grados): el movimiento es relativo a ella
+        // F2-04: ranura de barra rápida pedida en este tick (0 = sin cambio, 1..6 = ranura 0..5).
+        // Valor absoluto (no un delta): si el host repite un input perdido, no avanza dos veces.
+        public byte HotbarSlot;
     }
 }

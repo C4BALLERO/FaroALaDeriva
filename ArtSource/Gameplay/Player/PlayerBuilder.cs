@@ -18,6 +18,8 @@
 //   F2-02: el prefab lleva PlayerLife (muerte -> Alma -> reaparición), PlayerSoulVisual (cuerpo translúcido) y
 //          PlayerRespawnCountdown (texto provisional). Crea Guardafaro_Alma.mat (Simple Lit transparente, plantilla
 //          que se instancia en runtime) y la asigna a PlayerConfig.soulMaterialTemplate.
+//   F2-04: Assets/_Game/Data/Inventory/InventoryConfig.asset (se conserva si existe); el prefab lleva PlayerInventory
+//          (22 ranuras en red, con ItemDatabase e InventoryConfig) y PlayerInventoryDebugView (vista OnGUI provisional).
 // Idempotente: se puede volver a ejecutar tras MarBuilder (que reconstruye Mar.unity entera).
 // Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Player/PlayerBuilder.cs" --entry "PlayerBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
@@ -26,6 +28,8 @@
 using System.IO;
 using System.Linq;
 using FaroALaDeriva.Cameras;
+using FaroALaDeriva.Inventory;
+using FaroALaDeriva.Items;
 using FaroALaDeriva.Network;
 using FaroALaDeriva.World;
 using FaroALaDeriva.Player;
@@ -42,6 +46,9 @@ public static class PlayerBuilder
     const string DataDir = "Assets/_Game/Data/Player";
     const string SettingsPath = DataDir + "/PlayerConfig.asset";
     const string NameLabelConfigPath = DataDir + "/NameLabelConfig.asset";
+    const string InventoryDataDir = "Assets/_Game/Data/Inventory";
+    const string InventoryConfigPath = InventoryDataDir + "/InventoryConfig.asset";
+    const string ItemDatabasePath = "Assets/_Game/Data/Items/ItemDatabase.asset"; // la crea ItemsBuilder (F2-03)
     const string PrefabDir = "Assets/_Game/Prefabs/Player";
     const string PrefabPath = PrefabDir + "/Player.prefab";
     const string CharactersDir = "Assets/_Game/Prefabs/Characters";
@@ -82,12 +89,14 @@ public static class PlayerBuilder
         EnsureFolder(DataDir);
         EnsureFolder(PrefabDir);
         EnsureFolder(CameraDataDir);
+        EnsureFolder(InventoryDataDir);
 
         var settings = BuildSettings(log);
         var labelConfig = BuildNameLabelConfig(log);
+        var inventoryConfig = BuildInventoryConfig(log);
         BuildCameraConfig(log);
         TuneController(settings, log);
-        var prefab = BuildPrefab(settings, labelConfig, log);
+        var prefab = BuildPrefab(settings, labelConfig, inventoryConfig, log);
         AssetDatabase.SaveAssets();
         SetupMar(prefab, settings, log);
 
@@ -165,6 +174,17 @@ public static class PlayerBuilder
         log.AppendLine($"Locomotion: Walk {children[0].threshold} m/s x{children[0].timeScale:F2}, Run {children[1].threshold} m/s x{children[1].timeScale:F2}");
     }
 
+    // F2-04: tuning del inventario y de su vista de depuración (se conserva si ya existe)
+    static InventoryConfig BuildInventoryConfig(System.Text.StringBuilder log)
+    {
+        var config = AssetDatabase.LoadAssetAtPath<InventoryConfig>(InventoryConfigPath);
+        if (config != null) return config;
+        config = ScriptableObject.CreateInstance<InventoryConfig>();
+        AssetDatabase.CreateAsset(config, InventoryConfigPath);
+        log.AppendLine("InventoryConfig creado");
+        return config;
+    }
+
     static NameLabelConfig BuildNameLabelConfig(System.Text.StringBuilder log)
     {
         var config = AssetDatabase.LoadAssetAtPath<NameLabelConfig>(NameLabelConfigPath);
@@ -212,7 +232,8 @@ public static class PlayerBuilder
         return (rect, text, outline);
     }
 
-    static NetworkObject BuildPrefab(PlayerConfig settings, NameLabelConfig labelConfig, System.Text.StringBuilder log)
+    static NetworkObject BuildPrefab(PlayerConfig settings, NameLabelConfig labelConfig, InventoryConfig inventoryConfig,
+                                     System.Text.StringBuilder log)
     {
         var root = new GameObject("Player");
         try
@@ -255,6 +276,15 @@ public static class PlayerBuilder
             // F2-02: muerte -> Alma -> reaparición en el faro (requiere vida, estamina y movimiento)
             var life = root.AddComponent<PlayerLife>();
             SetRef(life, "settings", settings);
+
+            // F2-04: inventario en red (22 ranuras) y su vista de depuración del jugador local
+            var itemDatabase = AssetDatabase.LoadAssetAtPath<ItemDatabase>(ItemDatabasePath);
+            if (itemDatabase == null) log.AppendLine("AVISO: falta " + ItemDatabasePath + " (ejecutar ItemsBuilder)");
+            var inventory = root.AddComponent<PlayerInventory>();
+            SetRef(inventory, "itemDatabase", itemDatabase);
+            SetRef(inventory, "config", inventoryConfig);
+            var inventoryView = root.AddComponent<PlayerInventoryDebugView>();
+            SetRef(inventoryView, "config", inventoryConfig);
 
             var input = root.AddComponent<PlayerInputProvider>();
             SetRef(input, "actions", AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath));

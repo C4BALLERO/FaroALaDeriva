@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FaroALaDeriva.Inventory;
 using Fusion;
 using Fusion.Sockets;
 using UnityEngine;
@@ -24,6 +25,15 @@ namespace FaroALaDeriva.Player
         private bool _registered;
         private bool _jumpQueued; // un toque corto entre dos ticks no se pierde
 
+        // F2-04: barra rápida (teclas 1–6, rueda, cruceta del mando con Previous/Next)
+        private readonly InputAction[] _hotbarKeys = new InputAction[PlayerInventory.HotbarSize];
+        private InputAction _hotbarScroll;
+        private InputAction _hotbarPrevious;
+        private InputAction _hotbarNext;
+        private PlayerInventory _inventory;
+        private int _hotbarKeyQueued = -1; // última tecla 1–6 pulsada entre dos ticks (-1 = ninguna)
+        private int _hotbarStepsQueued;    // pasos de rueda / cruceta acumulados entre dos ticks
+
 #if UNITY_EDITOR
         private float _nextAutoJumpTime;
         private int _waypointIndex;
@@ -47,6 +57,16 @@ namespace FaroALaDeriva.Player
             _move = _map.FindAction("Move", true);
             _jump = _map.FindAction("Jump", true);
             _sprint = _map.FindAction("Sprint", true);
+            for (var i = 0; i < _hotbarKeys.Length; i++)
+            {
+                _hotbarKeys[i] = _map.FindAction($"Hotbar{i + 1}", true);
+            }
+            _hotbarScroll = _map.FindAction("HotbarScroll", true);
+            _hotbarPrevious = _map.FindAction("Previous", true);
+            _hotbarNext = _map.FindAction("Next", true);
+            _inventory = GetComponent<PlayerInventory>();
+            // Rueda por evento: cada muesca llega como "performed" aunque el valor se reinicie antes de Update
+            _hotbarScroll.performed += OnHotbarScroll;
             _map.Enable();
 
             Runner.AddCallbacks(this);
@@ -60,16 +80,72 @@ namespace FaroALaDeriva.Player
                 return;
             }
             runner.RemoveCallbacks(this);
+            _hotbarScroll.performed -= OnHotbarScroll;
             _map.Disable();
             _registered = false;
         }
 
         void IBeforeUpdate.BeforeUpdate()
         {
-            if (_registered && _jump.WasPressedThisFrame())
+            if (!_registered)
+            {
+                return;
+            }
+            if (_jump.WasPressedThisFrame())
             {
                 _jumpQueued = true;
             }
+            QueueHotbarInput();
+        }
+
+        // Teclas 1–6 eligen ranura; rueda y cruceta avanzan o retroceden un paso por evento.
+        private void QueueHotbarInput()
+        {
+            for (var i = 0; i < _hotbarKeys.Length; i++)
+            {
+                if (_hotbarKeys[i].WasPressedThisFrame())
+                {
+                    _hotbarKeyQueued = i;
+                    _hotbarStepsQueued = 0;
+                }
+            }
+            if (_hotbarNext.WasPressedThisFrame())
+            {
+                _hotbarStepsQueued++;
+            }
+            if (_hotbarPrevious.WasPressedThisFrame())
+            {
+                _hotbarStepsQueued--;
+            }
+        }
+
+        // Rueda abajo (negativa) = siguiente ranura, salvo que la config lo invierta.
+        private void OnHotbarScroll(InputAction.CallbackContext context)
+        {
+            var scroll = context.ReadValue<float>();
+            if (scroll == 0f)
+            {
+                return;
+            }
+            var step = scroll < 0f ? 1 : -1;
+            var config = _inventory != null ? _inventory.Config : null;
+            _hotbarStepsQueued += config != null && config.invertScroll ? -step : step;
+        }
+
+        // Ranura pedida en este tick como valor absoluto (0 = sin cambio, 1..6 = ranura 0..5).
+        // Los pasos de rueda se aplican sobre la ranura actual (predicha en este cliente).
+        private byte ConsumeHotbarSlot()
+        {
+            var slot = _hotbarKeyQueued;
+            if (_hotbarStepsQueued != 0 && _inventory != null && _inventory.IsReady)
+            {
+                var size = PlayerInventory.HotbarSize;
+                var from = slot >= 0 ? slot : _inventory.SelectedSlot;
+                slot = ((from + _hotbarStepsQueued) % size + size) % size;
+            }
+            _hotbarKeyQueued = -1;
+            _hotbarStepsQueued = 0;
+            return slot >= 0 ? (byte)(slot + 1) : (byte)0;
         }
 
         public void OnInput(NetworkRunner runner, NetworkInput input)
@@ -85,6 +161,7 @@ namespace FaroALaDeriva.Player
             if (IsEditorAutoMoveActive())
             {
                 FillEditorAutoMove(ref data);
+                data.HotbarSlot = ConsumeHotbarSlot();
                 input.Set(data);
                 return;
             }
@@ -94,6 +171,7 @@ namespace FaroALaDeriva.Player
             data.ViewYaw = GetViewYaw();
             data.Buttons.Set(PlayerButton.Jump, _jumpQueued || _jump.IsPressed());
             data.Buttons.Set(PlayerButton.Sprint, _sprint.IsPressed());
+            data.HotbarSlot = ConsumeHotbarSlot();
             _jumpQueued = false;
 
             input.Set(data);

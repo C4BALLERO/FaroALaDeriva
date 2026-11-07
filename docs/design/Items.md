@@ -35,5 +35,5 @@ El amarillo queda reservado a la luz ([[style]]): solo el Aceite de Luz lo usa. 
 
 - `ItemData`: id, nombre visible, descripción, categoría (`Resource`; `Tool` y `Consumable` reservadas sin lógica), pila máxima, icono (vacío por ahora) y color de relleno.
 - `ItemDatabase.TryGet(id, out item)`: busca en O(1). Acceso global: `NetworkLauncher.Instance.Settings.itemDatabase` (el asset `NetworkSessionSettings` ya lo carga Bootstrap). También se puede poner un campo `ItemDatabase` en el componente que lo necesite y asignarlo en su builder. Sin `Resources.Load`.
-- `ItemStack` (`ItemId`, `Count`, `IsEmpty`, `WithCount`): un espacio de inventario. Id y cantidad van empaquetados en un solo `uint` (4 bytes, una palabra de Fusion; con dos campos separados el weaver de Fusion ocuparía 8). Apto para `[Networked]` y `NetworkArray`. Lo usará el inventario en red (F2-04).
+- `ItemStack` (`ItemId`, `Count`, `IsEmpty`, `WithCount`): un espacio de inventario. Id y cantidad van empaquetados en un solo `uint` (4 bytes, una palabra de Fusion; con dos campos separados el weaver de Fusion ocuparía 8). Apto para `[Networked]` y `NetworkArray`. Lo usa el inventario en red: ver [[Inventario]] (F2-04).
 - Los assets los crea o corrige `ArtSource/Gameplay/Items/ItemsBuilder.cs` (idempotente: si un item ya existe solo fuerza id y categoría; el resto se edita en el Inspector).
