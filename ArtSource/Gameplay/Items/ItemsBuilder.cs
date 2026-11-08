@@ -1,11 +1,13 @@
 // Faro a la Deriva - F2-03. Constructor de los datos de items.
 // Genera o actualiza en su sitio (conserva GUIDs):
 //   Assets/_Game/Data/Items/<Nombre>.asset   (un ItemData por recurso del GDD §2)
-//   Assets/_Game/Data/Items/ItemDatabase.asset (catálogo id -> ItemData con los 7 recursos)
+//   Assets/_Game/Data/Items/ItemDatabase.asset (catálogo id -> ItemData con los 7 recursos y las 2 armas)
+//   F3-07: RemoGarrote.asset (150) y Arpon.asset (151), categoría Weapon, pila 1. Sus datos de combate
+//          (WeaponData) los crea ArtSource/Gameplay/Combat/CombatBuilder.cs.
 //   Assets/_Game/Data/Network/NetworkSessionSettings.asset: itemDatabase = ItemDatabase (acceso global en runtime).
 // Si un item ya existe solo se fuerzan id y categoría; nombre, descripción, pila, color e icono se conservan (tuning).
 // Ids fijos (no cambiarlos ni reutilizarlos: los guardan el inventario en red y las partidas guardadas).
-// Rangos: 1–99 recursos, 100–199 herramientas, 200–299 consumibles. Tabla en docs/design/Items.md.
+// Rangos: 1–99 recursos, 100–149 herramientas, 150–199 armas, 200–299 consumibles. Tabla en docs/design/Items.md.
 // No toca escenas. Idempotente. Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Items/ItemsBuilder.cs" --entry "ItemsBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 120
 
@@ -42,6 +44,14 @@ public static class ItemsBuilder
             MaxStack = ItemData.DefaultResourceStack;
             Color = color;
         }
+
+        public ItemDef(ushort id, string asset, string name, string description, string color,
+                       ItemCategory category, int maxStack)
+            : this(id, asset, name, description, color)
+        {
+            Category = category;
+            MaxStack = maxStack;
+        }
     }
 
     // GDD §2 Recolección. Amarillo reservado a la luz (style.md): solo el Aceite de Luz lo usa.
@@ -61,6 +71,13 @@ public static class ItemsBuilder
             "Cristal de las islas de la Zona 3. Para herramientas y armas de nivel alto.", "#9DB8E0"),
         new ItemDef(7, "PerlaDeBruma", "Perla de Bruma",
             "Rara: la sueltan los jefes y los cofres raros. Para mejoras de alto nivel.", "#D9D2E6"),
+        // F3-07: armas cuerpo a cuerpo (GDD §5). Madera clara y hierro de los placeholders de Prefabs/Weapons.
+        new ItemDef(150, "RemoGarrote", "Remo-garrote",
+            "Un remo reforzado. Golpe corto, ancho y rápido que aparta a los ecos.", "#A0703F",
+            ItemCategory.Weapon, 1),
+        new ItemDef(151, "Arpon", "Arpón",
+            "Lanza de pesca con punta de hierro. Llega lejos y pega fuerte, pero es lenta y estrecha.", "#6E7C88",
+            ItemCategory.Weapon, 1),
     };
 
     public static string Run()

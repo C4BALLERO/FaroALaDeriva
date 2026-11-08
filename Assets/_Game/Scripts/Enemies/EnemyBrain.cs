@@ -156,6 +156,17 @@ namespace FaroALaDeriva.Enemies
             return true;
         }
 
+        // Empuje horizontal (golpe de un arma, F3-07). Se aplica en el siguiente Brake/Move: el frenazo del golpe
+        // (hitStaggerDuration) lo deja deslizar y lo frena; nunca sale de la NavMesh.
+        public void Knockback(Vector3 velocity)
+        {
+            if (!HasStateAuthority || IsDead)
+            {
+                return;
+            }
+            _navigator.AddVelocity(velocity);
+        }
+
         // Muerte inmediata (pruebas, caídas).
         public void Kill(DamageSource source)
         {

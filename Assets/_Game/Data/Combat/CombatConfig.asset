@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c80ae926898c4439ae805536803f70, type: 3}
+  m_Name: CombatConfig
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Combat.CombatConfig
+  weapons:
+  - {fileID: 11400000, guid: 3c6d8734c7c85f741817464d0d0092f4, type: 2}
+  - {fileID: 11400000, guid: cd46c32468e267f4abab07b1dcf66ee3, type: 2}
+  verticalReach: 1.4
+  chestHeight: 1
+  threatRangeMargin: 1.5
+  threatArcMargin: 40
+  giveStarterWeapon: 1
+  starterWeapon: {fileID: 11400000, guid: 3c6d8734c7c85f741817464d0d0092f4, type: 2}
+  starterSlot: 0
+  giveTestHarpoon: 0
+  testHarpoon: {fileID: 11400000, guid: cd46c32468e267f4abab07b1dcf66ee3, type: 2}
+  testHarpoonSlot: 1
+  handSocketName: Hand_R_Socket
+  hideWeaponAsSoul: 1
+  logAttacks: 1
+  showDebugNotice: 1
+  noticeSeconds: 1.2
+  noticeFontSize: 20

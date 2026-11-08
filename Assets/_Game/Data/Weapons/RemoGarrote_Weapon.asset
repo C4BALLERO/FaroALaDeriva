@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 898d715584ebd74498d740ada2b08ef1, type: 3}
+  m_Name: RemoGarrote_Weapon
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Combat.WeaponData
+  item: {fileID: 11400000, guid: 48368a87c0870944e9f29b79345e78b5, type: 2}
+  damage: 12
+  beamDamageMultiplier: 2
+  maxTargets: 3
+  range: 1.8
+  arcDegrees: 100
+  cooldown: 0.6
+  attackSpeed: 1.2
+  knockbackSpeed: 4
+  stunSeconds: 0
+  gathersByHand: 1
+  visualPrefab: {fileID: 8980712548363923235, guid: 163955adbfa37574e9a49b5503627ef4, type: 3}
+  holdPosition: {x: 0, y: 0, z: 0}
+  holdEuler: {x: 0, y: 0, z: 0}

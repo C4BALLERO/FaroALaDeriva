@@ -21,6 +21,10 @@ Definición de datos de los items (tarea F2-03). Cada item es un `ItemData` (Scr
 | 5 | Aceite de Luz | `AceiteDeLuz.asset` | Recurso | 50 | Medusas luminosas, cristales, enemigos derrotados | Combustible del faro, munición de linterna | `#FFC93C` |
 | 6 | Cristal | `Cristal.asset` | Recurso | 50 | Islas de la Zona 3 | Herramientas y armas de nivel alto | `#9DB8E0` |
 | 7 | Perla de Bruma | `PerlaDeBruma.asset` | Recurso | 50 | Jefes, cofres raros | Mejoras de alto nivel | `#D9D2E6` |
+| 150 | Remo-garrote | `RemoGarrote.asset` | Arma | 1 | Arma inicial provisional (hasta el crafteo, F2-08) | Golpe corto, ancho y rápido; aparta a los ecos | `#A0703F` |
+| 151 | Arpón | `Arpon.asset` | Arma | 1 | Solo depuración por ahora (`CombatDebug.GiveWeapons`) | Golpe largo, estrecho y lento | `#6E7C88` |
+
+Los números de combate de las armas (daño, alcance, arco, cadencia…) no están en el `ItemData`: van en su `WeaponData` (`Assets/_Game/Data/Weapons/`). Ver [[Combate]].
 
 El amarillo queda reservado a la luz ([[style]]): solo el Aceite de Luz lo usa. El Cristal va en azul pálido para no confundirse con el cian de los núcleos de eco.
 
@@ -28,12 +32,12 @@ El amarillo queda reservado a la luz ([[style]]): solo el Aceite de Luz lo usa. 
 
 - **0 = espacio vacío.** Ningún item puede tener id 0.
 - **Los ids no se cambian ni se reutilizan nunca:** el inventario en red y las partidas guardadas guardan solo el id.
-- Rangos reservados: **1–99** recursos, **100–199** herramientas (F2-07), **200–299** consumibles (vendas, bombas de luz).
+- Rangos reservados: **1–99** recursos, **100–149** herramientas de recolección (F2-07), **150–199** armas (F3-07: 150 remo-garrote, 151 arpón; la espada de faro irá en este rango), **200–299** consumibles (vendas, bombas de luz).
 - `ItemDatabase` avisa en la consola (al editarla) de huecos vacíos, ids 0 y ids duplicados.
 
 ## Cómo se usa en código
 
-- `ItemData`: id, nombre visible, descripción, categoría (`Resource`; `Tool` y `Consumable` reservadas sin lógica), pila máxima, icono (vacío por ahora) y color de relleno.
+- `ItemData`: id, nombre visible, descripción, categoría (`Resource`; `Weapon` = 3 para las armas de [[Combate]]; `Tool` y `Consumable` reservadas sin lógica), pila máxima, icono (vacío por ahora) y color de relleno.
 - `ItemDatabase.TryGet(id, out item)`: busca en O(1). Acceso global: `NetworkLauncher.Instance.Settings.itemDatabase` (el asset `NetworkSessionSettings` ya lo carga Bootstrap). También se puede poner un campo `ItemDatabase` en el componente que lo necesite y asignarlo en su builder. Sin `Resources.Load`.
 - `ItemStack` (`ItemId`, `Count`, `IsEmpty`, `WithCount`): un espacio de inventario. Id y cantidad van empaquetados en un solo `uint` (4 bytes, una palabra de Fusion; con dos campos separados el weaver de Fusion ocuparía 8). Apto para `[Networked]` y `NetworkArray`. Lo usa el inventario en red: ver [[Inventario]] (F2-04).
 - Los assets los crea o corrige `ArtSource/Gameplay/Items/ItemsBuilder.cs` (idempotente: si un item ya existe solo fuerza id y categoría; el resto se edita en el Inspector).

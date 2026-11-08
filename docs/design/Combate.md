@@ -1,0 +1,147 @@
+---
+tipo: diseño
+fecha: 2026-11-08
+tarea: F3-07
+estado: vigente
+tags: [faro, combate, armas, red, jugador]
+---
+
+# Combate
+
+Combate cuerpo a cuerpo del [[Guardafaro]] (tarea F3-07, adelantada: ver [[Adelantar combate y animación de nado]]). Regla del [[GDD]] §5: **armas cuerpo a cuerpo (remo-garrote y arpón; la espada de faro es posterior)** y **los ecos reciben el doble de daño dentro del haz**. Estado de la tarea en [[PROGRESS]].
+
+Las armas son items del inventario ([[Items]], [[Inventario]]): se equipan al seleccionarlas en la barra rápida.
+
+## Armas
+
+| Arma | Item (id) | Daño | Alcance | Arco | Cadencia | Velocidad del clip | Impacto | Ecos por golpe | Empuje | Golpes a una [[Chispa Gris]] (30 de vida) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Remo-garrote | `RemoGarrote` (150) | 12 | 1,8 m | 100° | 0,6 s | ×1,2 | 0,19 s | 3 | 4 m/s | 3 |
+| Arpón | `Arpon` (151) | 18 | 2,8 m | 35° | 0,9 s | ×0,8 | 0,28 s | 2 | 1,5 m/s | 2 |
+
+- **Remo-garrote:** corto, ancho y rápido. Pega a varios ecos a la vez y los aparta.
+- **Arpón:** largo, estrecho y lento. Pega fuerte a lo que tiene justo delante.
+- Las dos: **×2 dentro de una luz** (`beamDamageMultiplier`), sin aturdir (`stunSeconds` = 0), recolectan a mano si no hay ecos cerca (`gathersByHand`).
+- El **alcance** se mide en horizontal desde el centro del guardafaros hasta el **borde** del eco (`hurtboxRadius` de su `EnemyData`). El **arco** también cuenta el ancho del eco: basta con que su borde entre en el sector.
+- **Altura:** el centro del eco puede estar como mucho 1,4 m por encima o por debajo del pecho (`CombatConfig.verticalReach`).
+- El **impacto** llega a `PlayerAnimator.AttackImpactSeconds / velocidad del clip` del inicio: el mismo momento en que el arma toca en la animación.
+
+Los números están en `Assets/_Game/Data/Weapons/RemoGarrote_Weapon.asset` y `Arpon_Weapon.asset` (`WeaponData`) y se ajustan en el Inspector. Las reglas comunes, en `Assets/_Game/Data/Combat/CombatConfig.asset`.
+
+## Controles
+
+| Acción | Control |
+| --- | --- |
+| Elegir arma | Teclas 1–6 o rueda (ranura de la barra rápida) |
+| Golpear | Clic izquierdo (acción `Attack`). Mantener pulsado no repite golpes |
+
+Arma inicial **provisional** (hasta el crafteo, F2-08): cada jugador aparece con un remo-garrote en la ranura de la tecla 1. Se apaga con `CombatConfig.giveStarterWeapon`. Para probar, `giveTestHarpoon` da también un arpón en la tecla 2 (apagado por defecto).
+
+## Qué hace cada clic
+
+Un solo componente lee el clic: `PlayerCombat`. Decide en el host y hace **una sola cosa por clic** (un golpe, una animación):
+
+1. **Sin arma** en la ranura seleccionada (mano vacía o un recurso): recolecta como antes ([[Nodos de recursos]], F2-06).
+2. **Con arma:**
+   - Si hay un eco vivo cerca delante (alcance del arma + 1,5 m, arco del arma + 40°): **ataca**.
+   - Si no hay ecos cerca y hay un nodo de recurso al alcance: **recolecta a mano**. Así no hace falta cambiar de ranura para recoger madera.
+   - Si no hay ni eco ni nodo: **ataca al aire**.
+3. Mientras corre la cadencia del arma o la de recolección, los clics se ignoran.
+
+Con las herramientas (F2-07) la regla sigue igual: una herramienta no es un arma, así que su clic va a la recolección.
+
+## Flujo en red
+
+Todo el golpe lo simula el **host**. El cliente no lo predice.
+
+1. El cliente manda el clic en su input (`PlayerButton.Gather`). Si se pierde un paquete, el bit dura 3 ticks.
+2. El host, en `FixedUpdateNetwork`, ve la pulsación y decide (ver arriba). Si ataca:
+   - sube `AttackCount` y guarda `AttackItemId` (`[Networked]`);
+   - arranca el `TickTimer` del impacto y el de la cadencia.
+3. **Todas las instancias** ven subir `AttackCount` en `Render` y llaman a `PlayerAnimator.PlayAttack(velocidad del arma)`.
+4. Al vencer el impacto, el host busca ecos en el sector (`EnemyRegistry`). Cada eco recibe **como mucho un impacto por golpe**, los más cercanos primero, hasta el máximo del arma. Aplica `ApplyDamage(daño, DamageKind.Melee, atacante)` y, si sobrevive, el empuje.
+5. Cada eco golpeado sube su `HitCount` y destella en todas las instancias (`EnemyVisual`, ya existía).
+6. El host avisa del resultado solo al jugador que golpeó (RPC). Lo usan el aviso de depuración y, más adelante, la HUD.
+
+El **arma visible** la decide cada instancia: lee la ranura seleccionada (en red) y cuelga el modelo del arma del `Hand_R_Socket`.
+
+## Reglas
+
+- **Sin fuego amigo:** el golpe solo busca ecos, nunca jugadores.
+- **El Alma no ataca** y no lleva el arma visible. Si muere entre el inicio y el impacto, el golpe se anula.
+- **Nadando se puede atacar** con el arma. Los ecos no entran al agua, así que solo sirve contra los que estén en la orilla.
+- **Haz del faro (F3-01, pendiente):** el daño ×2 ya está preparado. El combate pregunta a `LightBeamQuery.IsInBeam(punto)`. Hoy no hay luces y siempre responde que no. El haz solo tendrá que registrarse (`LightBeamQuery.Register`).
+- **Empuje:** aparta al eco sin sacarlo de su isla (se queda en la NavMesh).
+- El arma inicial **no se duplica** al reaparecer: el host la da una sola vez por jugador y el inventario se conserva al morir.
+
+## Comandos de depuración
+
+Con `script eval` del Unity CLI (`FaroALaDeriva.Combat.CombatDebug.…`):
+
+| Comando | Dónde | Qué hace |
+| --- | --- | --- |
+| `Dump()` | Cualquiera | Arma de cada jugador, golpes, arma visible, inventario y ecos. |
+| `Last()` | Jugador local | Resultado del último golpe. |
+| `GiveWeapons(playerId)` | Host | Da remo-garrote y arpón si no los tiene. |
+| `Select(slot)` | Jugador local | Elige ranura de la barra rápida (0 = tecla 1). |
+| `Press()` | Jugador local | Un clic por el input de red real. |
+| `GoToEnemy(playerId)` | Host | Lleva al jugador junto al eco más cercano. |
+| `TeleportTo(x, y, z, yaw)` | Host | Lleva al jugador a un punto y orientación exactos. |
+| `Place(distancia, ángulo, playerId, n)` | Host | Pone el n-ésimo eco más cercano delante del jugador y lo aturde. |
+| `SetForceBeam(true)` | Host | Todo cuenta como dentro del haz (prueba del ×2). |
+| `SendToClones("Press")` | Editor principal | Lo ejecuta el clon de MPPM. También `Select` (con ranura), `Dump` y `Last`. |
+
+`playerId` = `PlayerRef.PlayerId`; −1 = jugador local. En el clon, mejor `SendToClones` que `script eval` (ver [[Nodos de recursos]]).
+
+Aviso en pantalla del daño hecho (OnGUI, provisional hasta la HUD de F2-10): `CombatConfig.showDebugNotice`. Registro en consola: `logAttacks`. Al seleccionar el jugador en la escena se dibuja el sector del arma.
+
+## Pruebas
+
+> [!warning] Captura pendiente
+> Falta `combate-remo.png` (remo-garrote en la mano golpeando a una Chispa Gris). El editor se cerró antes de poder hacerla. Cuando exista en `adjuntos/`, sustituir este aviso por `![[combate-remo.png]]`.
+
+**Sin conexión** (`StartOfflineTest`, 2026-11-08), con ecos aturdidos y colocados con `Place`:
+
+- Remo-garrote: una Chispa Gris muere en 3 golpes (30 → 18 → 6 → muerta).
+- Remo-garrote, alcance: eco a 1,90 m recibe; eco a 2,45 m no.
+- Remo-garrote, arco: eco a 40° recibe; eco a −75° no.
+- Remo-garrote, tres ecos dentro del arco: cada uno pierde 12 una sola vez (36 en total).
+- Empuje: el eco golpeado se aleja unos 0,25 m.
+- Haz forzado: 24 de daño (×2).
+- Arpón: una Chispa Gris muere en 2 golpes (30 → 12 → muerta).
+- Arpón, alcance: eco a 3,00 m recibe; eco a 3,45 m no.
+- Arpón, arco: eco a 10° recibe; eco a −30° no.
+- Sin arma: el clic recolecta (+1 madera) y no ataca.
+- Con remo, sin ecos cerca y con árbol delante: recolecta a mano, un solo golpe.
+- Con remo, eco delante y árbol delante: ataca y no recolecta.
+
+**Pendiente de probar:**
+
+- Doble clic dentro de la cadencia (la prueba por CLI no pudo separar las pulsaciones menos de 0,5 s).
+- Alma: no ataca y no lleva el arma visible.
+- Al reaparecer tras morir no se duplica el arma inicial.
+- **En red** (MPPM, escenario DosJugadores): el clon ataca y el host aplica el daño; el clon ve el golpe y el arma del host; el Alma del clon no ataca.
+
+## Archivos
+
+- **Scripts:** `Assets/_Game/Scripts/Combat/`.
+  - `PlayerCombat`: el clic, el golpe y el arma inicial.
+  - `PlayerWeaponVisual`: el arma en la mano.
+  - `WeaponData` y `CombatConfig`: los datos.
+  - `PlayerCombatDebugView`: el aviso OnGUI.
+  - `CombatDebug`: los comandos.
+  - `DamageKind.Melee` (en `DamageSource.cs`).
+- **Luz:** `Assets/_Game/Scripts/Lighthouse/LightBeamQuery.cs` (`ILightBeam`, `LightBeamQuery`).
+- **Clic compartido:** `Assets/_Game/Scripts/Player/IPrimaryActionRouter.cs`. `PlayerGatherer` no lee el clic si el jugador tiene un router.
+- **Otros cambios:** `EnemyBrain.Knockback` y `EnemyNavigator.AddVelocity` (empuje), `PlayerInventory.TryAddToSlot` (arma en su ranura), `PlayerAnimator` (anima los golpes de `PlayerCombat`), `ItemCategory.Weapon`.
+- **Builders:** `ArtSource/Gameplay/Items/ItemsBuilder.cs` (items 150 y 151) → `ArtSource/Gameplay/Combat/CombatBuilder.cs` (armas y config) → `ArtSource/Gameplay/Player/PlayerBuilder.cs` (componentes del jugador).
+
+## Pendiente
+
+- **F2-07 (herramientas):** las herramientas no son armas, así que su clic va a `PlayerGatherer`. Implementar `IGatherToolProvider` leyendo la ranura seleccionada.
+- **F2-08 (crafteo):** recetas del remo-garrote y del arpón. Después, apagar `giveStarterWeapon`.
+- **F2-10 (HUD):** escuchar `PlayerCombat.OnAttackResult` (daño hecho) y `PlayerWeaponVisual.OnShownWeaponChanged`. Quitar el aviso OnGUI.
+- **F3-01 (haz):** implementar `ILightBeam.Contains` en el haz y registrarlo con `LightBeamQuery.Register`. El ×2 ya funciona.
+- **Audio (@audio):** `PlayerCombat.OnAttack(arma)` al empezar el golpe, `PlayerAnimator.OnAttackImpact` en el impacto del clip y `EnemyBrain.HitCount` para el golpe recibido.
+- El golpe no se predice en el cliente: el clon ve su animación con un retraso de ida y vuelta.
+- El golpe no comprueba paredes ni rocas entre el jugador y el eco.

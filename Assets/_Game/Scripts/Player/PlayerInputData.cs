@@ -8,7 +8,8 @@ namespace FaroALaDeriva.Player
     {
         Jump = 0,
         Sprint = 1,
-        // F2-06: golpe de recolección (acción Attack). El host lo cuenta al pulsar (WasPressed por tick).
+        // F2-06: acción principal (acción Attack, clic izquierdo). El host lo cuenta al pulsar (WasPressed por tick).
+        // F3-07: lo lee solo PlayerCombat, que decide si el clic ataca (arma) o recolecta (PlayerGatherer).
         Gather = 2,
     }
 

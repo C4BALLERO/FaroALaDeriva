@@ -1,0 +1,98 @@
+using System.Collections.Generic;
+using FaroALaDeriva.Items;
+using UnityEngine;
+
+namespace FaroALaDeriva.Combat
+{
+    // Datos de diseño y de depuración del combate cuerpo a cuerpo del guardafaros (F3-07).
+    // Los números de cada arma están en su WeaponData; aquí van las reglas comunes, el arma inicial y los avisos.
+    [CreateAssetMenu(fileName = "CombatConfig", menuName = "Faro a la Deriva/Combat/Combat Config")]
+    public class CombatConfig : ScriptableObject
+    {
+        [Header("Armas")]
+        [Tooltip("Todas las armas cuerpo a cuerpo. Un item de inventario es un arma si su id está aquí.")]
+        public WeaponData[] weapons = new WeaponData[0];
+
+        [Header("Forma del golpe (común)")]
+        [Tooltip("Diferencia de altura máxima (m) entre el pecho del guardafaros y el centro del eco para alcanzarlo.")]
+        [Min(0.1f)] public float verticalReach = 1.4f;
+
+        [Tooltip("Altura del pecho sobre los pies (m): desde aquí se mide la diferencia de altura.")]
+        [Min(0f)] public float chestHeight = 1f;
+
+        [Header("Arma en mano y recolección")]
+        [Tooltip("Con un arma que recolecta a mano (WeaponData.gathersByHand): si hay un eco vivo a menos de " +
+                 "alcance del arma + este margen (m) y dentro de su arco + threatArcMargin, el clic ataca aunque haya un nodo delante.")]
+        [Min(0f)] public float threatRangeMargin = 1.5f;
+
+        [Tooltip("Grados extra (total) sobre el arco del arma para decidir que hay un eco delante.")]
+        [Range(0f, 180f)] public float threatArcMargin = 40f;
+
+        [Header("Arma inicial provisional (hasta el crafteo, F2-08)")]
+        [Tooltip("Cada jugador aparece con starterWeapon en starterSlot (solo la primera vez; al reaparecer conserva el inventario).")]
+        public bool giveStarterWeapon = true;
+
+        public WeaponData starterWeapon;
+
+        [Tooltip("Ranura de la barra rápida (0–5; 0 = tecla 1).")]
+        [Range(0, 5)] public int starterSlot = 0;
+
+        [Tooltip("Solo pruebas: además da un arpón en testHarpoonSlot.")]
+        public bool giveTestHarpoon = false;
+
+        public WeaponData testHarpoon;
+
+        [Range(0, 5)] public int testHarpoonSlot = 1;
+
+        [Header("Visual (local)")]
+        [Tooltip("Nombre del hueso/objeto del modelo del que se cuelga el arma.")]
+        public string handSocketName = "Hand_R_Socket";
+
+        [Tooltip("Oculta el arma mientras el guardafaros es Alma.")]
+        public bool hideWeaponAsSoul = true;
+
+        [Header("Registro (consola)")]
+        [Tooltip("El host escribe en consola cada golpe (arma, ecos alcanzados, daño, abatidos).")]
+        public bool logAttacks = true;
+
+        [Header("Aviso de depuración (OnGUI, no es la HUD)")]
+        [Tooltip("Muestra al jugador local el daño hecho por su último golpe. La HUD real es de @ui (F2-10).")]
+        public bool showDebugNotice = true;
+
+        [Min(0.2f)] public float noticeSeconds = 1.2f;
+
+        [Min(8)] public int noticeFontSize = 20;
+
+        private Dictionary<ushort, WeaponData> _byItemId;
+
+        private void OnEnable() => _byItemId = null;
+
+        // Arma del item (null si el item no es un arma).
+        public bool TryGetWeapon(ushort itemId, out WeaponData weapon)
+        {
+            weapon = null;
+            if (itemId == ItemStack.EmptyId)
+            {
+                return false;
+            }
+            if (_byItemId == null)
+            {
+                _byItemId = new Dictionary<ushort, WeaponData>();
+                foreach (var w in weapons)
+                {
+                    if (w != null && w.ItemId != ItemStack.EmptyId && !_byItemId.ContainsKey(w.ItemId))
+                    {
+                        _byItemId.Add(w.ItemId, w);
+                    }
+                }
+            }
+            return _byItemId.TryGetValue(itemId, out weapon);
+        }
+
+        public WeaponData GetWeapon(ushort itemId) => TryGetWeapon(itemId, out var weapon) ? weapon : null;
+
+#if UNITY_EDITOR
+        private void OnValidate() => _byItemId = null;
+#endif
+    }
+}

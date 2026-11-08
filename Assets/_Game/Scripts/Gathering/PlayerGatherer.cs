@@ -17,6 +17,8 @@ namespace FaroALaDeriva.Gathering
     // Herramienta: IGatherToolProvider del mismo objeto (F2-07). Sin él, siempre a mano (ToolType.None).
     // Inventario lleno: si no cabe ni una unidad, el golpe no cuenta; si cabe una parte, se da lo que cabe y el
     // resto se pierde (no hay objetos de suelo).
+    // F3-07: si el jugador tiene un IPrimaryActionRouter (PlayerCombat), este componente no lee el botón: el router
+    // decide (arma -> ataque; sin arma o sin ecos cerca -> TryPrimaryPress) y así cada clic es un solo golpe.
     [RequireComponent(typeof(PlayerInventory))]
     public class PlayerGatherer : NetworkBehaviour
     {
@@ -43,6 +45,7 @@ namespace FaroALaDeriva.Gathering
         private PlayerMovement _movement;
         private NetworkCharacterController _ncc;
         private IGatherToolProvider _toolProvider;
+        private IPrimaryActionRouter _router;
         private ChangeDetector _changes;
         private PropertyReader<int> _swingReader;
 
@@ -65,6 +68,7 @@ namespace FaroALaDeriva.Gathering
             _movement = GetComponent<PlayerMovement>();
             _ncc = GetComponent<NetworkCharacterController>();
             _toolProvider = GetComponent<IGatherToolProvider>();
+            _router = GetComponent<IPrimaryActionRouter>();
         }
 
         public override void Spawned()
@@ -95,7 +99,8 @@ namespace FaroALaDeriva.Gathering
                 return;
             }
             ApplyDebugTeleport();
-            if (!GetInput(out PlayerInputData input))
+            // El clic lo decide el router (PlayerCombat), que llama a TryPrimaryPress.
+            if (_router != null || !GetInput(out PlayerInputData input))
             {
                 return;
             }
@@ -106,6 +111,28 @@ namespace FaroALaDeriva.Gathering
                 return;
             }
             Swing(input.ViewYaw, true);
+        }
+
+        // Host: la cadencia de recolección sigue corriendo (un golpe reciente).
+        public bool IsOnCooldown => Object != null && Object.IsValid && !Cooldown.ExpiredOrNotRunning(Runner);
+
+        // Host: pulsación de la acción principal enviada por el router (PlayerCombat). Respeta la cadencia.
+        // Devuelve true si hubo golpe (con o sin nodo); false si se ignoró por la cadencia o no es el host.
+        public bool TryPrimaryPress(float viewYaw)
+        {
+            if (!HasStateAuthority || IsOnCooldown)
+            {
+                return false;
+            }
+            Swing(viewYaw, true);
+            return true;
+        }
+
+        // Host: hay un nodo que este jugador podría golpear ahora (alcance, frente, nado). Sin validar herramienta.
+        public bool HasTargetInFront(float viewYaw)
+        {
+            var state = ResourceNodeNetState.Instance;
+            return HasStateAuthority && state != null && state.IsReadyForHits && FindTarget(state, viewYaw, true) != null;
         }
 
         // Herramienta equipada (punto de extensión de F2-07). Hoy: a mano.

@@ -55,6 +55,14 @@ namespace FaroALaDeriva.Enemies
             _cornerIndex = 0;
         }
 
+        // Suma velocidad horizontal (empuje de un golpe). Se frena con la aceleración normal en los ticks siguientes
+        // y Step lo mantiene sobre la NavMesh.
+        public void AddVelocity(Vector3 velocity)
+        {
+            velocity.y = 0f;
+            Velocity += velocity;
+        }
+
         // Pide ir a destination. Si ya hay ruta a un punto parecido, solo recalcula cada repathInterval.
         // Devuelve false si no hay ruta posible (destino fuera de la NavMesh de esta isla).
         public bool SetDestination(Vector3 position, Vector3 destination, float time, float repathInterval, bool force = false)

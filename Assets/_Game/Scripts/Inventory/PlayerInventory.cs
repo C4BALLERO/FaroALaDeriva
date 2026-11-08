@@ -235,6 +235,26 @@ namespace FaroALaDeriva.Inventory
             return TryAdd(item.Id, count, out remainder);
         }
 
+        // Añade "count" unidades en una ranura concreta: solo si está vacía o tiene el mismo item con sitio para todo
+        // (todo o nada). Para colocar items fijos (arma inicial, F3-07). Solo host.
+        public bool TryAddToSlot(int slot, ushort itemId, int count)
+        {
+            if (!CheckHost(nameof(TryAddToSlot)) || !IsValidSlot(slot) || count <= 0 || itemId == ItemStack.EmptyId)
+            {
+                return false;
+            }
+            var max = MaxStack(itemId);
+            var stack = Slots[slot];
+            var current = stack.IsEmpty ? 0 : stack.ItemId == itemId ? stack.Count : -1;
+            if (max <= 0 || current < 0 || current + count > max)
+            {
+                return false;
+            }
+            Slots.Set(slot, new ItemStack(itemId, current + count));
+            LogChange($"añade {count} de {ItemName(itemId)} en la ranura {slot}");
+            return true;
+        }
+
         // Quita "count" unidades solo si las hay todas (todo o nada). Quita desde la última ranura hacia la
         // primera: la mochila se vacía antes que la barra rápida. Solo host.
         public bool TryRemove(ushort itemId, int count)

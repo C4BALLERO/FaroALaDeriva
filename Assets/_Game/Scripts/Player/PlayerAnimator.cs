@@ -1,4 +1,5 @@
 using System;
+using FaroALaDeriva.Combat;
 using FaroALaDeriva.Gathering;
 using Fusion;
 using UnityEngine;
@@ -7,8 +8,9 @@ namespace FaroALaDeriva.Player
 {
     // Alimenta el Animator del guardafaros en Render() desde el estado de red,
     // así anima igual el jugador local y los proxies remotos.
-    // Nado: IsSwimming viene de PlayerMovement ([Networked]). Golpe: PlayAttack(), que hoy dispara
-    // PlayerGatherer.OnSwing (SwingCount en red) y que reutilizará el combate (F3-07).
+    // Nado: IsSwimming viene de PlayerMovement ([Networked]). Golpe: PlayAttack(), que disparan
+    // PlayerGatherer.OnSwing (SwingCount en red, velocidad 1) y PlayerCombat.OnAttack (AttackCount en red,
+    // velocidad WeaponData.attackSpeed). Cada clic sube solo uno de los dos contadores (PlayerCombat decide).
     [RequireComponent(typeof(PlayerMovement), typeof(PlayerVisual))]
     public class PlayerAnimator : NetworkBehaviour
     {
@@ -34,6 +36,7 @@ namespace FaroALaDeriva.Player
         private PlayerMovement _movement;
         private PlayerVisual _visual;
         private PlayerGatherer _gatherer;
+        private PlayerCombat _combat;
         private bool _wasGrounded = true;
         private Animator _paramsCheckedFor;
         private bool _hasSwimParam;
@@ -45,6 +48,7 @@ namespace FaroALaDeriva.Player
             _movement = GetComponent<PlayerMovement>();
             _visual = GetComponent<PlayerVisual>();
             _gatherer = GetComponent<PlayerGatherer>();
+            _combat = GetComponent<PlayerCombat>();
         }
 
         public override void Spawned()
@@ -54,6 +58,10 @@ namespace FaroALaDeriva.Player
             {
                 _gatherer.OnSwing += HandleSwing;
             }
+            if (_combat != null)
+            {
+                _combat.OnAttack += HandleWeaponAttack;
+            }
         }
 
         public override void Despawned(NetworkRunner runner, bool hasState)
@@ -62,6 +70,10 @@ namespace FaroALaDeriva.Player
             if (_gatherer != null)
             {
                 _gatherer.OnSwing -= HandleSwing;
+            }
+            if (_combat != null)
+            {
+                _combat.OnAttack -= HandleWeaponAttack;
             }
             BindEvents(null);
             _paramsCheckedFor = null;
@@ -167,6 +179,11 @@ namespace FaroALaDeriva.Player
         private void HandleSwing()
         {
             PlayAttack();
+        }
+
+        private void HandleWeaponAttack(WeaponData weapon)
+        {
+            PlayAttack(weapon != null ? weapon.attackSpeed : 1f);
         }
 
         private void HandleAttackImpact()

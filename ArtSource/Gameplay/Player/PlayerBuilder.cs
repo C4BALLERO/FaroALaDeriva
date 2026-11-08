@@ -23,6 +23,9 @@
 //   F2-06: Assets/_Game/Data/Gathering/GatheringConfig.asset (se conserva si existe); el prefab lleva PlayerGatherer
 //          (golpe de recolección en red) y PlayerGatherDebugView (aviso OnGUI provisional). El estado de los nodos
 //          (ResourceNodeNetState en IslandField) lo monta ArtSource/Gameplay/Gathering/GatheringBuilder.cs.
+//   F3-07: Assets/_Game/Data/Combat/CombatConfig.asset (se conserva si existe; las armas las pone
+//          ArtSource/Gameplay/Combat/CombatBuilder.cs, que hay que ejecutar antes). El prefab lleva PlayerCombat
+//          (decide el clic: ataque o recolección), PlayerWeaponVisual (arma en Hand_R_Socket) y PlayerCombatDebugView.
 // Idempotente: se puede volver a ejecutar tras MarBuilder (que reconstruye Mar.unity entera).
 // Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Player/PlayerBuilder.cs" --entry "PlayerBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
@@ -31,6 +34,7 @@
 using System.IO;
 using System.Linq;
 using FaroALaDeriva.Cameras;
+using FaroALaDeriva.Combat;
 using FaroALaDeriva.Gathering;
 using FaroALaDeriva.Inventory;
 using FaroALaDeriva.Items;
@@ -54,6 +58,8 @@ public static class PlayerBuilder
     const string InventoryConfigPath = InventoryDataDir + "/InventoryConfig.asset";
     const string GatheringDataDir = "Assets/_Game/Data/Gathering";
     const string GatheringConfigPath = GatheringDataDir + "/GatheringConfig.asset";
+    const string CombatDataDir = "Assets/_Game/Data/Combat";
+    const string CombatConfigPath = CombatDataDir + "/CombatConfig.asset";
     const string ItemDatabasePath = "Assets/_Game/Data/Items/ItemDatabase.asset"; // la crea ItemsBuilder (F2-03)
     const string PrefabDir = "Assets/_Game/Prefabs/Player";
     const string PrefabPath = PrefabDir + "/Player.prefab";
@@ -97,14 +103,16 @@ public static class PlayerBuilder
         EnsureFolder(CameraDataDir);
         EnsureFolder(InventoryDataDir);
         EnsureFolder(GatheringDataDir);
+        EnsureFolder(CombatDataDir);
 
         var settings = BuildSettings(log);
         var labelConfig = BuildNameLabelConfig(log);
         var inventoryConfig = BuildInventoryConfig(log);
         var gatheringConfig = BuildGatheringConfig(log);
+        var combatConfig = BuildCombatConfig(log);
         BuildCameraConfig(log);
         TuneController(settings, log);
-        var prefab = BuildPrefab(settings, labelConfig, inventoryConfig, gatheringConfig, log);
+        var prefab = BuildPrefab(settings, labelConfig, inventoryConfig, gatheringConfig, combatConfig, log);
         AssetDatabase.SaveAssets();
         SetupMar(prefab, settings, log);
 
@@ -251,8 +259,19 @@ public static class PlayerBuilder
         return (rect, text, outline);
     }
 
+    // F3-07: config del combate (se conserva si existe; las armas las asigna CombatBuilder)
+    static CombatConfig BuildCombatConfig(System.Text.StringBuilder log)
+    {
+        var config = AssetDatabase.LoadAssetAtPath<CombatConfig>(CombatConfigPath);
+        if (config != null) return config;
+        config = ScriptableObject.CreateInstance<CombatConfig>();
+        AssetDatabase.CreateAsset(config, CombatConfigPath);
+        log.AppendLine("CombatConfig creado (sin armas: ejecutar CombatBuilder)");
+        return config;
+    }
+
     static NetworkObject BuildPrefab(PlayerConfig settings, NameLabelConfig labelConfig, InventoryConfig inventoryConfig,
-                                     GatheringConfig gatheringConfig, System.Text.StringBuilder log)
+                                     GatheringConfig gatheringConfig, CombatConfig combatConfig, System.Text.StringBuilder log)
     {
         var root = new GameObject("Player");
         try
@@ -311,6 +330,12 @@ public static class PlayerBuilder
             var gatherView = root.AddComponent<PlayerGatherDebugView>();
             SetRef(gatherView, "config", gatheringConfig);
 
+            // F3-07: combate cuerpo a cuerpo (único lector del clic: ataca con arma o pide recolectar) y su aviso
+            var combat = root.AddComponent<PlayerCombat>();
+            SetRef(combat, "config", combatConfig);
+            var combatView = root.AddComponent<PlayerCombatDebugView>();
+            SetRef(combatView, "config", combatConfig);
+
             var input = root.AddComponent<PlayerInputProvider>();
             SetRef(input, "actions", AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath));
             SetRef(input, "settings", settings);
@@ -321,6 +346,10 @@ public static class PlayerBuilder
 
             var anim = root.AddComponent<PlayerAnimator>();
             SetRef(anim, "settings", settings);
+
+            // F3-07: arma de la ranura seleccionada colgada del Hand_R_Socket (visual local, todas las instancias)
+            var weaponVisual = root.AddComponent<PlayerWeaponVisual>();
+            SetRef(weaponVisual, "config", combatConfig);
 
             // F2-02: cuerpo de Alma (visual local) y cuenta atrás provisional del jugador local
             var soulVisual = root.AddComponent<PlayerSoulVisual>();
