@@ -1,9 +1,12 @@
 // Faro a la Deriva - F2-03. Constructor de los datos de items.
 // Genera o actualiza en su sitio (conserva GUIDs):
 //   Assets/_Game/Data/Items/<Nombre>.asset   (un ItemData por recurso del GDD §2)
-//   Assets/_Game/Data/Items/ItemDatabase.asset (catálogo id -> ItemData con los 7 recursos y las 2 armas)
+//   Assets/_Game/Data/Items/ItemDatabase.asset (catálogo id -> ItemData con los 7 recursos, las 3 herramientas y las 2 armas)
 //   F3-07: RemoGarrote.asset (150) y Arpon.asset (151), categoría Weapon, pila 1. Sus datos de combate
 //          (WeaponData) los crea ArtSource/Gameplay/Combat/CombatBuilder.cs.
+//   F2-07: HachaMadera.asset (100), PicoMadera.asset (101) y RedMadera.asset (102), categoría Tool, pila 1.
+//          Id = 100 + (nivel - 1) * 10 + (tipo - 1): 110–112 metal y 120–122 cristal quedan reservados.
+//          Su tipo y nivel (ToolData) los crea ArtSource/Gameplay/Gathering/ToolsBuilder.cs.
 //   Assets/_Game/Data/Network/NetworkSessionSettings.asset: itemDatabase = ItemDatabase (acceso global en runtime).
 // Si un item ya existe solo se fuerzan id y categoría; nombre, descripción, pila, color e icono se conservan (tuning).
 // Ids fijos (no cambiarlos ni reutilizarlos: los guardan el inventario en red y las partidas guardadas).
@@ -71,6 +74,16 @@ public static class ItemsBuilder
             "Cristal de las islas de la Zona 3. Para herramientas y armas de nivel alto.", "#9DB8E0"),
         new ItemDef(7, "PerlaDeBruma", "Perla de Bruma",
             "Rara: la sueltan los jefes y los cofres raros. Para mejoras de alto nivel.", "#D9D2E6"),
+        // F2-07: herramientas de nivel madera (GDD §2). Id = 100 + (nivel - 1) * 10 + (tipo - 1).
+        new ItemDef(100, "HachaMadera", "Hacha de madera",
+            "Para talar árboles: saca el doble de madera que a mano.", "#9A6A3C",
+            ItemCategory.Tool, 1),
+        new ItemDef(101, "PicoMadera", "Pico de madera",
+            "Para picar rocas: sin pico no se saca piedra.", "#7A6A5E",
+            ItemCategory.Tool, 1),
+        new ItemDef(102, "RedMadera", "Red de pesca",
+            "Aro de madera con malla de cuerda. Para recoger restos flotantes del agua.", "#C9B48A",
+            ItemCategory.Tool, 1),
         // F3-07: armas cuerpo a cuerpo (GDD §5). Madera clara y hierro de los placeholders de Prefabs/Weapons.
         new ItemDef(150, "RemoGarrote", "Remo-garrote",
             "Un remo reforzado. Golpe corto, ancho y rápido que aparta a los ecos.", "#A0703F",

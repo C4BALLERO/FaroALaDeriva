@@ -4,7 +4,7 @@ namespace FaroALaDeriva.Items
     public enum ItemCategory
     {
         Resource = 0,   // recursos de recolección (F2-03)
-        Tool = 1,       // reservado: herramientas (F2-07), sin lógica todavía
+        Tool = 1,       // herramientas de recolección (F2-07): tipo y nivel están en ToolData
         Consumable = 2, // reservado: vendas, bombas de luz (crafteo), sin lógica todavía
         Weapon = 3,     // armas cuerpo a cuerpo (F3-07): sus datos de combate están en WeaponData
     }

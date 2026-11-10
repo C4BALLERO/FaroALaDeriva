@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: Arpon_Weapon
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Combat.WeaponData
   item: {fileID: 11400000, guid: 640b4577f44a98a47a6881fe155d1605, type: 2}
+  attackSpeed: 0.8
+  visualPrefab: {fileID: 3619434761722972303, guid: 0c977ffb9a9a45b40bcc499c8739fb97, type: 3}
+  holdPosition: {x: 0, y: 0, z: 0}
+  holdEuler: {x: 0, y: 0, z: 0}
   damage: 18
   beamDamageMultiplier: 2
   maxTargets: 2
   range: 2.8
   arcDegrees: 35
   cooldown: 0.9
-  attackSpeed: 0.8
   knockbackSpeed: 1.5
   stunSeconds: 0
   gathersByHand: 1
-  visualPrefab: {fileID: 3619434761722972303, guid: 0c977ffb9a9a45b40bcc499c8739fb97, type: 3}
-  holdPosition: {x: 0, y: 0, z: 0}
-  holdEuler: {x: 0, y: 0, z: 0}

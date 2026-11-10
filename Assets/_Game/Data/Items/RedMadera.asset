@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8d8e3cdfe188341a14479b17c4a11a, type: 3}
+  m_Name: RedMadera
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Items.ItemData
+  id: 102
+  displayName: Red de pesca
+  description: Aro de madera con malla de cuerda. Para recoger restos flotantes del
+    agua.
+  category: 1
+  maxStack: 1
+  icon: {fileID: 0}
+  placeholderColor: {r: 0.7882353, g: 0.7058824, b: 0.5411765, a: 1}

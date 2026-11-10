@@ -6,15 +6,12 @@ namespace FaroALaDeriva.Combat
 {
     // Datos de diseño de un arma cuerpo a cuerpo (F3-07). El item de inventario es un ItemData de categoría Weapon;
     // este asset lo enlaza con sus números de combate. CombatConfig.weapons lista las armas que existen.
+    // Item, velocidad del clip (attackSpeed) y modelo en la mano vienen de EquippableData (compartido con ToolData).
     // Forma del golpe: sector horizontal delante del cuerpo del guardafaros (alcance + arco), medido desde sus pies
     // y con una tolerancia vertical común (CombatConfig.verticalReach).
     [CreateAssetMenu(fileName = "WeaponData", menuName = "Faro a la Deriva/Combat/Weapon Data")]
-    public class WeaponData : ScriptableObject
+    public class WeaponData : EquippableData
     {
-        [Header("Item")]
-        [Tooltip("Item de inventario de esta arma (categoría Weapon, pila 1). Seleccionarlo en la barra rápida la equipa.")]
-        public ItemData item;
-
         [Header("Daño")]
         [Tooltip("Daño por golpe a cada eco alcanzado.")]
         [Min(0f)] public float damage = 12f;
@@ -33,12 +30,9 @@ namespace FaroALaDeriva.Combat
         [Range(5f, 360f)] public float arcDegrees = 100f;
 
         [Header("Ritmo")]
-        [Tooltip("Segundos mínimos entre dos golpes (cadencia). Nunca menos que el momento del impacto.")]
+        [Tooltip("Segundos mínimos entre dos golpes (cadencia). Nunca menos que el momento del impacto " +
+                 "(PlayerAnimator.AttackImpactSeconds / attackSpeed).")]
         [Min(0.1f)] public float cooldown = 0.6f;
-
-        [Tooltip("Velocidad del clip de golpe (parámetro AttackSpeed). El impacto llega a " +
-                 "PlayerAnimator.AttackImpactSeconds / attackSpeed segundos del inicio.")]
-        [Range(0.25f, 3f)] public float attackSpeed = 1.2f;
 
         [Header("Efecto en el eco (opcional)")]
         [Tooltip("Empuje horizontal (m/s) que aleja al eco del guardafaros si sobrevive. 0 = sin empuje.")]
@@ -51,19 +45,6 @@ namespace FaroALaDeriva.Combat
         [Tooltip("Con esta arma en la mano, si no hay ningún eco cerca y hay un nodo de recurso delante, el clic " +
                  "recolecta a mano en vez de atacar (un solo golpe por clic).")]
         public bool gathersByHand = true;
-
-        [Header("Visual (local)")]
-        [Tooltip("Modelo que se cuelga del Hand_R_Socket (origen = empuñadura, +Z = punta). Sin lógica ni colliders.")]
-        public GameObject visualPrefab;
-
-        [Tooltip("Ajuste fino de la posición local respecto al socket (m).")]
-        public Vector3 holdPosition = Vector3.zero;
-
-        [Tooltip("Ajuste fino de la rotación local respecto al socket (grados).")]
-        public Vector3 holdEuler = Vector3.zero;
-
-        public ushort ItemId => item != null ? item.Id : ItemStack.EmptyId;
-        public string DisplayName => item != null ? item.DisplayName : name;
 
         // Segundos desde el inicio del golpe hasta el impacto (mismo momento que el clip a esta velocidad).
         public float ImpactDelay => PlayerAnimator.AttackImpactSeconds / Mathf.Max(0.1f, attackSpeed);

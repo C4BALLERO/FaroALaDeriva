@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4366041f27a6cbb4495308763efb17d4, type: 3}
+  m_Name: PicoMadera_Tool
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Gathering.ToolData
+  item: {fileID: 11400000, guid: 4c6aca69c71ea87438de96b65f7bf971, type: 2}
+  attackSpeed: 1
+  visualPrefab: {fileID: 7983358768592735166, guid: 5a2424e2236294a448d4dd3a86ce304e, type: 3}
+  holdPosition: {x: 0, y: 0, z: 0}
+  holdEuler: {x: 0, y: 0, z: 0}
+  toolType: 2
+  tier: 1

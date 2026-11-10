@@ -10,7 +10,7 @@ namespace FaroALaDeriva.Items
         [Header("Identidad")]
         [Tooltip("Id numérico estable y único (1..65535). 0 = espacio vacío. " +
                  "No cambiarlo ni reutilizarlo nunca: lo guardan el inventario en red y las partidas guardadas. " +
-                 "Rangos: 1–99 recursos, 100–199 herramientas, 200–299 consumibles.")]
+                 "Rangos: 1–99 recursos, 100–149 herramientas, 150–199 armas, 200–299 consumibles.")]
         [SerializeField] private ushort id;
 
         [Tooltip("Nombre visible en español.")]

@@ -1,14 +1,14 @@
 ---
 tipo: diseño
 fecha: 2026-11-07
-tarea: F2-05, F2-06
+tarea: F2-05, F2-06, F2-07
 estado: vigente
-tags: [faro, recursos, recoleccion, islas, mundo, datos, red]
+tags: [faro, recursos, recoleccion, herramientas, islas, mundo, datos, red]
 ---
 
 # Nodos de recursos
 
-Árboles, rocas y restos flotantes que se pueden recolectar (tarea F2-05). Esta tarea crea los **prefabs visuales** y los **coloca** en el mundo. La recolección en red (golpes, agotado, regeneración) es F2-06 y las herramientas son F2-07. Recursos según el [[GDD]] §2 Recolección; items en [[Items]]; colocación sobre las islas de [[Islas procedurales]]; estado en [[PROGRESS]].
+Árboles, rocas y restos flotantes que se pueden recolectar (tarea F2-05). Esta tarea crea los **prefabs visuales** y los **coloca** en el mundo. La recolección en red (golpes, agotado, regeneración) es F2-06 y las herramientas (hacha, pico y red) son F2-07: ver [[#Herramientas (F2-07)]]. Recursos según el [[GDD]] §2 Recolección; items en [[Items]]; colocación sobre las islas de [[Islas procedurales]]; estado en [[PROGRESS]].
 
 ![[nodos-prefabs.png]]
 *Arriba, los seis prefabs: palmera con cocos, árbol tropical, roca con vetas, roca apilada, tablones y barril. Abajo, su estado agotado: tocón y cascotes. Los restos flotantes desaparecen al agotarse.*
@@ -23,7 +23,7 @@ Cada tipo es un `ResourceNodeData` en `Assets/_Game/Data/ResourceNodes/`.
 | Roca (`Nodo_Roca`) | Piedra | 2 | 4 | 8 | Pico (nivel 1) | No | 300 s | 2,5 m |
 | Restos flotantes (`Nodo_RestosFlotantes`) | Madera | 2 | 2 | 4 | Red (nivel 1) | 1 por golpe | 180 s | 2,5 m |
 
-- **Herramienta:** `ToolType` (`None`, `Axe`, `Pickaxe`, `Net`) y el nivel mínimo (1 madera, 2 metal, 3 cristal) son solo datos. Las herramientas llegan en F2-07.
+- **Herramienta:** `ToolType` (`None`, `Axe`, `Pickaxe`, `Net`) y el nivel mínimo (1 madera, 2 metal, 3 cristal) son datos del nodo. Las herramientas están en [[#Herramientas (F2-07)]].
 - **A mano:** es una propuesta para el arranque de la partida, porque hace falta madera para fabricar la primera hacha. Sin herramienta, el árbol y los restos dan 1 por golpe y la roca no da nada. F2-06 y F2-07 pueden cambiarlo en el asset.
 - **Regeneración:** el día dura 480 s, así que un nodo agotado vuelve en la mitad de un día o menos.
 - **Alcance:** es la distancia del jugador al punto de golpe (`PuntoGolpe`), medida en reposo.
@@ -135,11 +135,11 @@ Si el host cambia la semilla, todos regeneran las islas y los nodos con el mismo
    - El clic que vuelve a bloquear el cursor tras Escape no cuenta.
    - El bit se mantiene al menos 3 ticks. Así, si se pierde el input de un tick, el host sigue viendo la pulsación.
    - Mantener pulsado no repite golpes: el host solo cuenta el momento de pulsar.
-2. El host (`PlayerGatherer`) solo acepta un golpe cada `hitCooldown` (0,5 s). El golpe sale aunque no dé nada, y `SwingCount` sube para la animación de F2-07.
+2. El host (`PlayerGatherer`) solo acepta un golpe cada `hitCooldown` (0,5 s). El golpe sale aunque no dé nada, y `SwingCount` sube para la animación del golpe.
 3. Elige el nodo **activo más cercano** que cumpla dos condiciones:
    - Está dentro de su alcance (2,5 m), medido desde el pecho del jugador (`reachHeight`, 1 m) hasta `RestHitPosition`.
    - Está delante del cuerpo o de la cámara, a menos de `facingAngle` (80°).
-4. Calcula la cantidad con la herramienta. Hoy siempre se golpea a mano (`ToolType.None`), así que se usa `BareHandAmountPerHit`. Si da 0, rechaza el golpe con "Necesitas pico".
+4. Calcula la cantidad con la herramienta de la ranura seleccionada (`PlayerTools`, F2-07). Con la herramienta del tipo del nodo y nivel suficiente da `AmountPerHit`; con otra, con nivel bajo o a mano (`ToolType.None`), `BareHandAmountPerHit`. Si da 0, rechaza el golpe con "Necesitas Pico de madera".
 5. Comprueba el inventario, resta un golpe, mete el item con `TryAdd` en el inventario del que golpeó y agota el nodo si llega a 0.
 6. El resultado vuelve por RPC solo al que golpeó (`PlayerGatherer.OnGatherResult`). Ahí lo recoge el aviso de depuración, que la HUD de F2-10 sustituirá.
 
@@ -154,7 +154,9 @@ Dos jugadores que golpean el mismo nodo no duplican nada. El host procesa los go
 | En tierra | Se puede golpear cualquier nodo al alcance, también un resto flotante desde la orilla. |
 | Inventario lleno | Si no cabe ni una unidad, el golpe no cuenta (el nodo no pierde golpe) y sale "Inventario lleno". |
 | Cabe una parte | Se da lo que cabe y el resto se pierde, porque no hay objetos en el suelo. El aviso lo dice. |
-| Sin herramienta | Árbol y restos: 1 por golpe. Roca: rechazo con "Necesitas pico". |
+| Sin herramienta | Árbol y restos: 1 por golpe. Roca: rechazo con "Necesitas Pico de madera". |
+| Herramienta correcta | Árbol con hacha, roca con pico, restos con red: 2 por golpe. |
+| Herramienta equivocada o de nivel bajo | Como a mano. |
 | Nada delante | El golpe no da nada y no sale aviso (solo el log del host). |
 
 ### Configuración
@@ -181,7 +183,10 @@ Dos jugadores que golpean el mismo nodo no duplican nada. El host procesa los go
 | `Press()` | Jugador local | Un golpe por el input de red real. |
 | `Last()` | Jugador local | Último aviso recibido. |
 | `SetSeed(n)` | Host | Cambia la semilla de islas. |
-| `SendToClones("Press")` | Editor principal | Lo ejecuta el jugador del clon de MPPM. También vale con `Dump` y `Last`. |
+| `Tools()` | Cualquiera | Herramienta seleccionada de cada jugador (tipo y nivel), golpes e inventario. |
+| `GiveTools(playerId)` | Host | Da hacha, pico y red si no los tiene. |
+| `Select(slot)` | Jugador local | Elige ranura de la barra rápida (0 = tecla 1). |
+| `SendToClones("Press")` | Editor principal | Lo ejecuta el jugador del clon de MPPM. También vale con `Dump`, `Last`, `Tools` y `Select` (con la ranura: `SendToClones("Select", 2)`). |
 
 Con MPPM, al clon es mejor mandarle órdenes con `SendToClones` que con `script eval`. Cada `script eval` compila código en el clon y lo congela uno o dos segundos. Durante ese tiempo Fusion descarta sus inputs ("input buffer full") y se pierden golpes.
 
@@ -206,6 +211,83 @@ Con MPPM, al clon es mejor mandarle órdenes con `SendToClones` que con `script 
 - El Alma del clon no recolecta.
 - Al cambiar de semilla, las dos instancias se reinician.
 
+## Herramientas (F2-07)
+
+![[herramientas.png]]
+*Partida en red (MPPM) vista desde el anfitrión: el anfitrión (rojo) lleva el hacha y el clon (verde), la red de pesca.*
+
+Hacha, pico y red de **nivel madera** ([[GDD]] §2). Son items del inventario ([[Items]]): se equipan al seleccionarlos en la barra rápida, igual que las armas de [[Combate]].
+
+### Qué saca cada herramienta
+
+| Herramienta | Item (id) | Tipo | Nivel | Nodo | Con ella | A mano o con otra |
+| --- | --- | --- | --- | --- | --- | --- |
+| Hacha de madera | `HachaMadera` (100) | `Axe` | 1 | Árbol | 2 de madera por golpe (6 en 3 golpes) | 1 por golpe |
+| Pico de madera | `PicoMadera` (101) | `Pickaxe` | 1 | Roca | 2 de piedra por golpe (8 en 4 golpes) | Nada: "Necesitas Pico de madera" |
+| Red de pesca | `RedMadera` (102) | `Net` | 1 | Restos flotantes | 2 de madera por golpe (4 en 2 golpes) | 1 por golpe |
+
+Las cantidades son del nodo (`ResourceNodeData`), no de la herramienta: la herramienta solo dice **tipo** y **nivel**.
+
+### Reglas
+
+- **Equipar:** la herramienta en uso es el item de la ranura seleccionada (teclas 1–6 o rueda). No hay otro estado: `PlayerInventory.SelectedSlot` ya está en red y todas las instancias leen lo mismo.
+- **Herramienta correcta:** su tipo es el `RequiredTool` del nodo y su nivel es igual o mayor que `MinToolTier`. Da `AmountPerHit`.
+- **Herramienta equivocada:** cuenta como a mano. Árbol con pico: 1 de madera. Roca con hacha: "Necesitas Pico de madera".
+- **Nivel insuficiente:** cuenta como a mano. Hoy todos los nodos piden nivel 1; probado subiendo en memoria el árbol a nivel 2 (hacha de madera: 1 por golpe).
+- **No son armas:** con una herramienta seleccionada el clic va siempre a la recolección, aunque haya un eco delante. Golpea el nodo al alcance o da un golpe al aire, y **no daña a los ecos**. Ver [[Combate#Qué hace cada clic]].
+- **Un clic, un golpe:** el clic lo sigue leyendo solo `PlayerCombat`, que se lo pasa a `PlayerGatherer`. La cadencia es la de la recolección (`hitCooldown`, 0,5 s).
+- **Alma:** no recolecta y no lleva la herramienta visible.
+- **Aviso "Necesitas…":** nombra el item de la herramienta que pide el nodo (tipo y nivel mínimo). Si ese nivel aún no existe, dice el nombre genérico ("pico").
+
+### Niveles
+
+- Nivel **1 madera**, **2 metal**, **3 cristal**. El nivel es un dato de `ToolData` (`tier`); el código ya lo compara con `MinToolTier`.
+- Solo existen las tres de madera. Metal y cristal son de F3-12: bastará con añadir sus items (ids 110–112 y 120–122, ver [[Items]]), sus `ToolData` en `ToolsBuilder` y subir `MinToolTier` en los nodos de las zonas 2 y 3.
+
+### Datos
+
+- `ToolData` (`Assets/_Game/Data/Tools/HachaMadera_Tool.asset`, `PicoMadera_Tool.asset` y `RedMadera_Tool.asset`): item, tipo, nivel, velocidad del clip de golpe (`attackSpeed`, 1), modelo y ajuste en la mano.
+- `ToolData` y `WeaponData` heredan de `EquippableData` (item, `attackSpeed`, `visualPrefab`, `holdPosition`, `holdEuler`): lo que se lleva en la mano.
+- `GatheringConfig.tools` lista las herramientas que existen. Un item es una herramienta si su id está ahí.
+- **Herramientas iniciales provisionales** (hasta el crafteo, F2-08): cada jugador aparece con hacha, pico y red en las teclas 2, 3 y 4 (el remo-garrote va en la 1). Se apaga con `GatheringConfig.giveStarterTools`; la lista y la primera ranura son `starterTools` y `starterToolsFirstSlot`. El host las da una sola vez por jugador (`PlayerTools.StarterToolsGiven`, en red), así que no se duplican al reaparecer.
+
+### En la mano
+
+- `PlayerWeaponVisual` cuelga del `Hand_R_Socket` el arma o la herramienta de la ranura seleccionada, en todas las instancias, y la cambia al cambiar de ranura.
+- El golpe usa el clip `Attack` del [[Guardafaro]] (no hay clip propio de talar o picar). Lo dispara `PlayerGatherer.OnSwing` en todas las instancias, a la velocidad de `ToolData.attackSpeed`.
+- Los modelos son **placeholders** hechos por código (`ArtSource/Tools/ToolsVisualBuilder.cs`), con el material y la paleta de las armas: `Assets/_Game/Prefabs/Tools/Hacha_Visual.prefab` (120 triángulos), `Pico_Visual.prefab` (132) y `Red_Visual.prefab` (240). Origen en la empuñadura, +Z hacia la punta y el filo hacia −Y; hijo `Tip` en la zona de golpe. Los sustituirá @personajes con los mismos nombres de prefab.
+
+### Para la HUD, el crafteo y el audio
+
+- **HUD (F2-10):** `PlayerTools.SelectedTool` y `OnSelectedToolChanged` (herramienta seleccionada), `PlayerWeaponVisual.OnShownItemChanged` (lo que se ve en la mano), `GatheringConfig.RequiredToolName(tipo, nivel)` (texto de "Necesitas…") y `PlayerGatherer.OnGatherResult`.
+- **Crafteo (F2-08):** las recetas dan los items 100, 101 y 102. Después, apagar `giveStarterTools`.
+- **Audio (@audio):** `PlayerGatherer.OnSwing` (golpe al aire o al nodo; la herramienta es `PlayerTools.SelectedTool`), `ResourceNodeNetState.NodeHit` (golpe válido en el nodo) y `PlayerAnimator.OnAttackImpact` (momento del impacto del clip).
+
+### Pruebas (2026-11-10)
+
+**Sin conexión** (`StartOfflineTest`), con clics por el input de red (`Press`):
+
+- Árbol con hacha: 3 golpes, +6 de madera y agotado. El cuarto clic no encuentra nodo.
+- Roca con pico: 4 golpes, +8 de piedra y agotada.
+- Roca con hacha y roca a mano: "Necesitas Pico de madera".
+- Árbol con pico y árbol a mano: +1 de madera.
+- Árbol con hacha y el nodo subido a nivel 2 en memoria: +1 de madera.
+- Restos con red, nadando: 2 golpes, +4 de madera y agotados. Con el remo-garrote en la mano: +1 (a mano, como antes).
+- Hacha, eco delante y árbol delante: recolecta (+2) y el eco sigue con 30 de vida. Sin árbol: golpe al aire y el eco no pierde vida.
+- Remo-garrote, eco delante y árbol delante: ataca (30 → 18) y no recolecta.
+- Alma: golpe rechazado y sin herramienta visible. Al reaparecer sigue con una sola hacha, un pico y una red.
+
+**En red** (MPPM, escenario DosJugadores, anfitrión + clon):
+
+- Los dos jugadores aparecen con remo-garrote, hacha, pico y red en las teclas 1 a 4.
+- El clon recolecta con su input y el anfitrión lo aplica: árbol con hacha +6, roca con pico +8, restos con red (nadando) +4. Roca con hacha: el clon recibe "Necesitas Pico de madera".
+- Cada instancia ve la herramienta en la mano del otro jugador y la cambia al cambiar de ranura (hacha, pico, red).
+- El golpe del clon llega al anfitrión como `OnSwing` de su proxy (animación de golpe).
+- Clon con hacha y un eco delante: no ataca (el eco sigue con 30). Con el remo-garrote: 30 → 18.
+- Alma de los dos jugadores: no recolectan y la herramienta deja de verse en las dos instancias. Al reaparecer, cada uno conserva una sola de cada.
+
+**Sin probar:** el clic real de ratón y las teclas 1–6 (las pruebas usan `Press` y `Select`, que pasan por el mismo input y la misma petición al host), que el clon vea animarse el golpe del anfitrión (usa el mismo `SwingCount` en red que en F2-06) y un jugador que se une a mitad de partida.
+
 ## Archivos
 
 - **Scripts:** `Assets/_Game/Scripts/World/ResourceNodes/`.
@@ -219,10 +301,13 @@ Con MPPM, al clon es mejor mandarle órdenes con `SendToClones` que con `script 
   - `ResourceNodeNetState`: el estado de red de los nodos.
   - `PlayerGatherer`: el golpe.
   - `GatherResult`: los resultados, `GatherNotice`, `IGatherToolProvider` y `GatherRules`.
+  - `PlayerTools` (F2-07): la herramienta de la ranura seleccionada (`IGatherToolProvider`) y las herramientas iniciales.
+  - `ToolData` (F2-07): tipo y nivel de cada herramienta. Su base `EquippableData` está en `Assets/_Game/Scripts/Items/`.
   - `ResourceNodeHitFeedback`: la sacudida.
   - `PlayerGatherDebugView`: el aviso OnGUI.
   - `GatheringConfig` y `GatherDebug`.
   - Builder: `ArtSource/Gameplay/Gathering/GatheringBuilder.cs`, que pone el estado en Mar. El jugador lo monta `PlayerBuilder`.
+  - Herramientas (F2-07): `ArtSource/Tools/ToolsVisualBuilder.cs` (modelos) y `ArtSource/Gameplay/Gathering/ToolsBuilder.cs` (`ToolData` y `GatheringConfig`). Orden: `ItemsBuilder` → `ToolsVisualBuilder` → `CombatBuilder` → `ToolsBuilder` → `PlayerBuilder`.
 - **`ToolType`:** `Assets/_Game/Scripts/Items/ToolType.cs`.
 - **Arte:** `Assets/_Game/Art/Environment/ResourceNodes/` (materiales `M_Nodo_*` y mallas `Meshes/Nodo_*`). Reutiliza `M_Isla_Tronco`, `M_Isla_Palmera` y `M_Isla_Roca`.
 - **Builder:** `ArtSource/Environment/ResourceNodes/ResourceNodesBuilder.cs`. Es idempotente y va después de `IslandFieldBuilder`.
@@ -233,5 +318,8 @@ Con MPPM, al clon es mejor mandarle órdenes con `SendToClones` que con `script 
 - **Fibra:** plantas y algas (GDD §2) no entran en esta tarea. Se añaden con otro `ResourceNodeData` y otro prefab en el layout.
 - **Arte definitivo:** sustituir los placeholders por modelos de un pack (F0-07) como variantes de prefab.
 - **Zonas 2 y 3:** chatarra de metal en naufragios y cristal.
+- **Herramientas de metal y cristal (F3-12):** ver [[#Niveles]]. Falta decidir qué mejoran además de abrir nodos nuevos (más cantidad o golpes más rápidos).
+- **Medusas luminosas con la red** ([[GDD]] §2): cuando existan.
+- **Modelos definitivos** de hacha, pico y red (@personajes).
 
 ← [[00 Inicio]] · [[GDD]] · [[Items]] · [[Islas procedurales]] · [[style]]

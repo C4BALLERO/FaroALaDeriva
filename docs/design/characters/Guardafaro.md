@@ -187,6 +187,7 @@ La zancada de caminar es de ±20° para que las piernas no atraviesen el bajo de
   - `Assets/_Game/Prefabs/Weapons/RemoGarrote_Visual.prefab`: remo-garrote de 1,05 m y 148 triángulos. La pala es ancha y plana y golpea con la cara.
   - `Assets/_Game/Prefabs/Weapons/Arpon_Visual.prefab`: arpón de 1,75 m y 142 triángulos, con punta de hierro con aletas, ligadura de cuerda y regatón de latón.
   - Los dos tienen un hijo `Tip` en la zona de golpe, solo para efectos.
+  - **Herramientas (F2-07, provisionales, pendientes de @personajes):** `Assets/_Game/Prefabs/Tools/Hacha_Visual.prefab`, `Pico_Visual.prefab` y `Red_Visual.prefab`, hechos por `ArtSource/Tools/ToolsVisualBuilder.cs` con el mismo material. Misma convención, con el lado que golpea (filo, punta larga, bolsa de la red) hacia −Y. Ver [[Nodos de recursos#Herramientas (F2-07)]].
 
 ### Código (lado del jugador en red)
 

@@ -21,6 +21,12 @@ namespace FaroALaDeriva.Gathering
     //   FaroALaDeriva.Gathering.GatherDebug.Press()                // jugador local: golpe por el input de red real
     //   FaroALaDeriva.Gathering.GatherDebug.SetSeed(777)           // host: cambia la semilla de islas
     //   FaroALaDeriva.Gathering.GatherDebug.SendToClones("Press")  // editor MPPM: lo ejecuta cada clon
+    // F2-07 (herramientas):
+    //   FaroALaDeriva.Gathering.GatherDebug.Tools()                // cualquier instancia: herramienta de cada jugador
+    //   FaroALaDeriva.Gathering.GatherDebug.GiveTools()            // host: hacha, pico y red al jugador local
+    //   FaroALaDeriva.Gathering.GatherDebug.GiveTools(2)           // host: al jugador con PlayerId 2
+    //   FaroALaDeriva.Gathering.GatherDebug.Select(1)              // jugador local: ranura 1 (tecla 2)
+    //   FaroALaDeriva.Gathering.GatherDebug.SendToClones("Select", 2) // el clon elige la ranura 2; también "Tools"
     // playerId = PlayerRef.PlayerId del dueño; -1 = jugador local de esta instancia.
     public static class GatherDebug
     {
@@ -154,6 +160,53 @@ namespace FaroALaDeriva.Gathering
             return $"{result}. {Inventory(gatherer)}";
         }
 
+        // ---------- Herramientas (F2-07) ----------
+
+        // Herramienta seleccionada de cada jugador (estado de red) e inventario, en esta instancia.
+        public static string Tools()
+        {
+            var sb = new StringBuilder();
+            foreach (var inventory in PlayerInventory.All)
+            {
+                if (inventory == null || !inventory.IsReady) continue;
+                var tools = inventory.GetComponent<PlayerTools>();
+                var gatherer = inventory.GetComponent<PlayerGatherer>();
+                if (tools == null || gatherer == null) continue;
+                var peer = inventory.Runner != null ? (inventory.Runner.IsServer ? "Host" : "Client") : "-";
+                gatherer.GetEquippedTool(out var type, out var tier);
+                var selected = tools.SelectedTool;
+                sb.AppendLine($"[{peer}] {inventory.Object.InputAuthority} sel={inventory.SelectedSlot} " +
+                              $"herramienta={(selected != null ? selected.DisplayName : "-")} ({type}, nivel {tier}) " +
+                              $"golpes={gatherer.SwingCount} {inventory.Describe()}");
+            }
+            return sb.Length > 0 ? sb.ToString() : "sin jugadores con PlayerTools";
+        }
+
+        // Host: da todas las herramientas de GatheringConfig.tools que el jugador no tenga (donde quepan).
+        public static string GiveTools(int playerId = -1)
+        {
+            var gatherer = Find(playerId);
+            if (gatherer == null) return NotFound(playerId);
+            if (!gatherer.HasStateAuthority) return "GiveTools solo en el host";
+            var tools = gatherer.GetComponent<PlayerTools>();
+            if (tools == null || tools.Config == null) return "sin PlayerTools o sin GatheringConfig";
+            var sb = new StringBuilder();
+            foreach (var tool in tools.Config.tools)
+            {
+                if (tool == null) continue;
+                sb.Append($"{tool.DisplayName}: {(tools.GiveTool(tool, -1) ? "dado" : "ya lo tiene o no cabe")}. ");
+            }
+            return sb.Append(Inventory(gatherer)).ToString();
+        }
+
+        // Jugador local: elige una ranura de la barra rápida (0 = tecla 1). Pasa por el host.
+        public static string Select(int slot)
+        {
+            var inventory = PlayerInventory.Local;
+            if (inventory == null) return NotFound(-1);
+            return inventory.RequestSelectSlot(slot) ? $"pedido seleccionar {slot}" : "rechazado al pedir";
+        }
+
         // ---------- Jugador local (pasa por el input de red) ----------
 
         public static string Press()
@@ -212,7 +265,7 @@ namespace FaroALaDeriva.Gathering
         private static readonly ConcurrentQueue<GatherDebugMppmCommand> s_mppmQueue =
             new ConcurrentQueue<GatherDebugMppmCommand>();
 
-        // Editor principal: manda una orden (Press, Dump, Last) al jugador local de cada clon.
+        // Editor principal: manda una orden (Press, Dump, Last, Tools, Select) al jugador local de cada clon.
         public static string SendToClones(string command, int a = 0)
         {
             if (FusionMppm.Status != FusionMppmStatus.MainInstance || FusionMppm.MainEditor == null)
@@ -236,6 +289,8 @@ namespace FaroALaDeriva.Gathering
                     case "Press": result = Press(); break;
                     case "Dump": result = Dump(); break;
                     case "Last": result = Last(); break;
+                    case "Tools": result = Tools(); break;
+                    case "Select": result = Select(command.A); break;
                     default: result = "orden desconocida"; break;
                 }
                 Debug.Log($"[GatherDebug][MPPM] {command.Command}({command.A}) -> {result}");

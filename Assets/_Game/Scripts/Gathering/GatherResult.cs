@@ -38,8 +38,8 @@ namespace FaroALaDeriva.Gathering
             $"{Result} nodo={NodeId} item={ItemId} +{Amount} perdidos={Lost} herramienta={Tool}";
     }
 
-    // Punto de extensión para F2-07: el componente de herramientas del jugador lo implementa y PlayerGatherer
-    // lo consulta en el host en cada golpe. Sin implementación = a mano (ToolType.None, nivel 0).
+    // Lo implementa el componente de herramientas del jugador (PlayerTools, F2-07) y PlayerGatherer lo consulta
+    // en el host en cada golpe. Sin implementación = a mano (ToolType.None, nivel 0).
     public interface IGatherToolProvider
     {
         // Herramienta equipada ahora (estado [Networked] del host). tier: 1 madera, 2 metal, 3 cristal.

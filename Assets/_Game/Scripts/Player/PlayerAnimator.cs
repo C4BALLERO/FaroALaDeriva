@@ -9,7 +9,8 @@ namespace FaroALaDeriva.Player
     // Alimenta el Animator del guardafaros en Render() desde el estado de red,
     // así anima igual el jugador local y los proxies remotos.
     // Nado: IsSwimming viene de PlayerMovement ([Networked]). Golpe: PlayAttack(), que disparan
-    // PlayerGatherer.OnSwing (SwingCount en red, velocidad 1) y PlayerCombat.OnAttack (AttackCount en red,
+    // PlayerGatherer.OnSwing (SwingCount en red; velocidad 1 a mano o ToolData.attackSpeed con herramienta,
+    // F2-07) y PlayerCombat.OnAttack (AttackCount en red,
     // velocidad WeaponData.attackSpeed). Cada clic sube solo uno de los dos contadores (PlayerCombat decide).
     [RequireComponent(typeof(PlayerMovement), typeof(PlayerVisual))]
     public class PlayerAnimator : NetworkBehaviour
@@ -37,6 +38,7 @@ namespace FaroALaDeriva.Player
         private PlayerVisual _visual;
         private PlayerGatherer _gatherer;
         private PlayerCombat _combat;
+        private PlayerTools _tools;
         private bool _wasGrounded = true;
         private Animator _paramsCheckedFor;
         private bool _hasSwimParam;
@@ -49,6 +51,7 @@ namespace FaroALaDeriva.Player
             _visual = GetComponent<PlayerVisual>();
             _gatherer = GetComponent<PlayerGatherer>();
             _combat = GetComponent<PlayerCombat>();
+            _tools = GetComponent<PlayerTools>();
         }
 
         public override void Spawned()
@@ -178,7 +181,9 @@ namespace FaroALaDeriva.Player
 
         private void HandleSwing()
         {
-            PlayAttack();
+            // Con herramienta en la mano, a la velocidad de su ToolData; a mano (o con arma que recolecta), 1.
+            var tool = _tools != null ? _tools.SelectedTool : null;
+            PlayAttack(tool != null ? tool.attackSpeed : 1f);
         }
 
         private void HandleWeaponAttack(WeaponData weapon)

@@ -12,6 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc9e7d280baa4c841bd43dafa9ed339e, type: 3}
   m_Name: GatheringConfig
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Gathering.GatheringConfig
+  tools:
+  - {fileID: 11400000, guid: 98fa5bf11384fd44fb9c3a2c55f7dc0d, type: 2}
+  - {fileID: 11400000, guid: 7c5cfe147a42db94998a1dbf0cb8896b, type: 2}
+  - {fileID: 11400000, guid: 7e5740fdcef4b5c43b6ea94d63ca1a05, type: 2}
+  giveStarterTools: 1
+  starterTools:
+  - {fileID: 11400000, guid: 98fa5bf11384fd44fb9c3a2c55f7dc0d, type: 2}
+  - {fileID: 11400000, guid: 7c5cfe147a42db94998a1dbf0cb8896b, type: 2}
+  - {fileID: 11400000, guid: 7e5740fdcef4b5c43b6ea94d63ca1a05, type: 2}
+  starterToolsFirstSlot: 1
   hitCooldown: 0.5
   reachHeight: 1
   facingAngle: 80

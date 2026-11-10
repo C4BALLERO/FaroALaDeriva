@@ -41,7 +41,7 @@ namespace FaroALaDeriva.Combat
                 var selected = combat.SelectedWeapon;
                 sb.AppendLine($"[{peer}] {combat.Object.InputAuthority} sel={inventory.SelectedSlot} " +
                               $"arma={(selected != null ? selected.DisplayName : "-")} golpes={combat.AttackCount} " +
-                              $"ultimaArma={combat.AttackItemId} visible={(visual != null && visual.ShownWeapon != null ? visual.ShownWeapon.DisplayName : "-")} " +
+                              $"ultimaArma={combat.AttackItemId} visible={(visual != null && visual.ShownItem != null ? visual.ShownItem.DisplayName : "-")} " +
                               $"alma={(life != null && life.IsSoul)} {inventory.Describe()}");
             }
             sb.Append(EnemyDebug.List());

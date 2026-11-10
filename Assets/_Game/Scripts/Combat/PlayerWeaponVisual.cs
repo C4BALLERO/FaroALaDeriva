@@ -1,25 +1,35 @@
 using System;
 using System.Collections.Generic;
+using FaroALaDeriva.Gathering;
 using FaroALaDeriva.Inventory;
+using FaroALaDeriva.Items;
 using FaroALaDeriva.Player;
 using Fusion;
 using UnityEngine;
 
 namespace FaroALaDeriva.Combat
 {
-    // Solo visual, en todas las instancias: cuelga del Hand_R_Socket del modelo el arma de la ranura seleccionada
-    // (inventario y SelectedSlot están en red, así que todos ven lo mismo). Oculta el arma como Alma
-    // (CombatConfig.hideWeaponAsSoul). Una instancia por arma, creada al primer uso y reutilizada (se activa/desactiva).
-    // Los modelos de arma no tienen lógica ni colliders: el daño lo decide PlayerCombat en el host.
+    // Solo visual, en todas las instancias: cuelga del Hand_R_Socket del modelo lo que haya en la ranura seleccionada
+    // si es equipable (EquippableData): un arma (CombatConfig.weapons, F3-07) o una herramienta
+    // (GatheringConfig.tools, F2-07). Inventario y SelectedSlot están en red, así que todos ven lo mismo.
+    // Lo oculta como Alma (CombatConfig.hideWeaponAsSoul). Una instancia por equipable, creada al primer uso y
+    // reutilizada (se activa/desactiva).
+    // Los modelos no tienen lógica ni colliders: el daño lo decide PlayerCombat y la recolección PlayerGatherer, en el host.
     [RequireComponent(typeof(PlayerInventory), typeof(PlayerVisual))]
     public class PlayerWeaponVisual : NetworkBehaviour
     {
         [SerializeField] private CombatConfig config;
+        [Tooltip("Lista de herramientas (F2-07). Sin él solo se ven las armas.")]
+        [SerializeField] private GatheringConfig gathering;
 
-        // Cambia el arma visible (null = ninguna). Para audio (desenfundar) o HUD.
+        // Cambia lo que se ve en la mano: arma, herramienta o null (nada). Para audio (desenfundar) o HUD.
+        public event Action<EquippableData> OnShownItemChanged;
+        // Igual, solo armas: null cuando se ve una herramienta o nada.
         public event Action<WeaponData> OnShownWeaponChanged;
 
-        public WeaponData ShownWeapon => _shown;
+        public EquippableData ShownItem => _shown;
+        public WeaponData ShownWeapon => _shown as WeaponData;
+        public ToolData ShownTool => _shown as ToolData;
         public Transform Socket => _socket;
 
         private PlayerInventory _inventory;
@@ -28,9 +38,9 @@ namespace FaroALaDeriva.Combat
         private GameObject _model;
         private Transform _socket;
         private bool _socketWarned;
-        private WeaponData _shown;
+        private EquippableData _shown;
         private GameObject _shownInstance;
-        private readonly Dictionary<WeaponData, GameObject> _instances = new Dictionary<WeaponData, GameObject>();
+        private readonly Dictionary<EquippableData, GameObject> _instances = new Dictionary<EquippableData, GameObject>();
 
         private void Awake()
         {
@@ -70,16 +80,17 @@ namespace FaroALaDeriva.Combat
                 }
             }
 
-            WeaponData wanted = null;
+            EquippableData wanted = null;
             var hidden = config.hideWeaponAsSoul && _life != null && _life.IsSoul;
             if (_socket != null && _inventory.IsReady && !hidden)
             {
-                config.TryGetWeapon(_inventory.SelectedStack.ItemId, out wanted);
+                wanted = FindEquippable(_inventory.SelectedStack.ItemId);
             }
             if (wanted == _shown && (_shown == null || _shownInstance != null))
             {
                 return;
             }
+            var previousWeapon = ShownWeapon;
             if (_shownInstance != null)
             {
                 _shownInstance.SetActive(false);
@@ -90,29 +101,47 @@ namespace FaroALaDeriva.Combat
             {
                 _shownInstance.SetActive(true);
             }
-            OnShownWeaponChanged?.Invoke(_shown);
+            OnShownItemChanged?.Invoke(_shown);
+            if (ShownWeapon != previousWeapon)
+            {
+                OnShownWeaponChanged?.Invoke(ShownWeapon);
+            }
         }
 
-        private GameObject GetInstance(WeaponData weapon)
+        // Arma o herramienta del item (null si no es equipable).
+        private EquippableData FindEquippable(ushort itemId)
         {
-            if (_instances.TryGetValue(weapon, out var instance) && instance != null)
+            if (config.TryGetWeapon(itemId, out var weapon))
+            {
+                return weapon;
+            }
+            if (gathering != null && gathering.TryGetTool(itemId, out var tool))
+            {
+                return tool;
+            }
+            return null;
+        }
+
+        private GameObject GetInstance(EquippableData equippable)
+        {
+            if (_instances.TryGetValue(equippable, out var instance) && instance != null)
             {
                 return instance;
             }
-            if (weapon.visualPrefab == null)
+            if (equippable.visualPrefab == null)
             {
                 return null;
             }
-            instance = Instantiate(weapon.visualPrefab, _socket, false);
-            instance.name = weapon.visualPrefab.name;
-            instance.transform.localPosition = weapon.holdPosition;
-            instance.transform.localRotation = Quaternion.Euler(weapon.holdEuler);
+            instance = Instantiate(equippable.visualPrefab, _socket, false);
+            instance.name = equippable.visualPrefab.name;
+            instance.transform.localPosition = equippable.holdPosition;
+            instance.transform.localRotation = Quaternion.Euler(equippable.holdEuler);
             // Solo visual: sin colisiones aunque el placeholder trajera alguna
             foreach (var collider in instance.GetComponentsInChildren<Collider>(true))
             {
                 collider.enabled = false;
             }
-            _instances[weapon] = instance;
+            _instances[equippable] = instance;
             return instance;
         }
 

@@ -26,6 +26,10 @@
 //   F3-07: Assets/_Game/Data/Combat/CombatConfig.asset (se conserva si existe; las armas las pone
 //          ArtSource/Gameplay/Combat/CombatBuilder.cs, que hay que ejecutar antes). El prefab lleva PlayerCombat
 //          (decide el clic: ataque o recolección), PlayerWeaponVisual (arma en Hand_R_Socket) y PlayerCombatDebugView.
+//   F2-07: el prefab lleva PlayerTools (herramienta de la ranura seleccionada; herramientas iniciales) y
+//          PlayerWeaponVisual recibe también GatheringConfig para ver las herramientas en la mano. Las herramientas
+//          las pone ArtSource/Gameplay/Gathering/ToolsBuilder.cs (ejecutar antes).
+//          Orden: ItemsBuilder -> ToolsVisualBuilder -> CombatBuilder -> ToolsBuilder -> este.
 // Idempotente: se puede volver a ejecutar tras MarBuilder (que reconstruye Mar.unity entera).
 // Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Player/PlayerBuilder.cs" --entry "PlayerBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
@@ -157,6 +161,15 @@ public static class PlayerBuilder
             AssetDatabase.CreateAsset(material, SoulMaterialPath);
             log.AppendLine("Guardafaro_Alma.mat creado");
         }
+        else if (SoulMaterialUpToDate(material, source, settings))
+        {
+            // Idempotente: si ya está bien no se toca ni se marca sucio (antes se reescribía en cada ejecución).
+            return material;
+        }
+        else
+        {
+            log.AppendLine("Guardafaro_Alma.mat actualizado (textura, tinte o emisión distintos de PlayerConfig)");
+        }
         material.shader = source.shader;
         material.SetTexture("_BaseMap", source.GetTexture("_BaseMap"));
         PlayerSoulVisual.ConfigureTransparent(material);
@@ -166,6 +179,51 @@ public static class PlayerBuilder
         material.SetColor("_EmissionColor", settings.soulEmission);
         EditorUtility.SetDirty(material);
         return material;
+    }
+
+    // La plantilla del Alma ya tiene lo que este builder le pondría (shader, textura, transparente, tinte y emisión).
+    // Se lee con SerializedObject y no con Material.GetTexture/GetFloat: en el editor esos getters hacen que URP
+    // valide el material en memoria (_ALPHAPREMULTIPLY_ON, _MainTex, _Color), lo marcan sucio y SaveAssets lo reescribe.
+    static bool SoulMaterialUpToDate(Material material, Material source, PlayerConfig settings)
+    {
+        var so = new SerializedObject(material);
+        var from = new SerializedObject(source);
+        if (so.FindProperty("m_Shader").objectReferenceValue != from.FindProperty("m_Shader").objectReferenceValue)
+            return false;
+        var baseMap = SavedProperty(so, "m_TexEnvs", "_BaseMap");
+        var sourceMap = SavedProperty(from, "m_TexEnvs", "_BaseMap");
+        var surface = SavedProperty(so, "m_Floats", "_Surface");
+        var zWrite = SavedProperty(so, "m_Floats", "_ZWrite");
+        var tint = SavedProperty(so, "m_Colors", "_BaseColor");
+        var emission = SavedProperty(so, "m_Colors", "_EmissionColor");
+        if (baseMap == null || sourceMap == null || surface == null || zWrite == null || tint == null || emission == null)
+            return false;
+        return baseMap.FindPropertyRelative("m_Texture").objectReferenceValue
+               == sourceMap.FindPropertyRelative("m_Texture").objectReferenceValue
+               && Mathf.Approximately(surface.floatValue, 1f)
+               && Mathf.Approximately(zWrite.floatValue, 0f)
+               && so.FindProperty("m_CustomRenderQueue").intValue == (int)UnityEngine.Rendering.RenderQueue.Transparent
+               && SameColor(tint.colorValue, settings.soulTint)
+               && SameColor(emission.colorValue, settings.soulEmission);
+    }
+
+    // Valor guardado de una propiedad del material (m_SavedProperties.<list>: pares nombre/valor). null si no está.
+    static SerializedProperty SavedProperty(SerializedObject material, string list, string name)
+    {
+        var entries = material.FindProperty("m_SavedProperties." + list);
+        for (var i = 0; entries != null && i < entries.arraySize; i++)
+        {
+            var entry = entries.GetArrayElementAtIndex(i);
+            if (entry.FindPropertyRelative("first").stringValue == name)
+                return entry.FindPropertyRelative("second");
+        }
+        return null;
+    }
+
+    static bool SameColor(Color a, Color b)
+    {
+        return Mathf.Abs(a.r - b.r) < 0.002f && Mathf.Abs(a.g - b.g) < 0.002f
+               && Mathf.Abs(a.b - b.b) < 0.002f && Mathf.Abs(a.a - b.a) < 0.002f;
     }
 
     // Blend tree de Locomotion: umbrales = velocidades reales y timeScale = real / clip.
@@ -330,6 +388,10 @@ public static class PlayerBuilder
             var gatherView = root.AddComponent<PlayerGatherDebugView>();
             SetRef(gatherView, "config", gatheringConfig);
 
+            // F2-07: herramienta equipada (ranura seleccionada) para PlayerGatherer y herramientas iniciales
+            var tools = root.AddComponent<PlayerTools>();
+            SetRef(tools, "config", gatheringConfig);
+
             // F3-07: combate cuerpo a cuerpo (único lector del clic: ataca con arma o pide recolectar) y su aviso
             var combat = root.AddComponent<PlayerCombat>();
             SetRef(combat, "config", combatConfig);
@@ -347,9 +409,11 @@ public static class PlayerBuilder
             var anim = root.AddComponent<PlayerAnimator>();
             SetRef(anim, "settings", settings);
 
-            // F3-07: arma de la ranura seleccionada colgada del Hand_R_Socket (visual local, todas las instancias)
+            // F3-07/F2-07: arma o herramienta de la ranura seleccionada colgada del Hand_R_Socket (visual local,
+            // todas las instancias)
             var weaponVisual = root.AddComponent<PlayerWeaponVisual>();
             SetRef(weaponVisual, "config", combatConfig);
+            SetRef(weaponVisual, "gathering", gatheringConfig);
 
             // F2-02: cuerpo de Alma (visual local) y cuenta atrás provisional del jugador local
             var soulVisual = root.AddComponent<PlayerSoulVisual>();

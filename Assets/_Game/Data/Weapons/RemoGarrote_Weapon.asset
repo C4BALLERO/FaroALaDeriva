@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: RemoGarrote_Weapon
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Combat.WeaponData
   item: {fileID: 11400000, guid: 48368a87c0870944e9f29b79345e78b5, type: 2}
+  attackSpeed: 1.2
+  visualPrefab: {fileID: 8980712548363923235, guid: 163955adbfa37574e9a49b5503627ef4, type: 3}
+  holdPosition: {x: 0, y: 0, z: 0}
+  holdEuler: {x: 0, y: 0, z: 0}
   damage: 12
   beamDamageMultiplier: 2
   maxTargets: 3
   range: 1.8
   arcDegrees: 100
   cooldown: 0.6
-  attackSpeed: 1.2
   knockbackSpeed: 4
   stunSeconds: 0
   gathersByHand: 1
-  visualPrefab: {fileID: 8980712548363923235, guid: 163955adbfa37574e9a49b5503627ef4, type: 3}
-  holdPosition: {x: 0, y: 0, z: 0}
-  holdEuler: {x: 0, y: 0, z: 0}

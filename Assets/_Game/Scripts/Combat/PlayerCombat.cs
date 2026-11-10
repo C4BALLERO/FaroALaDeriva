@@ -15,7 +15,8 @@ namespace FaroALaDeriva.Combat
     //
     // Clic izquierdo (PlayerButton.Gather, WasPressed por tick): este componente es el único que lo lee
     // (IPrimaryActionRouter) y decide, en el host, qué hace cada clic:
-    //   - Sin arma seleccionada en la barra rápida (mano, recurso): recolecta como siempre (PlayerGatherer).
+    //   - Sin arma seleccionada en la barra rápida (mano, recurso o herramienta): recolecta (PlayerGatherer).
+    //     Una herramienta (hacha, pico, red; F2-07) no es un arma: su clic nunca ataca ni daña a los ecos.
     //   - Con arma: ataca. Si el arma recolecta a mano (WeaponData.gathersByHand), no hay ningún eco cerca delante
     //     y hay un nodo al alcance, recolecta a mano en su lugar. Nunca las dos cosas: un clic, un golpe, una animación.
     //

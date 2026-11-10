@@ -41,14 +41,14 @@ Arma inicial **provisional** (hasta el crafteo, F2-08): cada jugador aparece con
 
 Un solo componente lee el clic: `PlayerCombat`. Decide en el host y hace **una sola cosa por clic** (un golpe, una animación):
 
-1. **Sin arma** en la ranura seleccionada (mano vacía o un recurso): recolecta como antes ([[Nodos de recursos]], F2-06).
+1. **Sin arma** en la ranura seleccionada (mano vacía, un recurso o una herramienta): recolecta ([[Nodos de recursos]], F2-06 y F2-07).
 2. **Con arma:**
    - Si hay un eco vivo cerca delante (alcance del arma + 1,5 m, arco del arma + 40°): **ataca**.
    - Si no hay ecos cerca y hay un nodo de recurso al alcance: **recolecta a mano**. Así no hace falta cambiar de ranura para recoger madera.
    - Si no hay ni eco ni nodo: **ataca al aire**.
 3. Mientras corre la cadencia del arma o la de recolección, los clics se ignoran.
 
-Con las herramientas (F2-07) la regla sigue igual: una herramienta no es un arma, así que su clic va a la recolección.
+**Herramientas (F2-07):** hacha, pico y red no son armas. Con una herramienta seleccionada el clic va siempre a la recolección (`PlayerGatherer`), aunque haya un eco delante: golpea el nodo que tenga al alcance o, si no hay ninguno, da un golpe al aire. **No hace daño a los ecos.** Para pelear hay que cambiar a la ranura del arma. Probado sin conexión y en red: con el hacha y un eco delante el eco no pierde vida; con el remo-garrote, 30 → 18. Detalle en [[Nodos de recursos#Herramientas (F2-07)]].
 
 ## Flujo en red
 
@@ -63,7 +63,7 @@ Todo el golpe lo simula el **host**. El cliente no lo predice.
 5. Cada eco golpeado sube su `HitCount` y destella en todas las instancias (`EnemyVisual`, ya existía).
 6. El host avisa del resultado solo al jugador que golpeó (RPC). Lo usan el aviso de depuración y, más adelante, la HUD.
 
-El **arma visible** la decide cada instancia: lee la ranura seleccionada (en red) y cuelga el modelo del arma del `Hand_R_Socket`.
+El **arma visible** la decide cada instancia: lee la ranura seleccionada (en red) y cuelga el modelo del arma del `Hand_R_Socket`. Desde F2-07 `PlayerWeaponVisual` hace lo mismo con las herramientas: armas (`WeaponData`) y herramientas (`ToolData`) comparten la base `EquippableData` (item, velocidad del clip, modelo y ajuste en la mano).
 
 ## Reglas
 
@@ -148,9 +148,9 @@ Durante la prueba el clon perdió la conexión con Photon Cloud ("Game does not 
 
 ## Pendiente
 
-- **F2-07 (herramientas):** las herramientas no son armas, así que su clic va a `PlayerGatherer`. Implementar `IGatherToolProvider` leyendo la ranura seleccionada.
+- **F2-07 (herramientas):** hecho. `PlayerTools` implementa `IGatherToolProvider` leyendo la ranura seleccionada; el clic con herramienta va a `PlayerGatherer`.
 - **F2-08 (crafteo):** recetas del remo-garrote y del arpón. Después, apagar `giveStarterWeapon`.
-- **F2-10 (HUD):** escuchar `PlayerCombat.OnAttackResult` (daño hecho) y `PlayerWeaponVisual.OnShownWeaponChanged`. Quitar el aviso OnGUI.
+- **F2-10 (HUD):** escuchar `PlayerCombat.OnAttackResult` (daño hecho) y `PlayerWeaponVisual.OnShownItemChanged` (arma o herramienta en la mano; `OnShownWeaponChanged` avisa solo de armas). Quitar el aviso OnGUI.
 - **F3-01 (haz):** implementar `ILightBeam.Contains` en el haz y registrarlo con `LightBeamQuery.Register`. El ×2 ya funciona.
 - **Audio (@audio):** `PlayerCombat.OnAttack(arma)` al empezar el golpe, `PlayerAnimator.OnAttackImpact` en el impacto del clip y `EnemyBrain.HitCount` para el golpe recibido.
 - El golpe no se predice en el cliente: el clon ve su animación con un retraso de ida y vuelta.

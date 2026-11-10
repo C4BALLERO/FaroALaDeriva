@@ -14,7 +14,8 @@ namespace FaroALaDeriva.Gathering
     // Autoridad: solo el host elige el nodo y valida (Alma, alcance, frente, nado, herramienta, inventario);
     // el cliente no predice el golpe. El resultado vuelve al que golpeó por RPC (OnGatherResult) y el nodo
     // se sacude en todas las instancias por ResourceNodeNetState (HitCount).
-    // Herramienta: IGatherToolProvider del mismo objeto (F2-07). Sin él, siempre a mano (ToolType.None).
+    // Herramienta: IGatherToolProvider del mismo objeto (PlayerTools, F2-07): el item de la ranura seleccionada.
+    // Sin proveedor o sin herramienta seleccionada, a mano (ToolType.None).
     // Inventario lleno: si no cabe ni una unidad, el golpe no cuenta; si cabe una parte, se da lo que cabe y el
     // resto se pierde (no hay objetos de suelo).
     // F3-07: si el jugador tiene un IPrimaryActionRouter (PlayerCombat), este componente no lee el botón: el router
@@ -27,7 +28,7 @@ namespace FaroALaDeriva.Gathering
         [Networked] private NetworkButtons PreviousButtons { get; set; }
         // Cadencia: mientras corre, los golpes se ignoran.
         [Networked] private TickTimer Cooldown { get; set; }
-        // Golpes intentados (con o sin nodo): para la animación del golpe de F2-07 y el audio, en todas las instancias.
+        // Golpes intentados (con o sin nodo): para la animación del golpe y el audio, en todas las instancias.
         [Networked] public int SwingCount { get; private set; }
 
         // Visual/audio. OnSwing: en todas las instancias (Render). OnGatherResult: solo en el jugador que golpeó.
@@ -135,7 +136,7 @@ namespace FaroALaDeriva.Gathering
             return HasStateAuthority && state != null && state.IsReadyForHits && FindTarget(state, viewYaw, true) != null;
         }
 
-        // Herramienta equipada (punto de extensión de F2-07). Hoy: a mano.
+        // Herramienta equipada según el proveedor (PlayerTools). Sin proveedor: a mano.
         public void GetEquippedTool(out ToolType tool, out int tier)
         {
             if (_toolProvider != null)

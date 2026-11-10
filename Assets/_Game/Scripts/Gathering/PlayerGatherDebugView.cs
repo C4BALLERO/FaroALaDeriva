@@ -1,5 +1,5 @@
 using FaroALaDeriva.Inventory;
-using FaroALaDeriva.Items;
+using FaroALaDeriva.World.ResourceNodes;
 using UnityEngine;
 
 namespace FaroALaDeriva.Gathering
@@ -60,7 +60,7 @@ namespace FaroALaDeriva.Gathering
                     _color = GoodColor;
                     break;
                 case GatherResult.NeedTool:
-                    _text = $"Necesitas {ToolName(notice.Tool)}";
+                    _text = $"Necesitas {ToolName(notice)}";
                     _color = BadColor;
                     break;
                 case GatherResult.InventoryFull:
@@ -74,16 +74,16 @@ namespace FaroALaDeriva.Gathering
             _hideAt = Time.unscaledTime + (config != null ? config.noticeSeconds : 1.6f);
         }
 
-        // Nombres provisionales: los definitivos llegan con los items de herramienta (F2-07) y la HUD (F2-10).
-        private static string ToolName(ToolType tool)
+        // Nombre del item de la herramienta que pide el nodo ("Pico de madera"): la de su tipo con el nivel mínimo
+        // del nodo (GatheringConfig.tools). Si ese nivel aún no existe, el nombre genérico del tipo ("pico").
+        private string ToolName(GatherNotice notice)
         {
-            switch (tool)
+            var minTier = ToolData.MinTier;
+            if (ResourceNodeRegistry.TryGet(notice.NodeId, out var node) && node.Data != null)
             {
-                case ToolType.Axe: return "hacha";
-                case ToolType.Pickaxe: return "pico";
-                case ToolType.Net: return "red";
-                default: return "herramienta";
+                minTier = node.Data.MinToolTier;
             }
+            return config != null ? config.RequiredToolName(notice.Tool, minTier) : GatheringConfig.TypeName(notice.Tool);
         }
 
         private void OnGUI()
