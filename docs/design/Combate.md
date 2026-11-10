@@ -97,8 +97,9 @@ Aviso en pantalla del daño hecho (OnGUI, provisional hasta la HUD de F2-10): `C
 
 ## Pruebas
 
-> [!warning] Captura pendiente
-> Falta `combate-remo.png` (remo-garrote en la mano golpeando a una Chispa Gris). El editor se cerró antes de poder hacerla. Cuando exista en `adjuntos/`, sustituir este aviso por `![[combate-remo.png]]`.
+![[combate-remo.png]]
+
+*Partida en red (MPPM): el anfitrión (rojo) golpea a una Chispa Gris con el remo-garrote; el clon (verde) lleva el suyo en la mano.*
 
 **Sin conexión** (`StartOfflineTest`, 2026-11-08), con ecos aturdidos y colocados con `Place`:
 
@@ -115,12 +116,21 @@ Aviso en pantalla del daño hecho (OnGUI, provisional hasta la HUD de F2-10): `C
 - Con remo, sin ecos cerca y con árbol delante: recolecta a mano, un solo golpe.
 - Con remo, eco delante y árbol delante: ataca y no recolecta.
 
-**Pendiente de probar:**
+**En red** (MPPM, escenario DosJugadores, anfitrión + clon, 2026-11-10):
 
-- Doble clic dentro de la cadencia (la prueba por CLI no pudo separar las pulsaciones menos de 0,5 s).
-- Alma: no ataca y no lleva el arma visible.
-- Al reaparecer tras morir no se duplica el arma inicial.
-- **En red** (MPPM, escenario DosJugadores): el clon ataca y el host aplica el daño; el clon ve el golpe y el arma del host; el Alma del clon no ataca.
+- Arma inicial: los dos jugadores aparecen con un remo-garrote en la tecla 1, y cada instancia ve el arma en la mano del otro.
+- Cadencia: dos clics separados 0,48 s cuentan como un solo golpe; el siguiente clic, pasada la cadencia, es el segundo.
+- El clon ataca y el anfitrión aplica el daño: la Chispa Gris baja 30 → 18 → 6 y muere al tercer golpe. Vida y muerte se ven igual en las dos instancias.
+- Animación: cada golpe del anfitrión se anima en el clon y cada golpe del clon en el anfitrión, a la velocidad del arma (×1,2).
+- Sin fuego amigo: los dos jugadores se golpean de frente a 1 m y ninguno pierde vida.
+- Clon con remo, sin ecos cerca y con árbol delante: cada clic recolecta una vez (+1 madera) y no ataca. Con un eco delante, el clic ataca y no recolecta.
+- Alma (anfitrión y clon): el clic no ataca y el arma deja de verse en las dos instancias.
+- Al reaparecer, cada jugador sigue con un solo remo-garrote.
+- Al cambiar de ranura, el arma aparece y desaparece en las dos instancias.
+
+Durante la prueba el clon perdió la conexión con Photon Cloud ("Game does not exist", fallo de reconexión). La partida siguió por la conexión directa y las pruebas no se vieron afectadas. No es del combate: revisarlo en la prueba de red de F1-09.
+
+**Sin probar:** el arpón en red (usa el mismo código que el remo), atacar nadando y el clic real de ratón (las pruebas usan `Press`, que pasa por el mismo input de red).
 
 ## Archivos
 
