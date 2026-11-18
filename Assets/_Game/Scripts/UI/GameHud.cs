@@ -184,6 +184,7 @@ namespace FaroALaDeriva.UI
             _vitals.Tick();
             _hotbar.Tick();
             _notices.Tick();
+            _prompt.Tick();
             if (Mode == WindowMode.Inventory)
             {
                 _inventoryWindow.Tick();
@@ -241,6 +242,7 @@ namespace FaroALaDeriva.UI
             LighthouseState.OnFuelLow += HandleFuelLow;
             LighthouseState.OnLitChanged += HandleLitChanged;
             LighthouseState.OnIntegrityZero += HandleIntegrityZero;
+            OilLamp.OnLocalLoadResult += HandleLampResult;
             _root.RemoveFromClassList("hud-hidden");
             SetMode(WindowMode.None);
             // Si ya había algo abierto al engancharse (p. ej. tras recompilar), se refleja.
@@ -293,6 +295,7 @@ namespace FaroALaDeriva.UI
             LighthouseState.OnFuelLow -= HandleFuelLow;
             LighthouseState.OnLitChanged -= HandleLitChanged;
             LighthouseState.OnIntegrityZero -= HandleIntegrityZero;
+            OilLamp.OnLocalLoadResult -= HandleLampResult;
             _vitals.Unbind();
             _hotbar.Unbind();
             _prompt.Unbind();
@@ -547,6 +550,13 @@ namespace FaroALaDeriva.UI
         private void HandleIntegrityZero()
         {
             _notices.Push(texts.lighthouseCollapse, NoticeKind.Bad);
+        }
+
+        // Lámpara de aceite (F2-14): resultado de la carga, solo en la instancia del jugador que cargó.
+        private void HandleLampResult(LampLoadNotice notice)
+        {
+            var text = HudMessages.Lamp(texts, notice, out var kind);
+            _notices.Push(text, kind);
         }
 
         private void HandleStorageResult(StorageNotice notice)

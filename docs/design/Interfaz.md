@@ -54,6 +54,7 @@ Crea los assets de texto y config si faltan (si existen, los conserva), el `Pane
 - Combate: "-12 a un eco", "-24 a 2 ecos · abatido · luz ×2". Los golpes al aire no avisan; se apagan con `HudConfig.showCombatNotices`.
 - Crafteo: "+1 Hacha de madera", "Faltan ingredientes para…", "Inventario lleno: no cabe…", "Acércate a la mesa de trabajo"…
 - Cofre: "28 Madera al cofre", "+40 Metal del cofre", "62 recursos guardados", "(no cabía todo)", "El cofre está lleno", "Estás demasiado lejos del cofre"…
+- Lámpara de aceite (F2-14, solo al que carga): "+20 combustible (4 Aceite de Luz)", "No tienes Aceite de Luz", "El depósito está lleno", "Estás demasiado lejos de la lámpara", "Un Alma no puede cargar la lámpara". Textos en `UiTexts`, cabecera "Avisos: lámpara de aceite (F2-14)". El aviso `[E]` de la lámpara cambia con el aceite que llevas ("Cargar Aceite de Luz (6)"): `HudPrompt.Tick` lo refresca cada frame si cambia el texto. Ver [[Estado del faro]].
 
 **Iconos:** no hay iconos de items todavía. Cada ranura pinta `ItemData.PlaceholderColor` con la primera palabra del nombre ("Hacha", "Remo", "Aceite"). El texto sale claro u oscuro según el color de fondo. Si un `ItemData` tiene `Icon`, la ranura dibuja el icono y no el color.
 

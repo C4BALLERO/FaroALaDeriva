@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65bec89cce701ee428aba998a3749b1a, type: 3}
+  m_Name: OilLampConfig
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Lighthouse.OilLampConfig
+  oilItem: {fileID: 11400000, guid: 77a9c9e0a1fc8e040bcac3f102109ecd, type: 2}
+  interactRange: 2.2
+  hostRangeTolerance: 0.75
+  promptFormat: Cargar Aceite de Luz ({0})
+  promptFullFormat: "Dep\xF3sito lleno \xB7 Aceite de Luz ({0})"
+  oilColor: {r: 1, g: 0.788, b: 0.235, a: 1}
+  emissionFull: 2.8
+  emissionLow: 0.8
+  flickerAmount: 0.12
+  flickerSpeed: 7
+  visualLerpSpeed: 1.5
+  logLoads: 1

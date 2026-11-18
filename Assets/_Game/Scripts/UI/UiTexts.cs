@@ -131,6 +131,15 @@ namespace FaroALaDeriva.UI
         public string lighthouseRelit = "El faro vuelve a brillar";
         public string lighthouseCollapse = "El faro se derrumba";
 
+        [Header("Avisos: lámpara de aceite (F2-14)")]
+        [Tooltip("{0} = combustible añadido (redondeado), {1} = unidades de Aceite de Luz.")]
+        public string lampLoadedFormat = "+{0} combustible ({1} Aceite de Luz)";
+        public string lampNoOil = "No tienes Aceite de Luz";
+        public string lampFull = "El depósito está lleno";
+        public string lampTooFar = "Estás demasiado lejos de la lámpara";
+        public string lampSoul = "Un Alma no puede cargar la lámpara";
+        public string lampNotReady = "La lámpara no responde";
+
         // string.Format que no rompe la UI si alguien escribe mal un formato en el Inspector.
         public static string Format(string format, params object[] args)
         {

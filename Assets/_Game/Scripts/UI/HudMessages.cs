@@ -3,6 +3,7 @@ using FaroALaDeriva.Crafting;
 using FaroALaDeriva.Enemies;
 using FaroALaDeriva.Gathering;
 using FaroALaDeriva.Inventory;
+using FaroALaDeriva.Lighthouse;
 using FaroALaDeriva.Storage;
 using FaroALaDeriva.World.ResourceNodes;
 
@@ -132,6 +133,22 @@ namespace FaroALaDeriva.UI
             return notice.Lost > 0
                 ? UiTexts.Format(t.gatheredLostFormat, notice.Given, name, notice.Lost)
                 : UiTexts.Format(t.gatheredFormat, notice.Given, name);
+        }
+
+        // Carga de Aceite de Luz en la lámpara del faro (F2-14). Solo llega al jugador que cargó.
+        public static string Lamp(UiTexts t, LampLoadNotice notice, out NoticeKind kind)
+        {
+            kind = notice.Success ? NoticeKind.Good : NoticeKind.Bad;
+            switch (notice.Result)
+            {
+                case LampLoadResult.Loaded:
+                    return UiTexts.Format(t.lampLoadedFormat, UnityEngine.Mathf.RoundToInt(notice.FuelAdded), notice.Units);
+                case LampLoadResult.NoOil: return t.lampNoOil;
+                case LampLoadResult.Full: return t.lampFull;
+                case LampLoadResult.TooFar: return t.lampTooFar;
+                case LampLoadResult.Soul: return t.lampSoul;
+                default: return t.lampNotReady;
+            }
         }
 
         private static string ItemName(PlayerInventory inventory, ushort itemId) =>

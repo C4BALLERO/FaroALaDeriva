@@ -3,7 +3,7 @@ tipo: diseño
 fecha: 2026-11-18
 tarea: F2-13
 estado: vigente
-tags: [faro, combustible, integridad, red, ciclo, datos]
+tags: [faro, combustible, integridad, red, ciclo, datos, lampara]
 ---
 
 # Estado del faro
@@ -144,7 +144,7 @@ Asset: `Assets/_Game/Data/Lighthouse/LighthouseConfig.asset` (`LighthouseConfig`
 
 ## Qué usará cada tarea
 
-- **F2-14 (cargar aceite):** el jugador interactúa con la lámpara y el host quita N unidades de Aceite de Luz del inventario. Después llama a `HostAddFuel(N × FuelPerOilUnit)` y devuelve al inventario lo que no se aceptó. Para no gastar de más, cargar `min(N, OilUnitsToFill)`.
+- **F2-14 (cargar aceite, hecho):** ver [[#Cargar la lámpara (F2-14)]].
 - **F3-01 (haz):** encender o apagar la luz con `IsLit` y `OnLitChanged`. Se puede bajar la intensidad con `Fuel01` o `IsFuelLow`.
 - **F3-05 (Trepador):** `IDamageable.ApplyDamage(daño, new DamageSource(DamageKind.Enemy, Object, punto))`, o `HostDamageIntegrity`. Para elegir objetivo, `CanReceiveDamage`. El Bebedor de Luz (GDD) usará `HostConsumeFuel`.
 - **F3-09 (derrota):**
@@ -165,6 +165,128 @@ Asset: `Assets/_Game/Data/Lighthouse/LighthouseConfig.asset` (`LighthouseConfig`
 - **No reaparecen** (`IslandEnemySpawnConfig.respawnEnabled = false`) y la semilla de las islas no cambia entre días: ese aceite sale **una sola vez por partida**.
 - Una noche de la zona 1 gasta 10 unidades y el depósito empieza lleno (2 noches). Con lo de las islas se cubren unas 2 noches más de media (entre 1 y 5): **el aceite se acaba hacia la noche 4**.
 - Propuesta para F3-06/F5-11: que las islas recuperen sus Chispas cada amanecer (o activar `respawnEnabled` con `respawnDelay` ≈ un día, 480–900 s). Con 15 Chispas al día salen unas 22 unidades por ciclo frente a las 10 que gasta la noche. Cuando lleguen las oleadas (F3-06), las Chispas de noche también darán aceite y habrá que bajar `lootAmount` o el número de Chispas de las islas.
+
+## Cargar la lámpara (F2-14)
+
+La **lámpara de aceite** es el punto de carga del faro: con **E** pasa el Aceite de Luz del inventario al combustible. Ni el haz (F3-01) ni la luz de escena: solo la carga y un indicador mínimo.
+
+![[lampara-aceite.png]]
+
+**Ubicación.** Pegada a la base de la torre, en la cara de **45°** (entre P3 a 0° y P4 a 90°), mirando hacia fuera.
+
+- No tapa nada: la mesa está en 225°, el cofre en 315°, la rampa en 135° y la puerta en 180°. Los puntos de aparición más cercanos quedan a ~3 m.
+- Hijo de `Faro_Placeholder/Piso1_Base`: se balancea con el faro, y su RPC y su contador entran en el `NetworkObject` de escena del faro (como el cofre).
+- Prefab: `Assets/_Game/Prefabs/Lighthouse/LamparaAceite.prefab`. Depósito de hierro con aros de latón sobre un zócalo de piedra (0,9 × 0,6 m, 1,1 m sólido), boca de carga arriba, mirilla delante, linterna pequeña con la llama y un tubo que sube por la pared hacia la lámpara de arriba. `PuntoInteraccion` delante, a 0,9 m de alto. Un `BoxCollider` en la raíz.
+- Materiales en `Assets/_Game/Art/Lighthouse/Placeholder/`: `M_Lampara_Cristal`, `M_Lampara_Aceite` y `M_Lampara_Llama` (nuevos) y `M_Mesa_Hierro`, `M_Cofre_Laton` y `M_Faro_Piedra` (reutilizados).
+- Lo coloca `ArtSource/Gameplay/Lighthouse/LampBuilder.cs`. Es idempotente: borra la lámpara anterior y la vuelve a poner, sin tocar nada más. `LighthouseBuilder` rehace el faro: después de él, volver a ejecutar `CraftingBuilder`, `StorageBuilder`, `LighthouseStateBuilder` y este.
+
+**Controles.** Acércate a la lámpara: aparece **"[E] Cargar Aceite de Luz (N)"**, con N = el Aceite de Luz que llevas. Con el depósito lleno dice "Depósito lleno · Aceite de Luz (N)". Una pulsación de E carga **de una vez todo lo que cabe**. No hay "mantener E".
+
+**Reglas (las decide el host).** La pulsación viaja en el input de red. `PlayerInteractor` llama a `OilLamp.InteractHost` en el host en ese mismo tick. El host comprueba, en este orden:
+
+1. Que el jugador no es Alma (`PlayerLife.CanAct`).
+2. Que está al alcance: 2,2 m desde el pecho al punto de interacción, más 0,75 m de margen en el host (latencia y balanceo del faro).
+3. Que lleva Aceite de Luz.
+4. Que cabe algo (`LighthouseState.OilUnitsToFill` > 0).
+
+Si todo va bien, carga **n = mín(aceite del jugador, `OilUnitsToFill`)** unidades en el mismo tick: `PlayerInventory.TryRemove(5, n)` y `HostAddFuel(n × 5)`. Si el faro aceptara menos unidades enteras de las quitadas (no debería), las sobrantes vuelven al inventario.
+
+- **La última unidad puede sobrar en parte** (decisión de F2-13): con 97,3 de combustible cabe 1 unidad, se gasta entera y el depósito queda en 100. Con 99,995 (restos del consumo) ya cuenta como lleno.
+- Si el faro estaba apagado (combustible 0), cargar lo vuelve a encender (`OnHostRelit`, `OnLitChanged(true)`).
+- **Dos jugadores en el mismo tick:** el host los aplica uno detrás de otro. El segundo ve el combustible ya subido: nunca se pasa del máximo ni se pierde aceite.
+- Sin aceite, con el depósito lleno, lejos o como Alma: no cambia nada y avisa. Lejos o como Alma, además, la pulsación ni siquiera encuentra la lámpara.
+
+**Avisos** (solo en la pantalla del que carga; textos en `UiTexts`, ver [[Interfaz]]):
+
+| Resultado | Aviso |
+| --- | --- |
+| `Loaded` | "+20 combustible (4 Aceite de Luz)" (verde) |
+| `NoOil` | "No tienes Aceite de Luz" |
+| `Full` | "El depósito está lleno" |
+| `TooFar` | "Estás demasiado lejos de la lámpara" |
+| `Soul` | "Un Alma no puede cargar la lámpara" |
+
+"El faro vuelve a brillar" lo ven todos: ya lo daba `LighthouseState.OnLitChanged` (F2-13).
+
+**Indicador visual** (local, en `Render`; sin luz de escena):
+
+- La **mirilla** del depósito muestra el nivel de aceite: su escala vertical sigue `Fuel01` (color del Aceite de Luz `#FFC93C`, emisivo).
+- La **llama** de la linterna brilla mientras `IsLit`, más fuerte cuanto más combustible (emisión 0,8–2,8, con un parpadeo suave). Con el faro apagado, la llama desaparece.
+- La llama usa una copia propia de su material (hay una sola lámpara), sin `MaterialPropertyBlock` (style.md 2.3).
+
+**Código** (`Assets/_Game/Scripts/Lighthouse/`):
+
+| Archivo | Qué es |
+| --- | --- |
+| `OilLamp.cs` | `NetworkBehaviour` + `IInteractable`. Carga en el host (`HostLoad`), RPC dirigida con el resultado al que cargó, eventos e indicador |
+| `OilLampConfig.cs` | Datos: item que se carga, alcance, margen del host, textos del aviso [E], colores e intensidades del indicador, registro |
+| `LampLoadResult.cs` | `LampLoadResult` (resultado) y `LampLoadNotice` (aviso: unidades, combustible añadido y final) |
+| `OilLampDebug.cs` | Órdenes de depuración |
+
+Asset de datos: `Assets/_Game/Data/Lighthouse/OilLampConfig.asset`. El combustible por unidad sigue siendo `LighthouseConfig.fuelPerOilUnit` (5): un solo dato para todo el faro.
+
+| Dato | Valor |
+| --- | --- |
+| `oilItem` | Aceite de Luz (id 5) |
+| `interactRange` | 2,2 m |
+| `hostRangeTolerance` | 0,75 m |
+| `promptFormat` / `promptFullFormat` | "Cargar Aceite de Luz ({0})" / "Depósito lleno · Aceite de Luz ({0})" |
+| `oilColor`, `emissionFull`, `emissionLow` | `#FFC93C`, 2,8, 0,8 |
+| `flickerAmount`, `flickerSpeed`, `visualLerpSpeed` | 0,12, 7, 1,5 |
+| `logLoads` | Sí: el host escribe `[Lámpara][Host] …` con cada carga o rechazo |
+
+**Eventos:**
+
+| Evento | Dónde | Para qué |
+| --- | --- | --- |
+| `OilLamp.OnLocalLoadResult(LampLoadNotice)` | Solo en la instancia del que cargó (RPC dirigida del host) | Aviso de la HUD; sonido local de "verter" o de "no se puede" |
+| `OilLamp.OnOilLoaded(lámpara, unidades)` | Todas las instancias, en `Render` (`ChangeDetector` sobre un contador `[Networked]`) | Sonido y efecto del vertido que oyen todos |
+
+**Depuración:** `FaroALaDeriva.Lighthouse.OilLampDebug`, para `script eval`:
+
+| Orden | Dónde | Qué hace |
+| --- | --- | --- |
+| `Dump()` | Cualquiera | Lámpara, faro, aceite del jugador local, distancia, aviso [E] y último aviso |
+| `Last()` | Cualquiera | Último aviso recibido por el jugador local |
+| `PressInteract()` | Jugador local | Una pulsación de E por el input de red real |
+| `Prepare(aceite, combustible, jugador)` | Host | Deja al jugador con ese aceite exacto y el faro con ese combustible |
+| `GoToLamp(jugador, distancia)` | Host | Pone al jugador delante de la lámpara, mirándola |
+| `LoadAsPlayer(jugador)` | Host | Carga como si ese jugador pulsara E (sin mirar el frente; el resto de reglas, igual) |
+| `Race()` | Host | Todos los jugadores cargan en la misma llamada (mismo tick) |
+| `SendToClones("PressInteract")` | Editor MPPM | Lo ejecuta cada clon (`Dump`, `Last`, `PressInteract`, `LoadAsPlayer`, `Race`, `Prepare`, `GoToLamp`). En el clon, las órdenes de host se rechazan |
+
+`jugador` = `PlayerRef.PlayerId`; -1 = el jugador local.
+
+**Pruebas (2026-11-18).**
+
+Sin conexión (`StartOfflineTest`), con la E por el input de red:
+
+- 7 de aceite y combustible 80 (cabe 4): carga 4 en un solo tick, quedan 3 en el inventario, combustible 100, aviso "+20 combustible (4 Aceite de Luz)". El aviso [E] pasa de "Cargar Aceite de Luz (7)" a "Depósito lleno · Aceite de Luz (3)".
+- Depósito lleno: aviso "El depósito está lleno", inventario igual.
+- Sin aceite: aviso "No tienes Aceite de Luz", combustible igual.
+- 3 de aceite con 50: carga las 3, combustible 65.
+- Faro apagado (0) con 2 de aceite: carga 2, combustible 10 y la llama vuelve a verse. Eventos `OnHostRelit` y `OnLitChanged(True)`. Avisos "+10 combustible (2 Aceite de Luz)" y "El faro vuelve a brillar".
+- `OilUnitsToFill` (arreglado en F2-13): 80 → 4. 97,3 con 5 de aceite → carga 1, combustible 100. 99,995 → lleno, no carga.
+- Lejos: la E no encuentra la lámpara; `LoadAsPlayer` da `TooFar` y no cambia nada.
+- Alma: la E no encuentra la lámpara; `LoadAsPlayer` da `Soul`.
+
+En red (MPPM, escenario DosJugadores, anfitrión + clon):
+
+- El clon con 7 de aceite y combustible 80 pulsa E: carga 4. En el host y en el clon: combustible 100 y 3 de aceite en el inventario del clon. El aviso solo sale en el clon.
+- Clon con el depósito lleno, sin aceite, lejos y como Alma: mismo resultado que sin conexión, sin cambios.
+- Clon con el faro apagado: carga 2 y lo enciende. "El faro vuelve a brillar" sale en los dos; "+10 combustible…" solo en el clon.
+- Carrera (`Race`) con los dos al lado, 7 de aceite cada uno y combustible 60 (cabe 8): en el mismo tick el host carga 7 y el clon 1. Combustible 100, 8 unidades gastadas, al clon le quedan 6. Repetida con el depósito lleno: nada cambia.
+- **Flujo completo:** el clon fue a una isla y mató 2 Chispas Grises con el remo (+4 Aceite de Luz). Cayó como Alma (no pudo cargar), reapareció en el faro con el aceite, pulsó E y cargó las 4: combustible de 50 a 70 en las dos instancias. La vuelta a nado se cambió por un teletransporte (`GoToLamp`).
+
+**No probado:** pulsaciones reales de dos jugadores en el mismo tick (sí la lógica, con `Race`), mando, build, y entrar tarde (la lámpara solo guarda su contador de cargas; el combustible ya se probó en F2-13).
+
+**Notas para otras tareas:**
+
+- **F3-01 (haz):** la luz y el haz van arriba, en la lámpara de verdad; el tubo de este depósito sube hacia ella. Usar `IsLit` / `OnLitChanged` y `Fuel01`. La llama pequeña de este depósito es solo un indicador; se puede dejar o quitar.
+- **F2-15 (prueba de hito):** el ciclo ya se puede jugar entero: islas → Chispas → Aceite de Luz → E en la lámpara. Con `Prepare` y `GoToLamp` se monta cualquier caso.
+- **F3-09 (derrota):** cargar desde 0 dispara `OnHostRelit`, que es donde se detiene el daño de la Bruma.
+- **@audio:** `OnLocalLoadResult` (vertido o "no se puede", en el que carga) y `OnOilLoaded` (vertido que oyen todos, en la posición de la lámpara). El reencendido ya tiene `OnLitChanged`.
+- **@personajes:** el prefab es placeholder (primitivas). El modelo final debe conservar el hijo `PuntoInteraccion`, un pivote para el nivel de la mirilla (escala Y, pivote abajo) y un renderer para la llama, y asignarlos con `OilLamp.EditorSetup` o en el Inspector. El depósito sale azulado (`M_Mesa_Hierro`); le iría un hierro más oscuro.
 
 ## Depuración
 

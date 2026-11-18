@@ -57,6 +57,21 @@ namespace FaroALaDeriva.UI
 
         private void HandleChanged(IInteractable _) => Refresh();
 
+        // Cada frame: algunos avisos cambian sin cambiar de objetivo (F2-14: "Cargar Aceite de Luz (N)").
+        // Solo se toca la etiqueta si el texto cambió.
+        public void Tick()
+        {
+            if (_interactor == null || _suppressed || _interactor.LocalFocus != null)
+            {
+                return;
+            }
+            var target = _interactor.LocalTarget;
+            if (target != null && target.InteractPrompt != _text.text)
+            {
+                Refresh();
+            }
+        }
+
         private void Refresh()
         {
             string text = null;

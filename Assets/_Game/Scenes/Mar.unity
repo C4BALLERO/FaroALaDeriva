@@ -1283,6 +1283,7 @@ Transform:
   - {fileID: 1364705396}
   - {fileID: 1651872664}
   - {fileID: 1114562262}
+  - {fileID: 1339846341}
   m_Father: {fileID: 421782515}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &421782510
@@ -1388,6 +1389,7 @@ MonoBehaviour:
   - {fileID: 421782511}
   - {fileID: 421782517}
   - {fileID: 1114562261}
+  - {fileID: 1339846340}
   ForceRemoteRenderTimeframe: 0
 --- !u!4 &421782515
 Transform:
@@ -2680,6 +2682,79 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1339846339
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 399409893}
+    m_Modifications:
+    - target: {fileID: 1747729996459698093, guid: 46c7ec20eff878e4590a8f48c8b3fab6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.0647519
+      objectReference: {fileID: 0}
+    - target: {fileID: 1747729996459698093, guid: 46c7ec20eff878e4590a8f48c8b3fab6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1747729996459698093, guid: 46c7ec20eff878e4590a8f48c8b3fab6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2.0647514
+      objectReference: {fileID: 0}
+    - target: {fileID: 1747729996459698093, guid: 46c7ec20eff878e4590a8f48c8b3fab6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9238795
+      objectReference: {fileID: 0}
+    - target: {fileID: 1747729996459698093, guid: 46c7ec20eff878e4590a8f48c8b3fab6, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1747729996459698093, guid: 46c7ec20eff878e4590a8f48c8b3fab6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.38268346
+      objectReference: {fileID: 0}
+    - target: {fileID: 1747729996459698093, guid: 46c7ec20eff878e4590a8f48c8b3fab6, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1747729996459698093, guid: 46c7ec20eff878e4590a8f48c8b3fab6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1747729996459698093, guid: 46c7ec20eff878e4590a8f48c8b3fab6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1747729996459698093, guid: 46c7ec20eff878e4590a8f48c8b3fab6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4267252492633728359, guid: 46c7ec20eff878e4590a8f48c8b3fab6, type: 3}
+      propertyPath: m_Name
+      value: LamparaAceite
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 46c7ec20eff878e4590a8f48c8b3fab6, type: 3}
+--- !u!114 &1339846340 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4546839651097509331, guid: 46c7ec20eff878e4590a8f48c8b3fab6, type: 3}
+  m_PrefabInstance: {fileID: 1339846339}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3771b4a9aa632d04d9c526e1a70afe69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Lighthouse.OilLamp
+--- !u!4 &1339846341 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1747729996459698093, guid: 46c7ec20eff878e4590a8f48c8b3fab6, type: 3}
+  m_PrefabInstance: {fileID: 1339846339}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1341004795
 GameObject:
   m_ObjectHideFlags: 0
