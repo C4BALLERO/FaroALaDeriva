@@ -11,8 +11,8 @@ namespace FaroALaDeriva.Lighthouse
     }
 
     // Consulta "¿este punto está dentro de alguna luz?" para el combate (ecos: daño doble dentro del haz, GDD §5).
-    // Hoy no hay haz (F3-01): sin luces registradas siempre devuelve false. El haz se registra en Spawned
-    // (Register) y se quita en Despawned (Unregister); el combate no necesita cambiar.
+    // El haz del faro (LightBeam, F3-01) se registra mientras está activo (Register) y se quita al apagarse o en
+    // Despawned (Unregister). Sin luces registradas siempre devuelve false; el combate no necesita cambiar.
     public static class LightBeamQuery
     {
         private static readonly List<ILightBeam> Beams = new List<ILightBeam>();

@@ -145,7 +145,7 @@ Asset: `Assets/_Game/Data/Lighthouse/LighthouseConfig.asset` (`LighthouseConfig`
 ## Qué usará cada tarea
 
 - **F2-14 (cargar aceite, hecho):** ver [[#Cargar la lámpara (F2-14)]].
-- **F3-01 (haz):** encender o apagar la luz con `IsLit` y `OnLitChanged`. Se puede bajar la intensidad con `Fuel01` o `IsFuelLow`.
+- **F3-01 (haz, hecho):** ver [[Haz de luz]]. El haz gira y daña solo de noche y con `IsLit`; con `IsFuelLow` se ve más tenue.
 - **F3-05 (Trepador):** `IDamageable.ApplyDamage(daño, new DamageSource(DamageKind.Enemy, Object, punto))`, o `HostDamageIntegrity`. Para elegir objetivo, `CanReceiveDamage`. El Bebedor de Luz (GDD) usará `HostConsumeFuel`.
 - **F3-09 (derrota):**
   - `OnHostFuelEmpty`: daño continuo de la Bruma mientras `!IsLit`. Para con `OnHostRelit`.
