@@ -83,7 +83,7 @@ Son los valores de partida de [[style]] §1.11 para el día, sin cambios.
 ## Pendiente para otras tareas
 
 - **F1-03:** el agua debe seguir a la cámara del jugador, moviéndose en pasos de 2,5 m para que las facetas no "naden". Hay que quitar `Camara_Previsualizacion`.
-- **F2-11/F2-12:** pasar el cielo, la niebla, el sol y el post-procesado a perfiles por fase (día, atardecer, amanecer, noche) y por zona. Los valores de esta nota son los del día.
+- **F2-11/F2-12:** pasar el cielo, la niebla, el sol y el post-procesado a perfiles por fase (día, atardecer, amanecer, noche) y por zona. Los valores de esta nota son los del día. Los perfiles por fase ya están hechos (F2-12): ver [[Luz y niebla]]. Faltan los perfiles por zona.
 - Si algún sistema necesita la altura del agua (botes, flotación), debe repetir la fórmula de `SeaHeight` del shader con los mismos parámetros del material.
 - El Cerro Tunari en el horizonte no está en esta tarea.
 
