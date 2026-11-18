@@ -109,6 +109,8 @@ namespace FaroALaDeriva.Network
             var inSession = state == LauncherState.InSession;
             menuPanel.SetActive(!inSession);
             sessionPanel.SetActive(inSession);
+            // F2-10: en partida el estado tapaba la barra rápida de la HUD (abajo al centro); solo se ve en el menú.
+            statusText.gameObject.SetActive(!inSession);
 
             var idle = state == LauncherState.Idle;
             createButton.interactable = idle;

@@ -1,0 +1,469 @@
+using FaroALaDeriva.Cameras;
+using FaroALaDeriva.Combat;
+using FaroALaDeriva.Crafting;
+using FaroALaDeriva.Gathering;
+using FaroALaDeriva.Interaction;
+using FaroALaDeriva.Inventory;
+using FaroALaDeriva.Player;
+using FaroALaDeriva.Storage;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace FaroALaDeriva.UI
+{
+    // HUD provisional y ventanas del jugador local (F2-10), con UI Toolkit (Assets/_Game/UI/Hud.uxml + Hud.uss).
+    // Vive en Bootstrap como hijo de NetworkLauncher (DontDestroyOnLoad): una sola por instancia del juego, sobrevive
+    // a la carga de Mar y no se duplica al reaparecer (el jugador no se despawnea como Alma). Se engancha sola al
+    // jugador local (PlayerInventory.Local) y se oculta sin él (menú).
+    // Solo visual y local: lee estado [Networked] y eventos; las acciones van por las APIs de petición de cada sistema
+    // (RequestMove, RequestCraft, RequestDeposit...), que el host valida.
+    [RequireComponent(typeof(UIDocument))]
+    public class GameHud : MonoBehaviour
+    {
+        public enum WindowMode : byte
+        {
+            None = 0,
+            Inventory = 1, // inventario + crafteo (Tab / I, o E en una mesa)
+            Chest = 2      // cofre compartido (E en el cofre)
+        }
+
+        [SerializeField] private UiTexts texts;
+        [SerializeField] private HudConfig config;
+        [Tooltip("Mismo asset que usa PlayerInputProvider. Acciones: Player/Inventory (Tab, I) y UI/Cancel (Escape).")]
+        [SerializeField] private InputActionAsset inputActions;
+
+        public static GameHud Instance { get; private set; }
+
+        public WindowMode Mode { get; private set; }
+        public bool IsBound => _inventory != null;
+        public HudNotices Notices => _notices;
+        public HudPrompt Prompt => _prompt;
+        public InventoryWindow Inventory => _inventoryWindow;
+        public ChestWindow ChestView => _chestWindow;
+        public VisualElement Root => _root;
+
+        private UIDocument _document;
+        private VisualElement _root;
+        private VisualElement _windowLayer;
+        private HudVitals _vitals;
+        private HudHotbar _hotbar;
+        private HudNotices _notices;
+        private HudPrompt _prompt;
+        private ItemTooltip _tooltip;
+        private DragGhost _ghost;
+        private InventoryWindow _inventoryWindow;
+        private ChestWindow _chestWindow;
+        private bool _built;
+        private bool _cursorRequested;
+        private bool _openedByStation;
+        private bool _reportedMissing;
+
+        private InputAction _toggleInventory;
+        private InputAction _cancel;
+
+        private PlayerInventory _inventory;
+        private PlayerLife _life;
+        private PlayerCrafting _crafting;
+        private PlayerStorage _storage;
+        private PlayerGatherer _gatherer;
+        private PlayerCombat _combat;
+        private GatheringConfig _gatheringConfig;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Instance = null;
+
+        private void Awake()
+        {
+            _document = GetComponent<UIDocument>();
+        }
+
+        private void OnEnable()
+        {
+            if (Instance == null)
+            {
+                Instance = this;
+            }
+            Build();
+            if (inputActions != null)
+            {
+                _toggleInventory = inputActions.FindAction("Player/Inventory");
+                _cancel = inputActions.FindAction("UI/Cancel");
+                _toggleInventory?.Enable();
+                _cancel?.Enable();
+            }
+        }
+
+        private void OnDisable()
+        {
+            Unbind();
+            SetCursorRequest(false);
+            // Solo Cancel: el mapa Player lo gestiona PlayerInputProvider.
+            _cancel?.Disable();
+            _built = false;
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+
+        private void Build()
+        {
+            if (_built || _document == null)
+            {
+                return;
+            }
+            if (texts == null || config == null)
+            {
+                if (!_reportedMissing)
+                {
+                    _reportedMissing = true;
+                    Debug.LogError("[HUD] Faltan UiTexts o HudConfig en GameHud (ejecuta ArtSource/UI/HudBuilder.cs).", this);
+                }
+                return;
+            }
+            // El UIDocument puede crear su árbol después de este OnEnable: se reintenta en Update.
+            _root = _document.rootVisualElement?.Q("hudRoot");
+            if (_root == null)
+            {
+                return;
+            }
+            _windowLayer = _root.Q("windowLayer");
+            _vitals = new HudVitals(_root, texts, config);
+            _hotbar = new HudHotbar(_root, texts, config);
+            _notices = new HudNotices(_root, config);
+            _prompt = new HudPrompt(_root, texts);
+            _tooltip = new ItemTooltip(_root, texts);
+            _ghost = new DragGhost(_root);
+            _inventoryWindow = new InventoryWindow(_root, texts, config, _ghost, _tooltip, CloseWindows);
+            _chestWindow = new ChestWindow(_root, texts, config, _ghost, _tooltip, CloseWindows);
+            _built = true;
+            _root.EnableInClassList("hud-hidden", true);
+        }
+
+        // ---------- Enganche al jugador local ----------
+
+        private void Update()
+        {
+            if (!_built)
+            {
+                Build();
+                if (!_built)
+                {
+                    return;
+                }
+            }
+#if UNITY_EDITOR
+            HudDebug.PumpMppmCommands();
+#endif
+            var local = PlayerInventory.Local;
+            if (local != _inventory)
+            {
+                if (_inventory != null)
+                {
+                    Unbind();
+                }
+                if (local != null && local.IsReady)
+                {
+                    Bind(local);
+                }
+            }
+            if (_inventory == null)
+            {
+                return;
+            }
+            HandleKeys();
+            _vitals.Tick();
+            _hotbar.Tick();
+            _notices.Tick();
+            if (Mode == WindowMode.Inventory)
+            {
+                _inventoryWindow.Tick();
+            }
+            else if (Mode == WindowMode.Chest)
+            {
+                _chestWindow.Tick();
+            }
+        }
+
+        private void Bind(PlayerInventory inventory)
+        {
+            _inventory = inventory;
+            var player = inventory.gameObject;
+            _life = player.GetComponent<PlayerLife>();
+            _crafting = player.GetComponent<PlayerCrafting>();
+            _storage = player.GetComponent<PlayerStorage>();
+            _gatherer = player.GetComponent<PlayerGatherer>();
+            _combat = player.GetComponent<PlayerCombat>();
+            _gatheringConfig = _gatherer != null ? _gatherer.Config : null;
+
+            _vitals.Bind(player.GetComponent<PlayerHealth>(), player.GetComponent<PlayerStamina>(), _life);
+            _hotbar.Bind(inventory);
+            _prompt.Bind(player.GetComponent<PlayerInteractor>());
+            _inventoryWindow.Bind(inventory, _crafting);
+            _chestWindow.Bind(_storage, inventory);
+
+            _inventory.OnInventoryChanged += HandleInventoryChanged;
+            _inventory.OnSelectedSlotChanged += HandleSelectedChanged;
+            if (_life != null)
+            {
+                _life.OnLifeStateChanged += HandleLifeState;
+            }
+            if (_crafting != null)
+            {
+                _crafting.OnStationChanged += HandleStationChanged;
+                _crafting.OnCraftResult += HandleCraftResult;
+            }
+            if (_storage != null)
+            {
+                _storage.OnChestOpenChanged += HandleChestOpenChanged;
+                _storage.OnStorageResult += HandleStorageResult;
+            }
+            if (_gatherer != null)
+            {
+                _gatherer.OnGatherResult += HandleGatherResult;
+            }
+            if (_combat != null)
+            {
+                _combat.OnAttackResult += HandleAttackResult;
+            }
+            _root.RemoveFromClassList("hud-hidden");
+            SetMode(WindowMode.None);
+            // Si ya había algo abierto al engancharse (p. ej. tras recompilar), se refleja.
+            if (_crafting != null && _crafting.OpenStation != null)
+            {
+                HandleStationChanged(_crafting.OpenStation);
+            }
+            else if (_storage != null && _storage.OpenChest != null)
+            {
+                HandleChestOpenChanged(_storage.OpenChest);
+            }
+        }
+
+        private void Unbind()
+        {
+            if (!_built)
+            {
+                return;
+            }
+            if (_inventory != null)
+            {
+                _inventory.OnInventoryChanged -= HandleInventoryChanged;
+                _inventory.OnSelectedSlotChanged -= HandleSelectedChanged;
+            }
+            if (_life != null)
+            {
+                _life.OnLifeStateChanged -= HandleLifeState;
+            }
+            if (_crafting != null)
+            {
+                _crafting.OnStationChanged -= HandleStationChanged;
+                _crafting.OnCraftResult -= HandleCraftResult;
+            }
+            if (_storage != null)
+            {
+                _storage.OnChestOpenChanged -= HandleChestOpenChanged;
+                _storage.OnStorageResult -= HandleStorageResult;
+            }
+            if (_gatherer != null)
+            {
+                _gatherer.OnGatherResult -= HandleGatherResult;
+            }
+            if (_combat != null)
+            {
+                _combat.OnAttackResult -= HandleAttackResult;
+            }
+            _vitals.Unbind();
+            _hotbar.Unbind();
+            _prompt.Unbind();
+            SetMode(WindowMode.None);
+            _notices.Clear();
+            _inventory = null;
+            _life = null;
+            _crafting = null;
+            _storage = null;
+            _gatherer = null;
+            _combat = null;
+            _root.AddToClassList("hud-hidden");
+        }
+
+        // ---------- Ventanas ----------
+
+        private void HandleKeys()
+        {
+            if (_toggleInventory != null && _toggleInventory.WasPressedThisFrame())
+            {
+                ToggleInventory();
+            }
+            if (Mode != WindowMode.None && _cancel != null && _cancel.WasPressedThisFrame())
+            {
+                CloseWindows();
+            }
+        }
+
+        // Tab / I: abre el inventario; con cualquier ventana abierta, la cierra.
+        public void ToggleInventory()
+        {
+            if (Mode != WindowMode.None)
+            {
+                CloseWindows();
+                return;
+            }
+            if (_life != null && !_life.CanAct)
+            {
+                return; // el Alma no abre ventanas
+            }
+            _openedByStation = false;
+            SetMode(WindowMode.Inventory);
+        }
+
+        // Cierra la ventana y lo que la abrió (mesa o cofre): la interacción local deja de estar "en uso".
+        public void CloseWindows()
+        {
+            SetMode(WindowMode.None);
+            if (_crafting != null && _crafting.OpenStation != null)
+            {
+                _crafting.CloseStationLocal();
+            }
+            if (_storage != null && _storage.OpenChest != null)
+            {
+                _storage.CloseChestLocal();
+            }
+        }
+
+        private void SetMode(WindowMode mode)
+        {
+            Mode = mode;
+            if (mode != WindowMode.Inventory)
+            {
+                _inventoryWindow.Hide();
+            }
+            if (mode != WindowMode.Chest)
+            {
+                _chestWindow.Hide();
+            }
+            if (mode == WindowMode.Inventory)
+            {
+                _inventoryWindow.Show();
+            }
+            else if (mode == WindowMode.Chest && _storage != null && _storage.OpenChest != null)
+            {
+                _chestWindow.Show(_storage.OpenChest);
+            }
+            _ghost.End();
+            _windowLayer.EnableInClassList("hud-hidden", mode == WindowMode.None);
+            _prompt.SetSuppressed(mode != WindowMode.None);
+            SetCursorRequest(mode != WindowMode.None);
+        }
+
+        private void SetCursorRequest(bool free)
+        {
+            if (_cursorRequested == free)
+            {
+                return;
+            }
+            _cursorRequested = free;
+            UiCursor.Request(this, free);
+        }
+
+        private void HandleStationChanged(CraftingStation station)
+        {
+            if (station != null)
+            {
+                _openedByStation = true;
+                if (Mode != WindowMode.Inventory)
+                {
+                    SetMode(WindowMode.Inventory);
+                }
+                _inventoryWindow.Crafting.Refresh();
+                return;
+            }
+            // Se cerró la mesa (E, alejarse, Alma): si la ventana la abrió la mesa, se cierra con ella.
+            if (Mode == WindowMode.Inventory && _openedByStation)
+            {
+                SetMode(WindowMode.None);
+            }
+            else if (Mode == WindowMode.Inventory)
+            {
+                _inventoryWindow.Crafting.Refresh();
+            }
+            _openedByStation = false;
+        }
+
+        private void HandleChestOpenChanged(SharedChest chest)
+        {
+            if (chest != null)
+            {
+                SetMode(WindowMode.Chest);
+            }
+            else if (Mode == WindowMode.Chest)
+            {
+                SetMode(WindowMode.None);
+            }
+        }
+
+        private void HandleLifeState(PlayerLifeState state)
+        {
+            if (state == PlayerLifeState.Soul && Mode != WindowMode.None)
+            {
+                CloseWindows();
+            }
+        }
+
+        private void HandleInventoryChanged()
+        {
+            if (Mode == WindowMode.Inventory)
+            {
+                _inventoryWindow.OnInventoryChanged();
+            }
+            else if (Mode == WindowMode.Chest)
+            {
+                _chestWindow.OnInventoryChanged();
+            }
+        }
+
+        private void HandleSelectedChanged(int _)
+        {
+            if (Mode == WindowMode.Inventory)
+            {
+                _inventoryWindow.OnSelectedChanged();
+            }
+            else if (Mode == WindowMode.Chest)
+            {
+                _chestWindow.OnSelectedChanged();
+            }
+        }
+
+        // ---------- Avisos ----------
+
+        private void HandleGatherResult(GatherNotice notice)
+        {
+            var text = HudMessages.Gather(texts, notice, _inventory, _gatheringConfig, out var kind);
+            _notices.Push(text, kind);
+        }
+
+        private void HandleAttackResult(AttackNotice notice)
+        {
+            if (!config.showCombatNotices)
+            {
+                return;
+            }
+            var text = HudMessages.Attack(texts, notice, out var kind);
+            _notices.Push(text, kind);
+        }
+
+        private void HandleCraftResult(CraftNotice notice)
+        {
+            var text = HudMessages.Craft(texts, notice, _crafting != null ? _crafting.Database : null, out var kind);
+            _notices.Push(text, kind);
+            _inventoryWindow.Crafting.ShowResult(text, kind);
+        }
+
+        private void HandleStorageResult(StorageNotice notice)
+        {
+            var text = HudMessages.Storage(texts, notice, _inventory, out var kind);
+            _notices.Push(text, kind);
+            _chestWindow.ShowResult(text, kind);
+        }
+    }
+}

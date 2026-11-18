@@ -1,0 +1,91 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Hud.uss" />
+    <ui:VisualElement name="hudRoot" class="hud-root" picking-mode="Ignore">
+
+        <ui:Label name="respawnLabel" class="respawn hud-hidden" picking-mode="Ignore" />
+
+        <ui:VisualElement name="prompt" class="prompt hud-hidden" picking-mode="Ignore">
+            <ui:VisualElement class="panel prompt-box" picking-mode="Ignore">
+                <ui:Label name="promptKey" class="keycap" picking-mode="Ignore" />
+                <ui:Label name="promptText" class="prompt-text" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="vitals" class="panel vitals" picking-mode="Ignore">
+            <ui:VisualElement class="vital-row" picking-mode="Ignore">
+                <ui:Label name="healthLabel" class="vital-label" picking-mode="Ignore" />
+                <ui:VisualElement name="healthBar" class="bar" picking-mode="Ignore">
+                    <ui:VisualElement name="healthLag" class="bar-lag" picking-mode="Ignore" />
+                    <ui:VisualElement name="healthFill" class="bar-fill bar-fill--health" picking-mode="Ignore" />
+                    <ui:Label name="healthValue" class="bar-value outlined" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="vital-row" picking-mode="Ignore">
+                <ui:Label name="staminaLabel" class="vital-label" picking-mode="Ignore" />
+                <ui:VisualElement name="staminaBar" class="bar" picking-mode="Ignore">
+                    <ui:VisualElement name="staminaFill" class="bar-fill bar-fill--stamina" picking-mode="Ignore" />
+                    <ui:Label name="staminaValue" class="bar-value outlined" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="soulLabel" class="soul-label hud-hidden" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="hotbarArea" class="hotbar-area" picking-mode="Ignore">
+            <ui:Label name="selectedName" class="selected-name outlined selected-name--hidden" picking-mode="Ignore" />
+            <ui:VisualElement name="hotbar" class="panel hotbar" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="notices" class="notices" picking-mode="Ignore" />
+
+        <ui:VisualElement name="windowLayer" class="window-layer hud-hidden">
+
+            <ui:VisualElement name="inventoryWindow" class="panel window hud-hidden">
+                <ui:VisualElement class="window-header">
+                    <ui:Label name="inventoryTitle" class="window-title" />
+                    <ui:Button name="inventoryClose" class="wood-button close-button" />
+                </ui:VisualElement>
+                <ui:VisualElement class="window-body">
+                    <ui:VisualElement name="inventoryColumn">
+                        <ui:Label name="backpackLabel" class="section-label" />
+                        <ui:VisualElement name="backpackGrid" class="slot-grid" />
+                        <ui:Label name="hotbarLabel" class="section-label" />
+                        <ui:VisualElement name="windowHotbarGrid" class="slot-grid slot-grid--hotbar" />
+                        <ui:Label name="inventoryHint" class="hint" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="craftPanel" class="craft-panel">
+                        <ui:Label name="craftTitle" class="craft-title" />
+                        <ui:Label name="craftStation" class="craft-station" />
+                        <ui:ScrollView name="recipeList" class="recipe-list" />
+                        <ui:Label name="craftResult" class="result-line" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="chestWindow" class="panel window hud-hidden">
+                <ui:VisualElement class="window-header">
+                    <ui:Label name="chestTitle" class="window-title" />
+                    <ui:Label name="chestUsers" class="chest-users" />
+                    <ui:Button name="chestClose" class="wood-button close-button" />
+                </ui:VisualElement>
+                <ui:Label name="chestSlotsLabel" class="section-label" />
+                <ui:VisualElement name="chestGrid" class="slot-grid" />
+                <ui:Label name="chestBackpackLabel" class="section-label" />
+                <ui:VisualElement name="chestBackpackGrid" class="slot-grid" />
+                <ui:VisualElement name="chestHotbarGrid" class="slot-grid slot-grid--hotbar" />
+                <ui:VisualElement class="chest-footer">
+                    <ui:Button name="depositResources" class="wood-button" />
+                    <ui:Label name="chestHint" class="hint" />
+                </ui:VisualElement>
+                <ui:Label name="chestResult" class="result-line" />
+            </ui:VisualElement>
+
+        </ui:VisualElement>
+
+        <ui:VisualElement name="tooltip" class="panel tooltip hud-hidden" picking-mode="Ignore">
+            <ui:Label name="tooltipName" class="tooltip-name" picking-mode="Ignore" />
+            <ui:Label name="tooltipMeta" class="tooltip-meta" picking-mode="Ignore" />
+            <ui:Label name="tooltipText" class="tooltip-text" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>

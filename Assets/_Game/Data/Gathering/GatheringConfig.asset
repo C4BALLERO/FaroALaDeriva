@@ -29,7 +29,7 @@ MonoBehaviour:
   logHits: 1
   logRejected: 1
   logStateChanges: 1
-  showDebugNotice: 1
+  showDebugNotice: 0
   noticeSeconds: 1.6
   noticeFontSize: 22
   hitShake: 1

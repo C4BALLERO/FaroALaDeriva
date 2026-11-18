@@ -15,7 +15,7 @@ MonoBehaviour:
   invertScroll: 0
   logChanges: 1
   logRejected: 1
-  showDebugView: 1
+  showDebugView: 0
   debugToggleKey: 100
   debugSlotSize: 52
   debugSelectedColor: {r: 1, g: 0.85, b: 0.3, a: 1}

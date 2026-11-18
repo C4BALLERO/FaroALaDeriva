@@ -1,0 +1,146 @@
+using System;
+using FaroALaDeriva.Items;
+using UnityEngine;
+
+namespace FaroALaDeriva.UI
+{
+    // Tabla de textos de la HUD y las ventanas (F2-10). Todos los textos visibles de la UI salen de aquí, no de los
+    // scripts. Los formatos usan {0}, {1}... (string.Format). Asset: Assets/_Game/Data/UI/UiTexts.asset.
+    [CreateAssetMenu(fileName = "UiTexts", menuName = "Faro a la Deriva/UI/UI Texts")]
+    public class UiTexts : ScriptableObject
+    {
+        [Header("Vida y estamina")]
+        public string healthLabel = "Vida";
+        public string staminaLabel = "Estamina";
+        [Tooltip("{0} actual, {1} máximo.")]
+        public string barValueFormat = "{0} / {1}";
+        public string soulLabel = "Alma";
+        [Tooltip("{0} segundos.")]
+        public string respawnFormat = "Reapareces en {0} s";
+
+        [Header("Barra rápida")]
+        [Tooltip("Etiqueta de tecla de cada ranura de la barra rápida (6).")]
+        public string[] hotbarKeys = { "1", "2", "3", "4", "5", "6" };
+
+        [Header("Aviso de interacción")]
+        public string interactKey = "E";
+        [Tooltip("{0} = nombre del objeto en uso.")]
+        public string interactCloseFormat = "Cerrar {0}";
+
+        [Header("Ventana de inventario")]
+        public string inventoryTitle = "Inventario";
+        public string backpackLabel = "Mochila";
+        public string hotbarLabel = "Barra rápida (1–6)";
+        public string inventoryHint = "Arrastra para mover o juntar · Clic derecho: partir la pila · Clic en la barra rápida: elegir · Tab, I o Esc: cerrar";
+        public string closeButton = "X";
+
+        [Header("Crafteo")]
+        public string craftTitle = "Crafteo";
+        public string craftButton = "Craftear";
+        public string craftNeedStation = "Acércate a una mesa de trabajo y pulsa E para craftear.";
+        [Tooltip("{0} = mesa, {1} = piso.")]
+        public string craftAtStationFormat = "{0} · piso {1}";
+        [Tooltip("{0} = piso, {1} = zona.")]
+        public string recipeLockedFormat = "Bloqueada: piso {0}, zona {1}";
+        [Tooltip("{0} = item, {1} = tienes, {2} = necesitas.")]
+        public string ingredientFormat = "{0} {1}/{2}";
+        public string noRecipes = "No hay recetas.";
+
+        [Header("Cofre")]
+        [Tooltip("{0} = jugadores con el cofre abierto.")]
+        public string chestUsersFormat = "{0} usándolo";
+        [Tooltip("{0} = ranuras ocupadas, {1} = ranuras totales.")]
+        public string chestSlotsFormat = "Cofre ({0}/{1})";
+        public string chestInventoryLabel = "Tu inventario";
+        public string depositResourcesButton = "Guardar recursos";
+        public string chestHint = "Clic: mover la pila · Clic derecho: la mitad · Arrastra entre cofre e inventario · E o Esc: cerrar";
+
+        [Header("Tooltip")]
+        public string categoryResource = "Recurso";
+        public string categoryTool = "Herramienta";
+        public string categoryWeapon = "Arma";
+        public string categoryConsumable = "Consumible";
+        [Tooltip("{0} = categoría, {1} = cantidad, {2} = pila máxima.")]
+        public string tooltipMetaFormat = "{0} · {1}/{2}";
+
+        [Header("Avisos: recolección")]
+        [Tooltip("{0} = unidades, {1} = item.")]
+        public string gatheredFormat = "+{0} {1}";
+        [Tooltip("{0} = unidades, {1} = item, {2} = perdidas.")]
+        public string gatheredLostFormat = "+{0} {1} (no caben {2})";
+        [Tooltip("{0} = herramienta.")]
+        public string needToolFormat = "Necesitas {0}";
+        public string inventoryFull = "Inventario lleno";
+
+        [Header("Avisos: combate")]
+        [Tooltip("{0} = daño total.")]
+        public string hitOneFormat = "-{0} a un eco";
+        [Tooltip("{0} = daño total, {1} = ecos golpeados.")]
+        public string hitManyFormat = "-{0} a {1} ecos";
+        public string killOneSuffix = " · abatido";
+        [Tooltip("{0} = abatidos.")]
+        public string killManySuffix = " · {0} abatidos";
+        public string beamSuffix = " · luz ×2";
+
+        [Header("Avisos: crafteo")]
+        [Tooltip("{0} = unidades, {1} = item.")]
+        public string craftedFormat = "+{0} {1}";
+        [Tooltip("{0} = receta.")]
+        public string craftMissingFormat = "Faltan ingredientes para {0}";
+        [Tooltip("{0} = receta.")]
+        public string craftNoSpaceFormat = "Inventario lleno: no cabe {0}";
+        public string craftNotAtStation = "Acércate a la mesa de trabajo";
+        public string craftSoul = "Un Alma no puede craftear";
+        [Tooltip("{0} = receta.")]
+        public string craftLockedFormat = "{0}: receta bloqueada";
+        public string craftUnknown = "Receta desconocida";
+
+        [Header("Avisos: cofre")]
+        [Tooltip("{0} = unidades, {1} = item.")]
+        public string depositedFormat = "{0} {1} al cofre";
+        [Tooltip("{0} = unidades, {1} = item.")]
+        public string withdrawnFormat = "+{0} {1} del cofre";
+        [Tooltip("{0} = unidades.")]
+        public string depositedResourcesFormat = "{0} recursos guardados";
+        public string partialSuffix = " (no cabía todo)";
+        public string storageEmptySlot = "Esa ranura ya está vacía";
+        public string storageChestFull = "El cofre está lleno";
+        public string storageInventoryFull = "Inventario lleno";
+        public string storageTooFar = "Estás demasiado lejos del cofre";
+        public string storageSoul = "Un Alma no puede usar el cofre";
+        public string storageInvalidSlot = "Ranura no válida";
+        public string storageNoChest = "El cofre ya no está";
+        public string storageNothingToDeposit = "No llevas recursos";
+
+        // string.Format que no rompe la UI si alguien escribe mal un formato en el Inspector.
+        public static string Format(string format, params object[] args)
+        {
+            if (string.IsNullOrEmpty(format))
+            {
+                return string.Empty;
+            }
+            try
+            {
+                return string.Format(format, args);
+            }
+            catch (FormatException)
+            {
+                return format;
+            }
+        }
+
+        public string CategoryName(ItemCategory category)
+        {
+            switch (category)
+            {
+                case ItemCategory.Tool: return categoryTool;
+                case ItemCategory.Weapon: return categoryWeapon;
+                case ItemCategory.Consumable: return categoryConsumable;
+                default: return categoryResource;
+            }
+        }
+
+        public string HotbarKey(int slot) =>
+            hotbarKeys != null && slot >= 0 && slot < hotbarKeys.Length ? hotbarKeys[slot] : (slot + 1).ToString();
+    }
+}

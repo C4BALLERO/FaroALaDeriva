@@ -20,7 +20,7 @@ MonoBehaviour:
   lidSpeed: 240
   logChanges: 1
   logRejected: 1
-  showDebugPanel: 1
+  showDebugPanel: 0
   debugCloseKey: 60
   debugSlotSize: 46
   resultNoticeSeconds: 3

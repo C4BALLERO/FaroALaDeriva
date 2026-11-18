@@ -19,7 +19,7 @@ MonoBehaviour:
   unlockedZone: 1
   logCrafts: 1
   logRejected: 1
-  showDebugPanel: 1
+  showDebugPanel: 0
   debugCloseKey: 60
   debugPanelWidth: 380
   resultNoticeSeconds: 3

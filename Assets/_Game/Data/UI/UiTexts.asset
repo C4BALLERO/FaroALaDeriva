@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18aee40cbbcdab1438f7534419e3d6c8, type: 3}
+  m_Name: UiTexts
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.UI.UiTexts
+  healthLabel: Vida
+  staminaLabel: Estamina
+  barValueFormat: '{0} / {1}'
+  soulLabel: Alma
+  respawnFormat: Reapareces en {0} s
+  hotbarKeys:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  interactKey: E
+  interactCloseFormat: Cerrar {0}
+  inventoryTitle: Inventario
+  backpackLabel: Mochila
+  hotbarLabel: "Barra r\xE1pida (1\u20136)"
+  inventoryHint: "Arrastra para mover o juntar \xB7 Clic derecho: partir la pila
+    \xB7 Clic en la barra r\xE1pida: elegir \xB7 Tab, I o Esc: cerrar"
+  closeButton: X
+  craftTitle: Crafteo
+  craftButton: Craftear
+  craftNeedStation: "Ac\xE9rcate a una mesa de trabajo y pulsa E para craftear."
+  craftAtStationFormat: "{0} \xB7 piso {1}"
+  recipeLockedFormat: 'Bloqueada: piso {0}, zona {1}'
+  ingredientFormat: '{0} {1}/{2}'
+  noRecipes: No hay recetas.
+  chestUsersFormat: "{0} us\xE1ndolo"
+  chestSlotsFormat: Cofre ({0}/{1})
+  chestInventoryLabel: Tu inventario
+  depositResourcesButton: Guardar recursos
+  chestHint: "Clic: mover la pila \xB7 Clic derecho: la mitad \xB7 Arrastra entre
+    cofre e inventario \xB7 E o Esc: cerrar"
+  categoryResource: Recurso
+  categoryTool: Herramienta
+  categoryWeapon: Arma
+  categoryConsumable: Consumible
+  tooltipMetaFormat: "{0} \xB7 {1}/{2}"
+  gatheredFormat: +{0} {1}
+  gatheredLostFormat: +{0} {1} (no caben {2})
+  needToolFormat: Necesitas {0}
+  inventoryFull: Inventario lleno
+  hitOneFormat: -{0} a un eco
+  hitManyFormat: -{0} a {1} ecos
+  killOneSuffix: " \xB7 abatido"
+  killManySuffix: " \xB7 {0} abatidos"
+  beamSuffix: " \xB7 luz \xD72"
+  craftedFormat: +{0} {1}
+  craftMissingFormat: Faltan ingredientes para {0}
+  craftNoSpaceFormat: 'Inventario lleno: no cabe {0}'
+  craftNotAtStation: "Ac\xE9rcate a la mesa de trabajo"
+  craftSoul: Un Alma no puede craftear
+  craftLockedFormat: '{0}: receta bloqueada'
+  craftUnknown: Receta desconocida
+  depositedFormat: '{0} {1} al cofre'
+  withdrawnFormat: +{0} {1} del cofre
+  depositedResourcesFormat: '{0} recursos guardados'
+  partialSuffix: " (no cab\xEDa todo)"
+  storageEmptySlot: "Esa ranura ya est\xE1 vac\xEDa"
+  storageChestFull: "El cofre est\xE1 lleno"
+  storageInventoryFull: Inventario lleno
+  storageTooFar: "Est\xE1s demasiado lejos del cofre"
+  storageSoul: Un Alma no puede usar el cofre
+  storageInvalidSlot: "Ranura no v\xE1lida"
+  storageNoChest: "El cofre ya no est\xE1"
+  storageNothingToDeposit: No llevas recursos

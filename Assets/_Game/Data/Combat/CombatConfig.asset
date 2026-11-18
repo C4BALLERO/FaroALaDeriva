@@ -28,6 +28,6 @@ MonoBehaviour:
   handSocketName: Hand_R_Socket
   hideWeaponAsSoul: 1
   logAttacks: 1
-  showDebugNotice: 1
+  showDebugNotice: 0
   noticeSeconds: 1.2
   noticeFontSize: 20
