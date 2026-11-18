@@ -119,6 +119,7 @@ La tecla de daño de depuración (`PlayerConfig.editorDebugDamageKey`) sigue act
 
 - `MainMenuView`: en partida se oculta el texto de estado del menú ("Partida creada. Código: …"), que tapaba la barra rápida. "Sala: …" y "Salir" siguen arriba a la izquierda hasta que exista el menú de pausa.
 - `InputSystem_Actions.inputactions`: acción nueva `Player/Inventory` (Tab, I, Select del mando). No se tocó ninguna acción existente.
+- F2-11: `GameHud` muestra avisos de cambio de fase y "La noche llega en 30 s" (textos en `UiTexts`); el reloj provisional es OnGUI. Ver [[Ciclo día y noche]].
 
 ## Depuración
 

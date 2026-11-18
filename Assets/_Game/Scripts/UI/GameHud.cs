@@ -1,6 +1,7 @@
 using FaroALaDeriva.Cameras;
 using FaroALaDeriva.Combat;
 using FaroALaDeriva.Crafting;
+using FaroALaDeriva.DayNight;
 using FaroALaDeriva.Gathering;
 using FaroALaDeriva.Interaction;
 using FaroALaDeriva.Inventory;
@@ -227,6 +228,8 @@ namespace FaroALaDeriva.UI
             {
                 _combat.OnAttackResult += HandleAttackResult;
             }
+            DayNightCycle.OnPhaseChanged += HandleCyclePhaseChanged;
+            DayNightCycle.OnNightApproaching += HandleNightApproaching;
             _root.RemoveFromClassList("hud-hidden");
             SetMode(WindowMode.None);
             // Si ya había algo abierto al engancharse (p. ej. tras recompilar), se refleja.
@@ -273,6 +276,8 @@ namespace FaroALaDeriva.UI
             {
                 _combat.OnAttackResult -= HandleAttackResult;
             }
+            DayNightCycle.OnPhaseChanged -= HandleCyclePhaseChanged;
+            DayNightCycle.OnNightApproaching -= HandleNightApproaching;
             _vitals.Unbind();
             _hotbar.Unbind();
             _prompt.Unbind();
@@ -457,6 +462,33 @@ namespace FaroALaDeriva.UI
             var text = HudMessages.Craft(texts, notice, _crafting != null ? _crafting.Database : null, out var kind);
             _notices.Push(text, kind);
             _inventoryWindow.Crafting.ShowResult(text, kind);
+        }
+
+        // Ciclo día/noche (F2-11): un aviso por cambio de fase y otro antes de la noche. El reloj real es F6-01.
+        private void HandleCyclePhaseChanged(DayNightPhase oldPhase, DayNightPhase newPhase)
+        {
+            var cycle = DayNightCycle.Instance;
+            var day = cycle != null ? cycle.DayNumber : 0;
+            switch (newPhase)
+            {
+                case DayNightPhase.Dawn:
+                    _notices.Push(UiTexts.Format(texts.cycleDawnFormat, day), NoticeKind.Good);
+                    break;
+                case DayNightPhase.Day:
+                    _notices.Push(texts.cycleDay, NoticeKind.Neutral);
+                    break;
+                case DayNightPhase.Dusk:
+                    _notices.Push(texts.cycleDusk, NoticeKind.Neutral);
+                    break;
+                default:
+                    _notices.Push(UiTexts.Format(texts.cycleNightFormat, day), NoticeKind.Bad);
+                    break;
+            }
+        }
+
+        private void HandleNightApproaching(int night, float secondsLeft)
+        {
+            _notices.Push(UiTexts.Format(texts.cycleNightWarningFormat, Mathf.CeilToInt(secondsLeft)), NoticeKind.Bad);
         }
 
         private void HandleStorageResult(StorageNotice notice)

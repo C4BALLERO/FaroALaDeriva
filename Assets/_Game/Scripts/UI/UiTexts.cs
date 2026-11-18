@@ -112,6 +112,16 @@ namespace FaroALaDeriva.UI
         public string storageNoChest = "El cofre ya no está";
         public string storageNothingToDeposit = "No llevas recursos";
 
+        [Header("Avisos: ciclo día/noche (F2-11)")]
+        [Tooltip("{0} = número de día.")]
+        public string cycleDawnFormat = "Amanece · día {0}";
+        public string cycleDay = "Es de día: sal a las islas";
+        public string cycleDusk = "Anochece: vuelve al faro";
+        [Tooltip("{0} = número de noche.")]
+        public string cycleNightFormat = "Noche {0}";
+        [Tooltip("{0} = segundos que faltan.")]
+        public string cycleNightWarningFormat = "La noche llega en {0} s";
+
         // string.Format que no rompe la UI si alguien escribe mal un formato en el Inspector.
         public static string Format(string format, params object[] args)
         {
