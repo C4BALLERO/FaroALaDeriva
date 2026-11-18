@@ -91,7 +91,7 @@ tags: [faro, progreso]
 - [~] **F3-04** `@ia` Enemigo Chispa Gris (ataca jugadores en grupo). *(hecho, qa pendiente; falta la prueba en red)*
 - [~] **F3-05** `@ia` Enemigo Trepador (escala el faro y daña integridad). *(hecho, qa pendiente; probado en red con MPPM)*
 - [ ] **F3-06** `@ia` Spawner de oleadas nocturnas por datos (`WaveData`), límite 40 enemigos activos.
-- [~] **F3-07** `@red` Combate cuerpo a cuerpo: remo-garrote y arpón; daño doble a ecos dentro del haz. *(hecho, qa pendiente; probado en red con MPPM; el ×2 en el haz espera a F3-01)*
+- [~] **F3-07** `@red` Combate cuerpo a cuerpo: remo-garrote y arpón; daño doble a ecos dentro del haz. *(hecho, qa pendiente; probado en red con MPPM; el ×2 dentro del haz ya funciona con F3-01)*
 - [ ] **F3-08** `@red` Arma de luz: linterna (cono que aturde, gasta Aceite de Luz).
 - [ ] **F3-09** `@red` Derrota: combustible 0 → daño continuo; integridad 0 → repetir la noche desde el amanecer.
 - [ ] **F3-10** `@red` Bote de remos (1–2 jugadores) sincronizado.
