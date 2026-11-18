@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 737ef799053761b479b4bb3e09b05d32, type: 3}
+  m_Name: Trepador_Data
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Enemies.EnemyData
+  displayName: Trepador
+  visualPrefab: {fileID: 4491600409243230564, guid: 0212967784fa1484693b3ff783d2c87d, type: 3}
+  maxHealth: 55
+  bodyRadius: 0.2
+  bodyCenterHeight: 0.3
+  hurtboxRadius: 0.4
+  chaseSpeed: 2.5
+  patrolSpeed: 1.5
+  acceleration: 30
+  turnSpeed: 360
+  repathInterval: 0.25
+  patrolRadius: 4
+  patrolWait: {x: 1, y: 3}
+  detectionRadius: 0
+  loseTargetRadius: 16
+  requireLineOfSight: 0
+  eyeHeight: 0.35
+  senseInterval: 0.2
+  lostSightMemory: 3
+  unreachableGiveUp: 0.75
+  attackRange: 1.2
+  attackReach: 0.4
+  attackDamage: 2
+  attackImpactTime: 0.32
+  attackDuration: 0.6
+  attackCooldown: 1.5
+  attackCooldownJitter: 0
+  groupRingRadius: 0.9
+  groupMaxSimultaneousAttackers: 2
+  groupAttackStagger: 0.4
+  separationRadius: 0
+  separationStrength: 0
+  swimSpeed: 2
+  climbSpeed: 1.5
+  swimDepth: 0.3
+  grabDistance: 0.5
+  grabDuration: 0.35
+  wallAttackHeight: 1.8
+  wallProbeHeight: 0.5
+  wallFallbackRadius: 6.5
+  wallSpacingDegrees: 12
+  fallOnStun: 1
+  fallOutwardSpeed: 1.5
+  climbNoticeCooldown: 15
+  hitStaggerDuration: 0.25
+  stunDuration: 2.5
+  deathDuration: 1
+  lootItem: {fileID: 11400000, guid: 77a9c9e0a1fc8e040bcac3f102109ecd, type: 2}
+  lootAmount: {x: 2, y: 3}
+  hitFlashDuration: 0.18
+  animatorSpeedDamping: 0.08

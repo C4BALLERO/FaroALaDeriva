@@ -182,7 +182,144 @@ Están en `ArtSource/Characters/`, fuera de `Assets/`, así que Unity no los com
 
 ## Comportamiento (resumen)
 
-Aparece en las oleadas nocturnas desde la Zona 1. Va hacia el faro, escala sus paredes y daña la integridad (la estructura). El haz y la linterna lo aturden. Ver [[GDD]].
+Aparece de noche desde la Zona 1. Nada hasta el faro, escala su pared exterior y daña la integridad (la estructura). Ignora a los jugadores. Si queda aturdido en la pared, se suelta y cae al agua. Ver [[GDD]] y [[Estado del faro]].
+
+## Comportamiento en juego (F3-05)
+
+Programado en la tarea F3-05. Usa la IA base de los ecos (`EnemyBrain`: vida, golpes, aturdido, muerte, botín, `Runner.Despawn`) con un comportamiento propio, `TrepadorBehaviour`, que mueve al eco él solo: no usa la NavMesh de las islas. Toda la lógica corre en el anfitrión.
+
+![[trepador-pared.png]]
+
+*Un Trepador asoma por encima del borde norte de la cubierta mientras golpea el faro.*
+
+### Datos (`Trepador_Data`)
+
+Asset: `Assets/_Game/Data/Enemies/Trepador_Data.asset` (`EnemyData`). Los crea `EnemyBuilder` solo la primera vez: se ajustan en el Inspector.
+
+| Dato | Valor | Nota |
+| --- | --- | --- |
+| `maxHealth` | 55 | 5 golpes de remo-garrote (12), 3 de arpón (18) |
+| `swimSpeed` | 2 m/s | Nadando hacia el faro |
+| `climbSpeed` | 1,5 m/s | Trepando (ficha: lento a propósito) |
+| `swimDepth` | 0,3 m | Los pies van bajo la superficie del mar |
+| `grabDistance` / `grabDuration` | 0,5 m / 0,35 s | Deja de nadar a 0,5 m de la pared y se agarra girando 90° |
+| `wallAttackHeight` | 1,8 m | Altura del pivote sobre el nivel medio del mar (espacio del faro). La cubierta está a 1,2 m y el borde llega a 2,2 m: asoma la cabeza y las garras |
+| `attackDamage` | 2 | Integridad por golpe (`DamageKind.Enemy`) |
+| `attackCooldown` | 1,5 s | Un golpe cada 1,5 s, sin variación (`attackCooldownJitter` 0) |
+| `attackImpactTime` / `attackDuration` | 0,32 s / 0,6 s | El impacto llega cuando las garras golpean en el clip |
+| `hitStaggerDuration` | 0,25 s | Al recibir un golpe deja de subir un momento (no se suelta) |
+| `stunDuration` | 2,5 s | Aturdido por defecto |
+| `fallOnStun` / `fallOutwardSpeed` | Sí / 1,5 m/s | Aturdido en la pared: se suelta y cae |
+| `deathDuration` | 1 s | Lo que dura el clip `Die` y la disolución |
+| `hurtboxRadius` / `bodyCenterHeight` | 0,4 m / 0,3 m | Para el alcance y la altura de las armas |
+| `wallSpacingDegrees` | 12° | Separación mínima entre dos Trepadores alrededor del faro |
+| `climbNoticeCooldown` | 15 s | Mínimo entre dos avisos del mismo Trepador |
+| `lootItem` / `lootAmount` | Aceite de Luz / 2–3 | Más que la [[Chispa Gris]] (1–2): es más peligroso |
+| `detectionRadius` | 0 | No busca jugadores |
+
+**Daño a la estructura:** 2 cada 1,5 s = 1,33 de integridad por segundo y Trepador.
+
+- **Un Trepador sin molestar baja el faro de 100 a 0 en 73,5 s** desde su primer golpe (50 golpes; medido sin conexión: golpes cada 96 ticks exactos, 26 golpes en 37,5 s). Desde que aparece a 24 m hay que sumar unos 10 s (nadar 8,5 s, agarrarse y trepar 1,6 s, primer golpe 0,6 s): unos **84 s**.
+- Dos Trepadores a la vez: unos 37 s. La noche dura 300 s.
+
+### Fases
+
+`TrepadorBehaviour.Phase` (solo el anfitrión). `EnemyBrain.State` es lo que ven los clientes:
+
+| Fase | Qué hace | `EnemyBrain.State` |
+| --- | --- | --- |
+| `Swim` | Nada en línea recta hacia su punto de la pared, siguiendo las olas (`SeaWaves`). Elige el punto al empezar | `Chase` (aturdido: `Stunned`, flota) |
+| `Grab` | Se agarra: en 0,35 s pasa de horizontal a pegado a la pared (+Y de la raíz = normal de la pared, +Z = hacia arriba). **Aviso en la HUD** | `Chase` |
+| `Climb` | Sube por la pared a 1,5 m/s hasta `wallAttackHeight` | `Chase` |
+| `Attack` | Golpea la estructura cada 1,5 s hasta morir | `Attack` |
+| `Fall` | Aturdido en la pared: se suelta, cae al agua y vuelve a nadar a su mismo punto | `Stunned` |
+
+**Dónde trepa.** Al empezar a nadar lanza un rayo desde fuera hacia el centro del faro, bajo la cubierta (`wallProbeHeight` 0,5 m), por el rumbo por el que llega. Solo valen paredes casi verticales del propio faro. También comprueba a medio cuerpo a cada lado (0,75 m): las patas no deben quedar sobre la rampa ni a caballo de una esquina. Si no vale, prueba 6°, 12°… a cada lado (hasta 36°). Si no encuentra pared, usa un octógono de 6,5 m. Llegando por la cara de la rampa (135°) acaba en la cara este (105°).
+
+**Cómo sigue al faro.** En la pared vive en el espacio local del faro (punto de la pared y altura). En cada tick se recoloca con la pose del faro en ese tick (`LighthouseFloat.EvaluatePoseAtTick`), la misma en todas las instancias. Así sigue el balanceo sin física ni NavMesh: en la prueba, su posición local quedó fija mientras el faro subía y bajaba (ver Pruebas).
+
+### Red
+
+- **Anfitrión:** mueve la raíz en `FixedUpdateNetwork`. `NetworkTransform` la envía a los clientes.
+- **Pegado al faro:** `EnemyBrain.PlatformId` (el faro) y la pose local `PlatformLocalPosition` y `PlatformLocalRotation` son `[Networked]`. La pose local solo cambia mientras trepa (también en los 2 últimos metros a nado, para que el agarre empiece interpolado).
+- **Visual (`EnemyVisual`):** en todas las instancias, el hijo `Visual` se coloca con la pose local interpolada sobre el faro tal como se dibuja (`LocalRenderTime`). El faro y el eco se dibujan en instantes distintos en un cliente (como los jugadores en la cubierta, ver `PlayerPlatformRider`); así el Trepador no se despega ni tiembla. Al agarrarse entra con un fundido de 0,15 s; al soltarse vuelve a la raíz.
+- **`Speed` del Animator:** la velocidad real sobre el faro (también vertical, en la pared). Si el controller tuviera un bool `Climbing`, se escribe (ahora no lo tiene: la pared se ve por el giro de la raíz).
+- **Aviso:** el anfitrión envía un RPC fiable al empezar a trepar (`EnemyBrain.RaiseEvent`). En cada instancia salta `TrepadorBehaviour.OnClimbStarted(eco, lado)` y la HUD muestra "Un Trepador sube por el lado norte" (textos en `UiTexts`: `climberFormat`, `sideNorth`…). El lado es el rumbo desde el centro del faro: norte = +Z, este = +X. Quien entra después no ve avisos antiguos.
+
+### Cómo se le combate
+
+- **Remo y arpón desde la cubierta:** con el jugador junto al borde, mirando hacia fuera, el Trepador queda a unos 0,8 m en horizontal y su centro a 0,3 m por debajo del pecho del jugador (tolerancia 1,4 m): se le golpea sin asomarse. Es el "bajarlo de la pared" de la ficha. Probado: 5 golpes de remo (55 → 43 → 31 → 19 → 7 → muerto).
+- Un golpe lo frena 0,25 s, pero **no lo suelta** de la pared: si cayera con cada golpe, desde la cubierta no se le podría rematar.
+- **Haz del faro:** sí le afecta, en el agua y en la pared. El cono es 2D desde el eje de la linterna, con `minRange` 0: el Trepador está a 6,5 m del eje, dentro del alcance. Con el haz quieto apuntándole, murió en 3,05 s (16 pulsos). Girando, el haz le pasa por encima 0,67 s por vuelta. Dentro del haz, el remo hace ×2. Muerto por el haz **no** da aceite (como la Chispa).
+- **Aturdido** (haz con `stunOnHit`, linterna futura): se suelta, cae al agua (unos 0,7 s, 1 m hacia fuera), flota mientras dura el aturdido y vuelve a nadar y a trepar por el mismo punto. Probado con `StunNearest`.
+- **No ataca a los jugadores** ni los busca: un jugador nadando a su lado no le distrae. Decisión: su amenaza es el faro, y así no compite con la Chispa.
+- Muere pegado a la pared: el clip `Die` lo despega y lo da la vuelta, y se disuelve en 1 s sin dejar de seguir al faro.
+
+![[trepador-combate.png]]
+
+*El anfitrión golpea con el remo-garrote a un Trepador asomado al borde (aviso "-12 a un eco").*
+
+### Botín
+
+Con `EnemyLoot`, igual que la [[Chispa Gris]]: quien da el golpe final recibe **2–3 Aceite de Luz** en el inventario. Probado sin conexión (+3) y en red, con el golpe final del clon (+2 al jugador 2).
+
+### Aparición provisional (hasta F3-06)
+
+**Provisional:** la sustituyen las oleadas por datos de F3-06.
+
+- `EnemyDirector` escucha `DayNightCycle.OnHostPhaseChanged`. Al empezar cada noche programa de 1 a 2 Trepadores repartidos alrededor del faro. Aparecen en el agua a 24 m: el primero a los 8 s y los siguientes cada 20 s. Si la noche acaba antes, se cancelan.
+- Datos en `IslandEnemySpawnConfig` (sección "Trepadores de noche"): `climberPrefab`, `nightClimbersEnabled` (encendido por defecto), `nightClimberCount`, `nightClimberFirstDelay`, `nightClimberInterval` y `climberSpawnDistance`.
+- Respeta el límite de 40 enemigos activos (`maxActiveEnemies`): si está lleno, no sale y avisa en la consola.
+- Al terminar la noche los Trepadores que queden siguen ahí. Lo decidirá F3-06.
+
+### Depuración (`EnemyDebug`)
+
+| Orden | Quién | Qué hace |
+| --- | --- | --- |
+| `SpawnTrepador(rumbo, distancia)` | Anfitrión | Trepador en el mar en ese rumbo (0 = norte). Distancia ≤ 0: la de la config |
+| `SpawnTrepador("este", 12)` | Anfitrión | Por lado: norte, sur, este, oeste (o N, S, E, O) |
+| `Climbers()` | Cualquiera | Fase, altura, punto de la pared, pose local, vida, integridad y daño medido |
+| `ResetStructureStats()` | Anfitrión | Pone a cero el daño medido |
+| `WallJitter(true)` / `WallJitter()` | Cualquiera | Empieza a medir / devuelve cuánto se mueve el visual en el espacio del faro mientras ataca |
+| `SendToClones("Climbers")` | Editor MPPM | Lo ejecuta el clon: `List`, `Climbers`, `WallJitterStart`, `WallJitter`, `SpawnTrepador` (se rechaza) y `Leave` |
+
+### Pruebas (2026-11-18)
+
+**Sin conexión** (`StartOfflineTest`, ×1):
+
+- **Nado y agarre:** a 12 m al norte, nada 5 m en 2,48 s (2 m/s), se agarra y trepa hasta la altura de ataque en 1,58 s, y da el primer golpe 0,6 s después.
+- **Pegado al faro que se balancea:** posición local fija en (0; 1,50; 6,50) mientras en el mundo subía y bajaba entre 1,38 y 1,54 m. En el anfitrión, el visual se movió 0,3–0,7 cm en el espacio del faro (`WallJitter`, unos 4.900 frames).
+- **Daño a la estructura:** un golpe de 2 cada 96 ticks exactos (1,5 s). 26 golpes en 37,5 s; sin molestarle, 50 golpes de 100 a 0. Con cuatro Trepadores, la integridad baja a 0 y el faro deja de aceptar daño (la derrota es F3-09).
+- **Lados:** norte, este y sur dan "Un Trepador sube por el lado norte / este / sur" en la HUD (comprobado leyendo los avisos justo al saltar el evento). A 225° (suroeste) el aviso dice "sur".
+- **Rampa:** llegando por 135° (la cara de la rampa) trepa por 105°, en la cara este, con todo el cuerpo sobre pared lisa.
+- **Remo:** el jugador junto al borde norte lo mata en 5 golpes (55 → 7 → muerto) y recibe +3 Aceite de Luz (`[Enemy][Botín] … +3 Aceite de Luz`).
+- **Aturdido:** con `StunNearest` se suelta, cae al agua 1,1 m hacia fuera y, pasado el aturdido, vuelve a su punto.
+- **Haz:** apuntado y quieto sobre un Trepador en la pared, lo mata en 3,05 s (16 pulsos). Sin botín.
+- **Noche:** al pasar a Noche, "2 Trepador(es) en camino"; el primero sale a los 8 s, a 24 m.
+- **Límite de 40:** con 19 Chispas en las islas se crean 19 Trepadores más y los 6 siguientes se rechazan con aviso. Con 40 ecos (20 Trepadores pegados al faro) el editor va a unos 103 FPS de media, frente a 131 con solo las 19 Chispas. Era el editor con el clon de MPPM abierto: no es una medida de build.
+- Las Chispas de las islas siguen patrullando igual.
+
+**En red** (MPPM, escenario DosJugadores, anfitrión + clon):
+
+- **Misma posición y vida:** anfitrión y clon ven el mismo Trepador en (−0,07; 1,83; 6,50), con 55 de vida e integridad 84.
+- **Sin tirones en el clon:** la primera versión movía el visual de los clientes con `MovePointAtTime`, como los jugadores. Daba 7–11 cm de rango vertical en el clon. Con la pose local `[Networked]` interpolada sobre el faro dibujado: **0,00 cm** en el anfitrión y en el clon, y el mismo punto local en los dos, p. ej. (6,500; 1,800; −1,741).
+- **Aviso:** el clon recibe `[Trepador][Client] … sube por el lado North / East` con el lado correcto. El anfitrión ve "Un Trepador sube por el lado norte | … este" y luego "… oeste".
+- **Remo desde el clon:** el jugador 2, en el borde norte, lo mata en 5 golpes y recibe +2 Aceite de Luz.
+- **Entrar tarde:** el clon sale (`SendToClones("Leave")`) y vuelve a entrar (jugador 3) con tres Trepadores atacando. Los ve pegados al faro (`plataforma=faro`, `Attack`, misma posición) y su visual se mueve 0,00 cm.
+
+**No probado:**
+
+- Con 3–4 jugadores a la vez, en build y con latencia real.
+- El arpón contra el Trepador (usa el mismo código que el remo).
+- El rendimiento en una build y en un PC de gama baja.
+- Varios Trepadores muy juntos llegando a la vez a la misma cara (el reparto por ángulo está programado, pero solo se probó con 4 a la vez).
+
+### Archivos
+
+- **Scripts** (`Assets/_Game/Scripts/Enemies/`): `TrepadorBehaviour` (nuevo). Cambios en `EnemyBehaviour` (`OwnsMovement`, `Simulate`, `OnBrainSpawned`, `OnStunned`, `OnBrainEvent`), `EnemyBrain` (`PlatformId`, pose local, `SetActivity`, `CountAttack`, `RaiseEvent`), `EnemyVisual` (pose sobre la plataforma, `Speed` sobre ella), `EnemyData` (sección "Escalada"), `EnemyDirector` e `IslandEnemySpawnConfig` (aparición provisional) y `EnemyDebug`.
+- **HUD:** `GameHud.HandleClimbStarted` y los textos de `UiTexts`.
+- **Prefab de red:** `Assets/_Game/Prefabs/Enemies/Trepador.prefab`. Lleva `NetworkObject`, `NetworkTransform`, `EnemyBrain`, `TrepadorBehaviour`, `EnemyVisual`, `NetworkPoolable` (pool) y una hurtbox de cápsula horizontal (trigger). `Trepador_Visual` va anidado como "Visual".
+- **Builder:** `ArtSource/Gameplay/Enemies/EnemyBuilder.cs` (idempotente; crea también la Chispa y monta el `EnemyDirector` en Mar).
 
 ## Capturas
 
@@ -204,5 +341,6 @@ La prueba de silueta a 20 m está en la sección **Silueta**.
 
 - Guía visual: [[style]] (§1.5 niebla y ecos, §1.10 legibilidad, §2 presupuesto y materiales, §3 siluetas)
 - Decisión: [[Adelantar islas y enemigos]]
+- Faro: [[Estado del faro]] (integridad) · [[Haz de luz]] · [[Combate]]
 - Personajes: [[Chispa Gris]] · [[Guardafaro]]
-- Tareas: [[PROGRESS]]. F3-02 (esta ficha, el shader y el prefab), F3-03 (IA base `EnemyBrain`), F3-04 ([[Chispa Gris]]), F3-05 (enemigo Trepador)
+- Tareas: [[PROGRESS]]. F3-02 (esta ficha, el shader y el prefab), F3-03 (IA base `EnemyBrain`), F3-04 ([[Chispa Gris]]), F3-05 (comportamiento en juego, sección **Comportamiento en juego (F3-05)**)

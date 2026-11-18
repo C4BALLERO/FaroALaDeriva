@@ -123,6 +123,11 @@ MonoBehaviour:
   _AttackCount: 0
   _HomeIsland: 0
   _HomePosition: {x: 0, y: 0, z: 0}
+  _LootDropped: 0
+  _PlatformId:
+    Object:
+      Raw: 0
+    Behaviour: 0
 --- !u!114 &3047961801130095725
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -131,6 +131,14 @@ namespace FaroALaDeriva.UI
         public string lighthouseRelit = "El faro vuelve a brillar";
         public string lighthouseCollapse = "El faro se derrumba";
 
+        [Header("Avisos: ecos (F3-05)")]
+        [Tooltip("Un Trepador empieza a subir por el faro. {0} = lado (sideNorth, sideSouth...).")]
+        public string climberFormat = "Un Trepador sube por el lado {0}";
+        public string sideNorth = "norte";
+        public string sideEast = "este";
+        public string sideSouth = "sur";
+        public string sideWest = "oeste";
+
         [Header("Avisos: lámpara de aceite (F2-14)")]
         [Tooltip("{0} = combustible añadido (redondeado), {1} = unidades de Aceite de Luz.")]
         public string lampLoadedFormat = "+{0} combustible ({1} Aceite de Luz)";

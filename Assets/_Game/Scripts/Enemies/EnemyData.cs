@@ -62,6 +62,7 @@ namespace FaroALaDeriva.Enemies
         [Min(0f)] public float attackRange = 1f;
         [Tooltip("Margen extra en el impacto: si el objetivo se alejó más que attackRange + esto, el golpe falla.")]
         [Min(0f)] public float attackReach = 0.4f;
+        [Tooltip("Daño por golpe: a la vida del jugador (Chispa) o a la integridad del faro (Trepador).")]
         [Min(0f)] public float attackDamage = 8f;
         [Tooltip("Desde el inicio del ataque hasta el impacto (el salto del clip llega al frente a los 0,26 s).")]
         [Min(0f)] public float attackImpactTime = 0.26f;
@@ -82,6 +83,33 @@ namespace FaroALaDeriva.Enemies
         [Tooltip("Distancia a la que se empujan entre ellos para no amontonarse.")]
         [Min(0f)] public float separationRadius = 0.8f;
         [Min(0f)] public float separationStrength = 3f;
+
+        [Header("Escalada (Trepador, ver TrepadorBehaviour)")]
+        [Tooltip("Velocidad nadando hacia el faro.")]
+        [Min(0f)] public float swimSpeed = 2f;
+        [Tooltip("Velocidad trepando por la pared del faro.")]
+        [Min(0f)] public float climbSpeed = 1.5f;
+        [Tooltip("El pivote (los pies) va esto por debajo de la superficie del mar al nadar.")]
+        [Min(0f)] public float swimDepth = 0.3f;
+        [Tooltip("Distancia a la pared a la que deja de nadar y se agarra.")]
+        [Min(0f)] public float grabDistance = 0.5f;
+        [Tooltip("Tiempo para pasar de nadar a estar pegado a la pared (gira la raíz 90°).")]
+        [Min(0.01f)] public float grabDuration = 0.35f;
+        [Tooltip("Altura del pivote sobre el nivel medio del mar (espacio local del faro) a la que se para y ataca. " +
+                 "Cubierta a 1,2 m y borde hasta 2,2 m: a 1,8 m asoma la cabeza y las garras por encima del borde.")]
+        public float wallAttackHeight = 1.8f;
+        [Tooltip("Altura (local del faro) del rayo que busca la pared al elegir dónde trepar (bajo la cubierta).")]
+        public float wallProbeHeight = 0.5f;
+        [Tooltip("Si el rayo no encuentra pared, radio de reserva del casco (apotema del octógono).")]
+        [Min(0.5f)] public float wallFallbackRadius = 6.5f;
+        [Tooltip("Separación mínima (grados alrededor del faro) entre los puntos de dos Trepadores.")]
+        [Min(0f)] public float wallSpacingDegrees = 12f;
+        [Tooltip("Aturdido en la pared (haz con aturdido, linterna) = se suelta y cae al agua; luego vuelve a nadar.")]
+        public bool fallOnStun = true;
+        [Tooltip("Velocidad hacia fuera de la pared al soltarse.")]
+        [Min(0f)] public float fallOutwardSpeed = 1.5f;
+        [Tooltip("Mínimo de segundos entre dos avisos en la HUD del mismo Trepador (si cae y vuelve a subir).")]
+        [Min(0f)] public float climbNoticeCooldown = 15f;
 
         [Header("Golpes, aturdido y muerte")]
         [Tooltip("Al recibir daño se queda quieto este tiempo (0 = no se frena).")]

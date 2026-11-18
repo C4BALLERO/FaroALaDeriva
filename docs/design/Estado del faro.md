@@ -146,7 +146,7 @@ Asset: `Assets/_Game/Data/Lighthouse/LighthouseConfig.asset` (`LighthouseConfig`
 
 - **F2-14 (cargar aceite, hecho):** ver [[#Cargar la lámpara (F2-14)]].
 - **F3-01 (haz, hecho):** ver [[Haz de luz]]. El haz gira y daña solo de noche y con `IsLit`; con `IsFuelLow` se ve más tenue.
-- **F3-05 (Trepador):** `IDamageable.ApplyDamage(daño, new DamageSource(DamageKind.Enemy, Object, punto))`, o `HostDamageIntegrity`. Para elegir objetivo, `CanReceiveDamage`. El Bebedor de Luz (GDD) usará `HostConsumeFuel`.
+- **F3-05 (Trepador, hecho):** el [[Trepador]] trepa por el casco y golpea la estructura con `HostDamageIntegrity(2, DamageKind.Enemy)` cada 1,5 s; uno solo, sin molestarle, la baja de 100 a 0 en unos 74 s. Ver [[Trepador#Comportamiento en juego (F3-05)]]. El Bebedor de Luz (GDD) usará `HostConsumeFuel`.
 - **F3-09 (derrota):**
   - `OnHostFuelEmpty`: daño continuo de la Bruma mientras `!IsLit`. Para con `OnHostRelit`.
   - `OnHostIntegrityZero`: perder la noche y `DayNightCycle.HostSetPhase(Dawn)`.
@@ -346,4 +346,4 @@ El host escribe en consola `[Faro][Host] …` con cada recarga, daño o apagado,
 - Una build.
 - Más de 2 jugadores.
 - Las zonas 2 y 3 ni la noche de jefe (multiplicadores calculados, no medidos).
-- Daño de un eco real: el Trepador es F3-05.
+- Daño de un eco real: probado en F3-05 con el [[Trepador]].

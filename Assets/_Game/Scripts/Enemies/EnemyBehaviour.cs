@@ -7,6 +7,23 @@ namespace FaroALaDeriva.Enemies
     [RequireComponent(typeof(EnemyBrain))]
     public abstract class EnemyBehaviour : MonoBehaviour
     {
+        // true = el comportamiento mueve al eco él solo (sin NavMesh de isla, p. ej. el Trepador en el faro):
+        // EnemyBrain no busca objetivo, no persigue ni ataca por su cuenta y llama a Simulate en cada tick (también
+        // aturdido y muriendo). EnemyBrain sigue llevando la vida, el aturdido, la muerte, el botín y el Despawn.
+        public virtual bool OwnsMovement => false;
+
+        // Host: un tick de simulación cuando OwnsMovement. brain.State dice si está aturdido o muerto.
+        public virtual void Simulate(EnemyBrain brain, float dt) { }
+
+        // Aparece (también al salir del pool). En todas las instancias: reiniciar lo local aquí.
+        public virtual void OnBrainSpawned(EnemyBrain brain) { }
+
+        // Host: acaba de quedar aturdido (haz, linterna).
+        public virtual void OnStunned(EnemyBrain brain) { }
+
+        // Todas las instancias: evento propio enviado por el host con EnemyBrain.RaiseEvent (RPC fiable).
+        public virtual void OnBrainEvent(EnemyBrain brain, byte code, byte arg) { }
+
         // Punto al que ir mientras persigue (por defecto, el propio objetivo).
         public virtual Vector3 GetChaseDestination(EnemyBrain brain, EnemyTarget target)
         {

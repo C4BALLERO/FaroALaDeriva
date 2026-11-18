@@ -1,6 +1,9 @@
+using System.Collections.Concurrent;
 using System.Text;
 using FaroALaDeriva.Combat;
 using FaroALaDeriva.Inventory;
+using FaroALaDeriva.Lighthouse;
+using Fusion;
 using UnityEngine;
 
 namespace FaroALaDeriva.Enemies
@@ -12,12 +15,24 @@ namespace FaroALaDeriva.Enemies
     //   FaroALaDeriva.Enemies.EnemyDebug.KillNearest(new UnityEngine.Vector3(20, 0, -5))
     //   FaroALaDeriva.Enemies.EnemyDebug.KillNearestAsPlayer()     // host: golpe final de jugador (da botín)
     //   FaroALaDeriva.Enemies.EnemyDebug.KillNearestAsPlayer(2)    // host: como el jugador con PlayerId 2
+    // Trepador (F3-05):
+    //   FaroALaDeriva.Enemies.EnemyDebug.SpawnTrepador(0)          // host: Trepador en el mar al norte (rumbo 0°)
+    //   FaroALaDeriva.Enemies.EnemyDebug.SpawnTrepador("este", 12) // host: por lado (norte/sur/este/oeste) y distancia
+    //   FaroALaDeriva.Enemies.EnemyDebug.Climbers()                // cualquiera: fase, altura, plataforma, integridad
+    //   FaroALaDeriva.Enemies.EnemyDebug.ResetStructureStats()     // host: pone a cero el daño medido a la estructura
+    //   FaroALaDeriva.Enemies.EnemyDebug.WallJitter(true)          // cualquiera: empieza a medir los tirones en la pared
+    //   FaroALaDeriva.Enemies.EnemyDebug.WallJitter()              // cualquiera: rango de la posición visual en el faro
+    //   FaroALaDeriva.Enemies.EnemyDebug.SendToClones("Climbers")  // editor MPPM: lo ejecuta cada clon
+    //     (órdenes: List, Climbers, WallJitterStart, WallJitter, SpawnTrepador(a), Leave; en un clon las de host se
+    //     rechazan. Leave: el clon sale de la partida y vuelve a entrar solo si el principal le reenvía el código)
     public static class EnemyDebug
     {
         // Escribe en consola los cambios de estado y el daño recibido (lo activa EnemyDirector según su config).
         public static bool LogStates;
         // Escribe en consola cada botín entregado (quién, cuánto, cuánto se perdió).
         public static bool LogLoot = true;
+        // Escribe en consola cada aviso de Trepador recibido (en cada instancia).
+        public static bool LogClimbers = true;
 
         public static string List()
         {
@@ -119,6 +134,127 @@ namespace FaroALaDeriva.Enemies
             return best;
         }
 
+        // ---------- Trepador (F3-05) ----------
+
+        // Host: Trepador en el mar en el rumbo dado (grados en el mundo: 0 = norte/+Z, 90 = este/+X).
+        public static string SpawnTrepador(float bearingDegrees = 0f, float distance = -1f)
+        {
+            var director = EnemyDirector.Instance;
+            if (director == null || director.Object == null || !director.Object.IsValid) return "sin EnemyDirector";
+            if (!director.HasStateAuthority) return "SpawnTrepador solo en el host";
+            var brain = director.HostSpawnClimber(bearingDegrees, distance);
+            if (brain == null) return "no se pudo crear (falta prefab o límite de enemigos)";
+            var p = brain.transform.position;
+            return $"{brain.name} rumbo {Mathf.Repeat(bearingDegrees, 360f):F0}° pos=({p.x:F1},{p.y:F2},{p.z:F1})";
+        }
+
+        // Host: por lado ("norte", "sur", "este", "oeste" o N/S/E/O).
+        public static string SpawnTrepador(string side, float distance = -1f)
+        {
+            switch ((side ?? string.Empty).Trim().ToLowerInvariant())
+            {
+                case "n": case "norte": case "north": return SpawnTrepador(0f, distance);
+                case "e": case "este": case "east": return SpawnTrepador(90f, distance);
+                case "s": case "sur": case "south": return SpawnTrepador(180f, distance);
+                case "o": case "w": case "oeste": case "west": return SpawnTrepador(270f, distance);
+                default: return "lado desconocido (norte, sur, este, oeste)";
+            }
+        }
+
+        // Estado de los Trepadores. En el host incluye la fase y el daño a la estructura; en un cliente, lo que ve.
+        public static string Climbers()
+        {
+            var sb = new StringBuilder();
+            var state = LighthouseState.Instance;
+            var integrity = state != null && state.IsReady ? $"{state.Integrity:0.##}/{state.IntegrityMax:0}" : "-";
+            sb.AppendLine($"Integridad {integrity} · daño Trepadores {TrepadorBehaviour.HostStructureDamage:0.##} en " +
+                          $"{TrepadorBehaviour.HostStructureHits} golpes (t {TrepadorBehaviour.HostFirstHitTime:F2} → {TrepadorBehaviour.HostLastHitTime:F2})");
+            Transform faro = state != null ? state.transform : null;
+            foreach (var brain in EnemyRegistry.All)
+            {
+                if (brain == null || brain.Object == null || !brain.Object.IsValid) continue;
+                if (!(brain.Behaviour is TrepadorBehaviour climber)) continue;
+                var p = brain.transform.position;
+                var local = faro != null ? faro.InverseTransformPoint(p) : p;
+                var peer = brain.Runner.IsServer ? "host" : "cliente";
+                var detail = brain.HasStateAuthority ? climber.Describe() : string.Empty;
+                sb.AppendLine($"  [{peer} tick {brain.Runner.Tick.Raw}] {brain.name} {brain.State} vida={brain.Health:F1}/{brain.MaxHealth:F0} " +
+                              $"plataforma={(brain.PlatformId.IsValid ? "faro" : "-")} pos=({p.x:F2},{p.y:F2},{p.z:F2}) " +
+                              $"local=({local.x:F2},{local.y:F2},{local.z:F2}) botín={brain.LootDropped} {detail}");
+            }
+            return sb.ToString();
+        }
+
+        public static string ResetStructureStats()
+        {
+            TrepadorBehaviour.ResetHostStats();
+            return "estadísticas de daño a la estructura a cero";
+        }
+
+        // start = true: borra las medidas y empieza a medir. Sin argumento: devuelve el rango (máx - mín) de la posición
+        // visual de cada Trepador en el espacio del faro, mientras ataca pegado a él, en cm.
+        public static string WallJitter(bool start = false)
+        {
+            if (start)
+            {
+                EnemyVisual.WallSamples.Clear();
+                EnemyVisual.TrackWallJitter = true;
+                return "midiendo";
+            }
+            var sb = new StringBuilder();
+            sb.AppendLine($"Tirones en la pared (midiendo={EnemyVisual.TrackWallJitter}):");
+            foreach (var pair in EnemyVisual.WallSamples)
+            {
+                var range = (pair.Value.Max - pair.Value.Min) * 100f;
+                var mid = (pair.Value.Max + pair.Value.Min) * 0.5f;
+                sb.AppendLine($"  {pair.Key}: {pair.Value.Frames} frames, rango x={range.x:F2} y={range.y:F2} z={range.z:F2} cm, " +
+                              $"centro local=({mid.x:F3},{mid.y:F3},{mid.z:F3})");
+            }
+            return sb.ToString();
+        }
+
+#if UNITY_EDITOR
+        // ---------- MPPM: órdenes del editor principal a los clones ----------
+
+        private static readonly ConcurrentQueue<EnemyDebugMppmCommand> s_mppmQueue = new ConcurrentQueue<EnemyDebugMppmCommand>();
+
+        public static string SendToClones(string command, float a = 0f)
+        {
+            if (FusionMppm.Status != FusionMppmStatus.MainInstance || FusionMppm.MainEditor == null)
+            {
+                return "solo desde el editor principal con MPPM";
+            }
+            FusionMppm.MainEditor.Send(new EnemyDebugMppmCommand { Command = command, A = a });
+            return $"enviado a los clones: {command}({a})";
+        }
+
+        internal static void Enqueue(EnemyDebugMppmCommand command) => s_mppmQueue.Enqueue(command);
+
+        // Lo llama EnemyDirector.Render en el hilo principal.
+        internal static void PumpMppmCommands()
+        {
+            while (s_mppmQueue.TryDequeue(out var command))
+            {
+                string result;
+                switch (command.Command)
+                {
+                    case "List": result = List(); break;
+                    case "Climbers": result = Climbers(); break;
+                    case "WallJitterStart": result = WallJitter(true); break;
+                    case "WallJitter": result = WallJitter(); break;
+                    case "SpawnTrepador": result = SpawnTrepador(command.A); break;
+                    case "Leave":
+                        var launcher = FaroALaDeriva.Network.NetworkLauncher.Instance;
+                        if (launcher != null) launcher.LeaveGame();
+                        result = launcher != null ? "saliendo de la partida" : "sin NetworkLauncher";
+                        break;
+                    default: result = "orden desconocida"; break;
+                }
+                Debug.Log($"[EnemyDebug][MPPM] {command.Command}({command.A}) -> {result}");
+            }
+        }
+#endif
+
         // Copia: matar o despawnear modifica el registro mientras se recorre.
         private static EnemyBrain[] ToArraySafe(this System.Collections.Generic.IReadOnlyList<EnemyBrain> list)
         {
@@ -128,3 +264,22 @@ namespace FaroALaDeriva.Enemies
         }
     }
 }
+
+#if UNITY_EDITOR
+namespace FaroALaDeriva.Enemies
+{
+    // Solo editor: orden de depuración de los ecos enviada a los clones de Multiplayer Play Mode.
+    [System.Serializable]
+    public class EnemyDebugMppmCommand : FusionMppmCommand
+    {
+        public string Command;
+        public float A;
+
+        public override void Execute()
+        {
+            Debug.Log($"[EnemyDebug][MPPM] recibido {Command}({A})");
+            EnemyDebug.Enqueue(this);
+        }
+    }
+}
+#endif

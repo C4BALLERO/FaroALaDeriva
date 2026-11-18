@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using FaroALaDeriva.World;
 using Fusion;
 using UnityEngine;
 
@@ -8,6 +9,11 @@ namespace FaroALaDeriva.Enemies
     // [Networked] de EnemyBrain (comparado en cada Render) y efectos del material de niebla (_HitFlash, _Stunned, _Dissolve).
     // El material se anima con una instancia temporal (de EnemyMaterialPool) solo mientras dura el efecto;
     // nunca con MaterialPropertyBlock (rompe el SRP Batcher). No toca la simulación.
+    // Pegado a una plataforma móvil (EnemyBrain.PlatformId, p. ej. el Trepador en el faro): Speed es la velocidad
+    // sobre la plataforma (también en vertical, en la pared) y el hijo visual se coloca con la pose local [Networked]
+    // (EnemyBrain.PlatformLocalPosition/Rotation, interpolada) sobre la plataforma tal como se dibuja: pegado a la pared
+    // sin tirones aunque el faro (LocalRenderTime) y el eco (NetworkTransform, RemoteRenderTime en los clientes) se
+    // dibujen en instantes distintos. La raíz (colisiones, estado de red) no se toca.
     [RequireComponent(typeof(EnemyBrain))]
     public class EnemyVisual : NetworkBehaviour
     {
@@ -16,6 +22,9 @@ namespace FaroALaDeriva.Enemies
         private static readonly int HitParam = Animator.StringToHash("Hit");
         private static readonly int StunnedParam = Animator.StringToHash("Stunned");
         private static readonly int DieParam = Animator.StringToHash("Die");
+        // Opcional en el controller: pegado a una pared/plataforma (si el Animator no lo tiene, no se escribe).
+        private static readonly int ClimbingParam = Animator.StringToHash("Climbing");
+        private const float PlatformBlendTime = 0.15f;
         private static readonly int IdleState = Animator.StringToHash("Idle");
         private static readonly int HitFlashId = Shader.PropertyToID("_HitFlash");
         private static readonly int StunnedId = Shader.PropertyToID("_Stunned");
@@ -45,11 +54,54 @@ namespace FaroALaDeriva.Enemies
         private float _dissolve;
         private bool _dying;
         private bool _stunned;
+        private bool _hasClimbingParam;
+        private bool _spawned;
+        // Pose visual sobre la plataforma
+        private Transform _visualRoot;
+        private Vector3 _visualLocalPosition;
+        private Quaternion _visualLocalRotation = Quaternion.identity;
+        private float _platformWeight;
+        private bool _hasPlatformPose;
+        private bool _visualMoved;
+        private Vector3 _platformPosition;
+        private Quaternion _platformRotation = Quaternion.identity;
+        // Velocidad sobre la plataforma: último punto y su instante de red
+        private IMovingPlatform _speedPlatform;
+        private double _lastRenderTime;
+
+        // Depuración (EnemyDebug.WallJitter): posición visual en el espacio del faro mientras ataca pegado a él.
+        public static bool TrackWallJitter;
+        public struct WallSample
+        {
+            public Vector3 Min;
+            public Vector3 Max;
+            public int Frames;
+        }
+        public static readonly Dictionary<NetworkId, WallSample> WallSamples = new Dictionary<NetworkId, WallSample>();
 
         private void Awake()
         {
             _brain = GetComponent<EnemyBrain>();
             if (animator == null) animator = GetComponentInChildren<Animator>(true);
+            if (animator != null)
+            {
+                if (animator.transform != transform && animator.transform.IsChildOf(transform))
+                {
+                    _visualRoot = animator.transform;
+                    _visualLocalPosition = _visualRoot.localPosition;
+                    _visualLocalRotation = _visualRoot.localRotation;
+                }
+                if (animator.runtimeAnimatorController != null)
+                {
+                    foreach (var parameter in animator.parameters)
+                    {
+                        if (parameter.nameHash == ClimbingParam && parameter.type == AnimatorControllerParameterType.Bool)
+                        {
+                            _hasClimbingParam = true;
+                        }
+                    }
+                }
+            }
             foreach (var renderer in GetComponentsInChildren<Renderer>(true))
             {
                 var shared = renderer.sharedMaterials;
@@ -69,6 +121,11 @@ namespace FaroALaDeriva.Enemies
             _dissolve = 0f;
             _dying = false;
             _stunned = false;
+            _spawned = true;
+            _speedPlatform = null;
+            ResetPlatformVisual();
+            // Si aparece ya pegado (entrar tarde), la corrección entra sin fundido
+            if (_brain.PlatformId.IsValid) _platformWeight = 1f;
             ReleaseMaterial();
             if (animator != null)
             {
@@ -83,6 +140,9 @@ namespace FaroALaDeriva.Enemies
 
         public override void Despawned(NetworkRunner runner, bool hasState)
         {
+            _spawned = false;
+            ResetPlatformVisual();
+            WallSamples.Remove(Object.Id);
             ReleaseMaterial();
         }
 
@@ -107,6 +167,113 @@ namespace FaroALaDeriva.Enemies
             var dt = Time.deltaTime;
             UpdateSpeed(dt);
             UpdateMaterial(dt);
+            if (_hasClimbingParam && animator != null)
+            {
+                animator.SetBool(ClimbingParam, _brain.PlatformId.IsValid && !_dying);
+            }
+            ReadPlatformPose();
+        }
+
+        // Pose local sobre la plataforma interpolada al instante en que se dibuja este eco. Si en un frame no hay
+        // interpolación válida se conserva la última (o, la primera vez, el último valor recibido).
+        private void ReadPlatformPose()
+        {
+            if (!_brain.PlatformId.IsValid)
+            {
+                _hasPlatformPose = false;
+                return;
+            }
+            var interpolator = new NetworkBehaviourBufferInterpolator(_brain);
+            if (!interpolator.Valid)
+            {
+                if (!_hasPlatformPose)
+                {
+                    _platformPosition = _brain.PlatformLocalPosition;
+                    _platformRotation = _brain.PlatformLocalRotation;
+                    _hasPlatformPose = Quaternion.Dot(_platformRotation, _platformRotation) > 0.25f;
+                }
+                return;
+            }
+            var rotation = interpolator.Quaternion(nameof(EnemyBrain.PlatformLocalRotation));
+            var length = Mathf.Sqrt(rotation.x * rotation.x + rotation.y * rotation.y + rotation.z * rotation.z + rotation.w * rotation.w);
+            if (length < 0.5f)
+            {
+                return; // conserva la última pose
+            }
+            _platformPosition = interpolator.Vector3(nameof(EnemyBrain.PlatformLocalPosition));
+            _platformRotation = new Quaternion(rotation.x / length, rotation.y / length, rotation.z / length, rotation.w / length);
+            _hasPlatformPose = true;
+        }
+
+        // Solo visual. Después del Render de Fusion: la raíz ya está en su posición interpolada.
+        private void LateUpdate()
+        {
+            if (!_spawned || _visualRoot == null || Object == null || !Object.IsValid)
+            {
+                return;
+            }
+            var platform = FindPlatform();
+            if (platform is Component component && _hasPlatformPose)
+            {
+                // Pegado: pose local sobre el faro tal como se dibuja ahora (entra con un fundido corto)
+                _platformWeight = Mathf.MoveTowards(_platformWeight, 1f, Time.deltaTime / PlatformBlendTime);
+                var surface = component.transform;
+                var position = surface.position + surface.rotation * _platformPosition;
+                var rotation = surface.rotation * _platformRotation;
+                _visualRoot.SetPositionAndRotation(Vector3.Lerp(transform.position, position, _platformWeight),
+                    Quaternion.Slerp(transform.rotation, rotation, _platformWeight) * _visualLocalRotation);
+                _visualMoved = true;
+            }
+            else if (_visualMoved)
+            {
+                // Suelto (cae, nada): vuelve a la raíz sin fundido (en ese instante coinciden a pocos cm)
+                ResetPlatformVisual();
+            }
+            if (TrackWallJitter)
+            {
+                SampleWallJitter(platform);
+            }
+        }
+
+        private IMovingPlatform FindPlatform()
+        {
+            var id = _brain.PlatformId;
+            if (!id.IsValid || Runner == null || !Runner.TryFindBehaviour(id, out var behaviour))
+            {
+                return null;
+            }
+            return behaviour as IMovingPlatform;
+        }
+
+        private void ResetPlatformVisual()
+        {
+            _platformWeight = 0f;
+            _visualMoved = false;
+            if (_visualRoot != null)
+            {
+                _visualRoot.localPosition = _visualLocalPosition;
+                _visualRoot.localRotation = _visualLocalRotation;
+            }
+        }
+
+        // Rango de la posición visual en el espacio del faro (tal como se dibuja) mientras ataca: ~0 = pegado sin tirones.
+        private void SampleWallJitter(IMovingPlatform platform)
+        {
+            if (!(platform is Component component) || _brain.State != EnemyState.Attack)
+            {
+                return;
+            }
+            var visual = _visualRoot != null ? _visualRoot.position : transform.position;
+            var local = component.transform.InverseTransformPoint(visual);
+            var id = Object.Id;
+            if (!WallSamples.TryGetValue(id, out var sample) || sample.Frames == 0)
+            {
+                sample = new WallSample { Min = local, Max = local, Frames = 0 };
+            }
+            sample.Min = Vector3.Min(sample.Min, local);
+            sample.Max = Vector3.Max(sample.Max, local);
+            sample.Frames++;
+            WallSamples[id] = sample;
         }
 
         private void OnHit()
@@ -154,13 +321,26 @@ namespace FaroALaDeriva.Enemies
             }
         }
 
-        // Speed = velocidad horizontal real (interpolada) en m/s.
+        // Speed = velocidad horizontal real (interpolada) en m/s. Pegado a una plataforma: velocidad sobre ella (3D).
         private void UpdateSpeed(float dt)
         {
             var position = transform.position;
-            var delta = position - _lastPosition;
-            delta.y = 0f;
+            var platform = FindPlatform();
+            // Instante de red en que se dibuja la raíz (host: local; cliente: remoto)
+            var renderTime = Object.IsInSimulation ? Runner.LocalRenderTime : Runner.RemoteRenderTime;
+            Vector3 delta;
+            if (platform != null && platform == _speedPlatform)
+            {
+                delta = position - platform.MovePointAtTime(_lastPosition, _lastRenderTime, renderTime);
+            }
+            else
+            {
+                delta = position - _lastPosition;
+                delta.y = 0f;
+            }
+            _speedPlatform = platform;
             _lastPosition = position;
+            _lastRenderTime = renderTime;
             if (dt <= 0f) return;
             var raw = _dying || _stunned ? 0f : delta.magnitude / dt;
             var damping = _brain.Data != null ? _brain.Data.animatorSpeedDamping : 0.08f;

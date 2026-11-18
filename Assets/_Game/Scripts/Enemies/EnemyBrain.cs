@@ -25,6 +25,13 @@ namespace FaroALaDeriva.Enemies
         [Networked] public Vector3 HomePosition { get; private set; }
         // Unidades de botín soltadas al morir (0 = nada). Para VFX/audio en todas las instancias (EnemyLoot).
         [Networked] public byte LootDropped { get; private set; }
+        // Plataforma móvil a la que va pegado (el faro para el Trepador); vacío = suelo fijo o agua.
+        // Los clientes la usan para dibujarlo pegado a ella (EnemyVisual).
+        [Networked] public NetworkBehaviourId PlatformId { get; private set; }
+        // Pose en el espacio local de la plataforma (válida mientras va pegado y justo antes de agarrarse). Los clientes
+        // la interpolan y la colocan sobre la plataforma tal como se dibuja: pegado sin tirones (EnemyVisual).
+        [Networked] public Vector3 PlatformLocalPosition { get; private set; }
+        [Networked] public Quaternion PlatformLocalRotation { get; private set; }
 
         // Fin del estado actual (espera en Idle, ataque, aturdido, muerte).
         [Networked] private TickTimer StateTimer { get; set; }
@@ -38,6 +45,14 @@ namespace FaroALaDeriva.Enemies
         public float MaxHealth => data != null ? data.maxHealth : 1f;
         public float NormalizedHealth => Health / MaxHealth;
         public EnemyBehaviour Behaviour => _behaviour;
+        // El comportamiento propio mueve al eco (sin NavMesh): ver EnemyBehaviour.OwnsMovement.
+        public bool BehaviourOwnsMovement => _behaviour != null && _behaviour.OwnsMovement;
+        // Tiempo de simulación en s (tick * DeltaTime), igual que usan los temporizadores del cerebro.
+        public float SimTime => Now;
+        // Host: frenazo breve tras recibir un golpe (hitStaggerDuration).
+        public bool IsStaggered => !StaggerTimer.ExpiredOrNotRunning(Runner);
+        // Host: aturdido y ya cumplido su tiempo (para comportamientos con OwnsMovement).
+        public bool IsStunOver => State == EnemyState.Stunned && StateTimer.ExpiredOrNotRunning(Runner);
         // Velocidad horizontal simulada (solo host).
         public Vector3 Velocity => _navigator.Velocity;
 
@@ -87,9 +102,16 @@ namespace FaroALaDeriva.Enemies
             {
                 Health = data.maxHealth;
                 LootDropped = 0;
+                PlatformId = default;
+                PlatformLocalPosition = default;
+                PlatformLocalRotation = Quaternion.identity;
                 // Desfase inicial para que el grupo no piense en el mismo tick
                 _nextSenseTime = Now + Random01() * data.senseInterval;
                 EnterIdle();
+            }
+            if (_behaviour != null)
+            {
+                _behaviour.OnBrainSpawned(this);
             }
         }
 
@@ -126,8 +148,8 @@ namespace FaroALaDeriva.Enemies
             {
                 StaggerTimer = TickTimer.CreateFromSeconds(Runner, data.hitStaggerDuration);
             }
-            // Quien le pega pasa a ser su objetivo si no tenía uno
-            if (!_target.IsValid)
+            // Quien le pega pasa a ser su objetivo si no tenía uno (no si el comportamiento lleva el movimiento)
+            if (!_target.IsValid && !BehaviourOwnsMovement)
             {
                 var attacker = EnemyTargeting.FromAttacker(Runner, source.Attacker);
                 if (attacker.IsValid && IsReachable(attacker))
@@ -156,6 +178,10 @@ namespace FaroALaDeriva.Enemies
             _navigator.Stop();
             SetState(EnemyState.Stunned);
             StateTimer = TickTimer.CreateFromSeconds(Runner, seconds);
+            if (_behaviour != null)
+            {
+                _behaviour.OnStunned(this);
+            }
             return true;
         }
 
@@ -168,6 +194,67 @@ namespace FaroALaDeriva.Enemies
                 return;
             }
             _navigator.AddVelocity(velocity);
+        }
+
+        // ---------- API para comportamientos con OwnsMovement (host) ----------
+
+        // Cambia el estado de actividad (Idle, Patrol, Chase, Attack, Return). Aturdido y muerto solo los pone el cerebro.
+        public void SetActivity(EnemyState state)
+        {
+            if (!HasStateAuthority || IsDead || state == EnemyState.Dead || state == EnemyState.Stunned)
+            {
+                return;
+            }
+            SetState(state);
+        }
+
+        // Inicio de un ataque propio: dispara la animación Attack en todas las instancias.
+        public void CountAttack()
+        {
+            if (HasStateAuthority && !IsDead)
+            {
+                AttackCount++;
+            }
+        }
+
+        // Pega el eco a una plataforma móvil (null = la suelta).
+        public void SetPlatform(NetworkBehaviour platform)
+        {
+            if (HasStateAuthority)
+            {
+                PlatformId = platform != null ? platform.Id : default;
+            }
+        }
+
+        // Pose en el espacio local de la plataforma (ver PlatformLocalPosition). Solo cambia mientras trepa.
+        public void SetPlatformLocalPose(Vector3 localPosition, Quaternion localRotation)
+        {
+            if (HasStateAuthority)
+            {
+                PlatformLocalPosition = localPosition;
+                PlatformLocalRotation = localRotation;
+            }
+        }
+
+        // Aleatorio 0..1 propio del host de este eco.
+        public float NextRandom() => Random01();
+
+        // Evento propio a todas las instancias (incluido el host): EnemyBehaviour.OnBrainEvent. No llega a quien entre después.
+        public void RaiseEvent(byte code, byte arg)
+        {
+            if (HasStateAuthority)
+            {
+                RPC_BehaviourEvent(code, arg);
+            }
+        }
+
+        [Rpc(RpcSources.StateAuthority, RpcTargets.All, Channel = RpcChannel.Reliable)]
+        private void RPC_BehaviourEvent(byte code, byte arg)
+        {
+            if (_behaviour != null)
+            {
+                _behaviour.OnBrainEvent(this, code, arg);
+            }
         }
 
         // Muerte inmediata (pruebas, caídas).
@@ -191,10 +278,20 @@ namespace FaroALaDeriva.Enemies
 
             if (State == EnemyState.Dead)
             {
+                // Muriendo pegado al faro: el comportamiento lo sigue moviendo con él
+                if (BehaviourOwnsMovement)
+                {
+                    _behaviour.Simulate(this, dt);
+                }
                 if (StateTimer.ExpiredOrNotRunning(Runner))
                 {
                     Runner.Despawn(Object);
                 }
+                return;
+            }
+            if (BehaviourOwnsMovement)
+            {
+                _behaviour.Simulate(this, dt);
                 return;
             }
             if (State == EnemyState.Stunned)

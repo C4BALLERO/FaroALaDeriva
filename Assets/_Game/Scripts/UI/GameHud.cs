@@ -237,6 +237,7 @@ namespace FaroALaDeriva.UI
                 _combat.OnAttackResult += HandleAttackResult;
             }
             EnemyLoot.OnLocalLootReceived += HandleLootReceived;
+            TrepadorBehaviour.OnClimbStarted += HandleClimbStarted;
             DayNightCycle.OnPhaseChanged += HandleCyclePhaseChanged;
             DayNightCycle.OnNightApproaching += HandleNightApproaching;
             LighthouseState.OnFuelLow += HandleFuelLow;
@@ -290,6 +291,7 @@ namespace FaroALaDeriva.UI
                 _combat.OnAttackResult -= HandleAttackResult;
             }
             EnemyLoot.OnLocalLootReceived -= HandleLootReceived;
+            TrepadorBehaviour.OnClimbStarted -= HandleClimbStarted;
             DayNightCycle.OnPhaseChanged -= HandleCyclePhaseChanged;
             DayNightCycle.OnNightApproaching -= HandleNightApproaching;
             LighthouseState.OnFuelLow -= HandleFuelLow;
@@ -550,6 +552,20 @@ namespace FaroALaDeriva.UI
         private void HandleIntegrityZero()
         {
             _notices.Push(texts.lighthouseCollapse, NoticeKind.Bad);
+        }
+
+        // Ecos (F3-05): un Trepador empieza a subir por el faro (en todas las instancias, por RPC del host).
+        private void HandleClimbStarted(EnemyBrain climber, CompassSide side)
+        {
+            string name;
+            switch (side)
+            {
+                case CompassSide.East: name = texts.sideEast; break;
+                case CompassSide.South: name = texts.sideSouth; break;
+                case CompassSide.West: name = texts.sideWest; break;
+                default: name = texts.sideNorth; break;
+            }
+            _notices.Push(UiTexts.Format(texts.climberFormat, name), NoticeKind.Bad);
         }
 
         // Lámpara de aceite (F2-14): resultado de la carga, solo en la instancia del jugador que cargó.
