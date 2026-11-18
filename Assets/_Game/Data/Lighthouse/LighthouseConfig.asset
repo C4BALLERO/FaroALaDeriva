@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df366af704f22f44bb5b0a235c7ce03a, type: 3}
+  m_Name: LighthouseConfig
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Lighthouse.LighthouseConfig
+  fuelMax: 100
+  fuelInitial: 100
+  fuelPerNight: 50
+  fuelPerOilUnit: 5
+  lowFuelFraction: 0.25
+  zoneFuelMultiplier:
+  - 1
+  - 1.2
+  - 1.4
+  bossNightFuelMultiplier: 1.25
+  integrityMax: 100
+  integrityInitial: 100
+  logChanges: 1
+  showDebugReadout: 1

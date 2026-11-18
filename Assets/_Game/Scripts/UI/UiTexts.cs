@@ -122,6 +122,12 @@ namespace FaroALaDeriva.UI
         [Tooltip("{0} = segundos que faltan.")]
         public string cycleNightWarningFormat = "La noche llega en {0} s";
 
+        [Header("Avisos: faro (F2-13)")]
+        public string lighthouseFuelLow = "Combustible bajo";
+        public string lighthouseOut = "El faro se ha apagado";
+        public string lighthouseRelit = "El faro vuelve a brillar";
+        public string lighthouseCollapse = "El faro se derrumba";
+
         // string.Format que no rompe la UI si alguien escribe mal un formato en el Inspector.
         public static string Format(string format, params object[] args)
         {

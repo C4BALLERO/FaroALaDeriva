@@ -1298,6 +1298,8 @@ GameObject:
   - component: {fileID: 421782513}
   - component: {fileID: 421782512}
   - component: {fileID: 421782511}
+  - component: {fileID: 421782517}
+  - component: {fileID: 421782516}
   m_Layer: 0
   m_Name: Faro_Placeholder
   m_TagString: Untagged
@@ -1384,6 +1386,7 @@ MonoBehaviour:
   NetworkedBehaviours:
   - {fileID: 421782512}
   - {fileID: 421782511}
+  - {fileID: 421782517}
   - {fileID: 1114562261}
   ForceRemoteRenderTimeframe: 0
 --- !u!4 &421782515
@@ -1403,6 +1406,35 @@ Transform:
   - {fileID: 875469637}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &421782516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 421782510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec966b2530e849a40878b10663293c30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Lighthouse.LighthouseDebugReadout
+--- !u!114 &421782517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 421782510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 670407c5341fde1449067819b69cb714, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Lighthouse.LighthouseState
+  config: {fileID: 11400000, guid: 660f2a41b155a8347a3b7868a6149e34, type: 2}
+  _Fuel: 0
+  _Integrity: 0
+  _Lit:
+    RawValue: 0
 --- !u!1 &491930467
 GameObject:
   m_ObjectHideFlags: 0

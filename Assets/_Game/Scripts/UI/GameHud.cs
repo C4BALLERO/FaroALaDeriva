@@ -4,6 +4,7 @@ using FaroALaDeriva.Crafting;
 using FaroALaDeriva.DayNight;
 using FaroALaDeriva.Gathering;
 using FaroALaDeriva.Interaction;
+using FaroALaDeriva.Lighthouse;
 using FaroALaDeriva.Inventory;
 using FaroALaDeriva.Player;
 using FaroALaDeriva.Storage;
@@ -230,6 +231,9 @@ namespace FaroALaDeriva.UI
             }
             DayNightCycle.OnPhaseChanged += HandleCyclePhaseChanged;
             DayNightCycle.OnNightApproaching += HandleNightApproaching;
+            LighthouseState.OnFuelLow += HandleFuelLow;
+            LighthouseState.OnLitChanged += HandleLitChanged;
+            LighthouseState.OnIntegrityZero += HandleIntegrityZero;
             _root.RemoveFromClassList("hud-hidden");
             SetMode(WindowMode.None);
             // Si ya había algo abierto al engancharse (p. ej. tras recompilar), se refleja.
@@ -278,6 +282,9 @@ namespace FaroALaDeriva.UI
             }
             DayNightCycle.OnPhaseChanged -= HandleCyclePhaseChanged;
             DayNightCycle.OnNightApproaching -= HandleNightApproaching;
+            LighthouseState.OnFuelLow -= HandleFuelLow;
+            LighthouseState.OnLitChanged -= HandleLitChanged;
+            LighthouseState.OnIntegrityZero -= HandleIntegrityZero;
             _vitals.Unbind();
             _hotbar.Unbind();
             _prompt.Unbind();
@@ -489,6 +496,22 @@ namespace FaroALaDeriva.UI
         private void HandleNightApproaching(int night, float secondsLeft)
         {
             _notices.Push(UiTexts.Format(texts.cycleNightWarningFormat, Mathf.CeilToInt(secondsLeft)), NoticeKind.Bad);
+        }
+
+        // Faro (F2-13): avisos mínimos. El indicador real de combustible e integridad es F6-01.
+        private void HandleFuelLow(float fuel)
+        {
+            _notices.Push(texts.lighthouseFuelLow, NoticeKind.Bad);
+        }
+
+        private void HandleLitChanged(bool lit)
+        {
+            _notices.Push(lit ? texts.lighthouseRelit : texts.lighthouseOut, lit ? NoticeKind.Good : NoticeKind.Bad);
+        }
+
+        private void HandleIntegrityZero()
+        {
+            _notices.Push(texts.lighthouseCollapse, NoticeKind.Bad);
         }
 
         private void HandleStorageResult(StorageNotice notice)

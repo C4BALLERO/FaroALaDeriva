@@ -78,3 +78,12 @@ MonoBehaviour:
   storageInvalidSlot: "Ranura no v\xE1lida"
   storageNoChest: "El cofre ya no est\xE1"
   storageNothingToDeposit: No llevas recursos
+  cycleDawnFormat: "Amanece \xB7 d\xEDa {0}"
+  cycleDay: "Es de d\xEDa: sal a las islas"
+  cycleDusk: 'Anochece: vuelve al faro'
+  cycleNightFormat: Noche {0}
+  cycleNightWarningFormat: La noche llega en {0} s
+  lighthouseFuelLow: Combustible bajo
+  lighthouseOut: El faro se ha apagado
+  lighthouseRelit: El faro vuelve a brillar
+  lighthouseCollapse: El faro se derrumba

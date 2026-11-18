@@ -106,7 +106,7 @@ Si dos cambios llegan entre dos frames de render (por ejemplo, dos saltos seguid
 ### Qué usar en cada tarea
 
 - **F2-12 (luz y niebla, @mundo):** hecho, ver [[Luz y niebla]]. Usar `CycleProgress01` en `Update`/`Render` para el sol y el color, junto con `Phase` y `PhaseProgress01` para mezclar perfiles. `OnPhaseChanged` sirve para cambios bruscos, y `OnReady` o `Instance` para el estado inicial. No hace falta red: todo se calcula en local con el estado.
-- **F2-13 (combustible):** en el host, `OnHostPhaseChanged`. Con `new == Night` empieza el consumo; también puede consumir por tick mientras `IsNight`. La fase inicial no es noche.
+- **F2-13 (combustible):** en el host, `OnHostPhaseChanged`. Con `new == Night` empieza el consumo; también puede consumir por tick mientras `IsNight`. La fase inicial no es noche. Hecho: ver [[Estado del faro]] (consume cada tick mientras `IsNight`, con la velocidad `Speed`).
 - **F3-06 (oleadas):** en el host, `OnHostPhaseChanged(_, Night)` arranca la oleada de la noche `NightNumber` (con jefe si `IsBossNight`). `OnHostPhaseChanged(Night, Dawn)` termina la oleada.
 - **F3-09 (derrota):** en el host, `HostSetPhase(DayNightPhase.Dawn)` repite desde el amanecer **sin subir el día**. La noche que viene es la misma `NightNumber`. Las recompensas y la victoria de la noche usan `OnHostPhaseChanged(Night, Dawn)`, que sí sube el día.
 - **F5-06 (humores de la noche):** en el host, elegir el humor en `OnHostPhaseChanged(_, Dusk)` o al empezar `Night`, con `NightNumber` y `Zone`. Guardarlo en su propio `[Networked]`.
