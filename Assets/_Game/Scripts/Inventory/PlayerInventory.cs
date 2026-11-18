@@ -115,20 +115,7 @@ namespace FaroALaDeriva.Inventory
         // Unidades totales de un item en todas las ranuras.
         public int Count(ushort itemId)
         {
-            if (!IsReady || itemId == ItemStack.EmptyId)
-            {
-                return 0;
-            }
-            var total = 0;
-            for (var i = 0; i < SlotCount; i++)
-            {
-                var stack = Slots[i];
-                if (stack.ItemId == itemId)
-                {
-                    total += stack.Count;
-                }
-            }
-            return total;
+            return IsReady ? ItemSlotOps.Count(Slots, SlotCount, itemId) : 0;
         }
 
         public int Count(ItemData item) => item != null ? Count(item.Id) : 0;
@@ -136,25 +123,7 @@ namespace FaroALaDeriva.Inventory
         // Unidades de un item que caben ahora (huecos de pilas existentes + ranuras vacías).
         public int SpaceFor(ushort itemId)
         {
-            var max = MaxStack(itemId);
-            if (!IsReady || max <= 0)
-            {
-                return 0;
-            }
-            var space = 0;
-            for (var i = 0; i < SlotCount; i++)
-            {
-                var stack = Slots[i];
-                if (stack.IsEmpty)
-                {
-                    space += max;
-                }
-                else if (stack.ItemId == itemId && stack.Count < max)
-                {
-                    space += max - stack.Count;
-                }
-            }
-            return space;
+            return IsReady ? ItemSlotOps.SpaceFor(Slots, SlotCount, itemId, MaxStack(itemId)) : 0;
         }
 
         public bool HasSpaceFor(ushort itemId, int count) => count <= 0 || SpaceFor(itemId) >= count;
@@ -197,29 +166,8 @@ namespace FaroALaDeriva.Inventory
                 return false;
             }
 
-            // 1) Pilas existentes del mismo item
-            for (var i = 0; i < SlotCount && remainder > 0; i++)
-            {
-                var stack = Slots[i];
-                if (stack.ItemId != itemId || stack.Count >= max)
-                {
-                    continue;
-                }
-                var put = Math.Min(max - stack.Count, remainder);
-                Slots.Set(i, stack.WithCount(stack.Count + put));
-                remainder -= put;
-            }
-            // 2) Ranuras vacías
-            for (var i = 0; i < SlotCount && remainder > 0; i++)
-            {
-                if (!Slots[i].IsEmpty)
-                {
-                    continue;
-                }
-                var put = Math.Min(max, remainder);
-                Slots.Set(i, new ItemStack(itemId, put));
-                remainder -= put;
-            }
+            // Pilas del mismo item y después ranuras vacías (regla común con el cofre: ItemSlotOps)
+            remainder = ItemSlotOps.Add(Slots, SlotCount, itemId, count, max);
 
             LogChange($"añade {count - remainder}/{count} de {ItemName(itemId)} (sobra {remainder})");
             return remainder == 0;
@@ -288,6 +236,18 @@ namespace FaroALaDeriva.Inventory
         }
 
         public bool TryRemove(ItemData item, int count) => item != null && TryRemove(item.Id, count);
+
+        // F2-09: quita "count" unidades de una ranura concreta solo si tiene ese item y esa cantidad (todo o nada).
+        // Para pasar items de una ranura a otro contenedor (cofre). Solo host.
+        public bool TryRemoveFromSlot(int slot, ushort itemId, int count)
+        {
+            if (!CheckHost(nameof(TryRemoveFromSlot)) || !ItemSlotOps.RemoveFromSlot(Slots, SlotCount, slot, itemId, count))
+            {
+                return false;
+            }
+            LogChange($"quita {count} de {ItemName(itemId)} de la ranura {slot}");
+            return true;
+        }
 
         // F2-08: copia las 22 ranuras en buffer (largo >= SlotCount). Cualquier instancia.
         // Con RestoreSlots permite operaciones de varios pasos todo o nada (crafteo; más adelante, cofre).

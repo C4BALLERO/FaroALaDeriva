@@ -217,6 +217,8 @@ GameObject:
   - component: {fileID: 3293761912154291640}
   - component: {fileID: 2620411818279338595}
   - component: {fileID: 5343729324207164994}
+  - component: {fileID: 7106288329517032764}
+  - component: {fileID: 2021700609941572619}
   - component: {fileID: 4467380043927082637}
   - component: {fileID: 5602644169571859287}
   - component: {fileID: 7896385615766814432}
@@ -280,6 +282,7 @@ MonoBehaviour:
   - {fileID: 6327730597099866332}
   - {fileID: 1789619235293749920}
   - {fileID: 2620411818279338595}
+  - {fileID: 7106288329517032764}
   - {fileID: 4467380043927082637}
   - {fileID: 5602644169571859287}
   - {fileID: 7896385615766814432}
@@ -577,6 +580,36 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Crafting.PlayerCraftingDebugView
   config: {fileID: 11400000, guid: 9e17ae248d303b046aaea877ae153b96, type: 2}
+--- !u!114 &7106288329517032764
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483506406344559484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1fd367c258b2ebf4d8381489b40b10f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Storage.PlayerStorage
+  config: {fileID: 11400000, guid: 5cc860172eeffad4f97abb34081c70a0, type: 2}
+  _OpenChestId:
+    Object:
+      Raw: 0
+    Behaviour: 0
+--- !u!114 &2021700609941572619
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483506406344559484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 417ba4a38afc5ae46870bb3856206348, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Storage.PlayerStorageDebugView
+  config: {fileID: 11400000, guid: 5cc860172eeffad4f97abb34081c70a0, type: 2}
 --- !u!114 &4467380043927082637
 MonoBehaviour:
   m_ObjectHideFlags: 0

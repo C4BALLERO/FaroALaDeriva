@@ -26,7 +26,8 @@ Un solo `NetworkArray<ItemStack>` de 22 ranuras en `PlayerInventory` (componente
 ## Quién puede cambiar qué
 
 - **Solo el host** cambia las ranuras. Todos los clientes leen el inventario de todos los jugadores.
-- **Sistemas del host** (recolección, crafteo, cofre, recompensas) usan la API de host.
+- **Sistemas del host** (recolección, crafteo, [[Cofre compartido]], recompensas) usan la API de host.
+- Las reglas de apilado (contar, hueco libre, añadir, quitar de una ranura) están en `ItemSlotOps`, común al inventario y al cofre.
 - **El jugador** pide acciones (mover, partir, seleccionar). El cliente las manda por RPC al host, que las valida. Un cliente no puede pedir nada sobre el inventario de otro jugador: Fusion no deja enviar la RPC y el host además comprueba quién la manda.
 - **Selección de la barra rápida:** teclas 1–6, rueda del ratón y cruceta del mando (acciones `Previous`/`Next`). Viaja en el input de red como ranura absoluta, así que el cliente la predice y no se duplica si se repite un input perdido.
 
@@ -37,6 +38,7 @@ Un solo `NetworkArray<ItemStack>` de 22 ranuras en `PlayerInventory` (componente
 **Host:**
 - `TryAdd(id o ItemData, n, out remainder)`: primero rellena pilas del mismo item y luego ocupa ranuras vacías, en orden de índice (barra rápida y después mochila). Añade lo que quepa aunque no quepa todo. `remainder` = lo que no cupo. Devuelve `true` solo si cupo todo. Para "todo o nada", comprobar antes `HasSpaceFor`.
 - `TryRemove(id o ItemData, n)`: todo o nada. Quita desde la última ranura hacia la primera: la mochila se vacía antes que la barra rápida.
+- `TryRemoveFromSlot(ranura, id, n)` (F2-09): todo o nada, de una ranura concreta. Lo usa el [[Cofre compartido]].
 - `Clear()`.
 
 **Jugador dueño (las valida el host):**

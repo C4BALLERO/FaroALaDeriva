@@ -126,7 +126,7 @@ Para `script eval` del Unity CLI (`FaroALaDeriva.Crafting.CraftingDebug.`):
 
 ## Notas para tareas siguientes
 
-- **F2-09 (cofre):** implementar `IInteractable` (como `CraftingStation`); abrir la ventana en `InteractLocal` y fijar `PlayerInteractor.SetLocalFocus`. Para mover items entre cofre e inventario todo o nada, `PlayerInventory.CaptureSlots`/`RestoreSlots`. El estado del cofre sí es de red (`InteractHost` o RPC al host).
+- **F2-09 (cofre):** hecho, ver [[Cofre compartido]]. Las recetas solo usan el inventario: para craftear con lo del cofre hay que sacarlo antes.
 - **F2-10 (HUD/ventana de crafteo, @ui):** sustituir `PlayerCraftingDebugView` y `PlayerInteractPromptDebugView`. Datos: `PlayerCrafting.OpenStation`, `OnStationChanged`, `OnCraftResult`, `RequestCraft`, `Database`, `UnlockedFloor/Zone`, `CraftingRules.HasIngredients/IsUnlocked`; aviso con `PlayerInteractor.LocalTarget/LocalFocus` y sus eventos. Pedir cursor libre con `UiCursor.Request(this, true/false)`. Luego apagar `showDebugPanel` y `showDebugPrompt`.
 - **F2-14 (lámpara):** `IInteractable` en la lámpara; el encendido es estado de red, en `InteractHost`.
 - **F3-12 (pisos):** añadir tipos a `CraftingStationType` (sin cambiar los valores existentes), mesas en sus pisos con `CraftingStation` (piso > 1) y recetas con `requiredFloor`; el progreso de pisos sustituye `CraftingConfig.unlockedFloor`.

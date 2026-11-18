@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b8828782fcb97b42a05ad80ec38c437, type: 3}
+  m_Name: StorageConfig
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Storage.StorageConfig
+  chestSlots: 24
+  interactRange: 2.2
+  hostRangeTolerance: 0.75
+  panelCloseExtraRange: 0.5
+  lidOpenAngle: 70
+  lidSpeed: 240
+  logChanges: 1
+  logRejected: 1
+  showDebugPanel: 1
+  debugCloseKey: 60
+  debugSlotSize: 46
+  resultNoticeSeconds: 3

@@ -36,6 +36,10 @@
 //          (panel OnGUI provisional). Recetas, CraftingConfig y la mesa del faro los crea
 //          ArtSource/Gameplay/Crafting/CraftingBuilder.cs (ejecutarlo antes; si falta, CraftingConfig se crea vacío).
 //          Orden: ItemsBuilder -> ToolsVisualBuilder -> CombatBuilder -> ToolsBuilder -> CraftingBuilder -> este.
+//   F2-09: el prefab lleva PlayerStorage (depositar y sacar del cofre compartido, validado por el host) y
+//          PlayerStorageDebugView (panel OnGUI provisional), con StorageConfig. StorageConfig y el cofre del faro los
+//          crea ArtSource/Gameplay/Storage/StorageBuilder.cs (ejecutarlo antes; si falta, StorageConfig se crea vacío).
+//          Orden: ... -> CraftingBuilder -> StorageBuilder -> este.
 // Idempotente: se puede volver a ejecutar tras MarBuilder (que reconstruye Mar.unity entera).
 // Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Player/PlayerBuilder.cs" --entry "PlayerBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
@@ -53,6 +57,7 @@ using FaroALaDeriva.Items;
 using FaroALaDeriva.Network;
 using FaroALaDeriva.World;
 using FaroALaDeriva.Player;
+using FaroALaDeriva.Storage;
 using Fusion;
 using UnityEditor;
 using UnityEditor.Animations;
@@ -77,6 +82,8 @@ public static class PlayerBuilder
     const string InteractionConfigPath = InteractionDataDir + "/InteractionConfig.asset";
     const string CraftingDataDir = "Assets/_Game/Data/Crafting";
     const string CraftingConfigPath = CraftingDataDir + "/CraftingConfig.asset"; // la crea CraftingBuilder (F2-08)
+    const string StorageDataDir = "Assets/_Game/Data/Storage";
+    const string StorageConfigPath = StorageDataDir + "/StorageConfig.asset"; // la crea StorageBuilder (F2-09)
     const string RecipeDatabasePath = "Assets/_Game/Data/Recipes/RecipeDatabase.asset"; // la crea CraftingBuilder
     const string PrefabDir = "Assets/_Game/Prefabs/Player";
     const string PrefabPath = PrefabDir + "/Player.prefab";
@@ -123,6 +130,7 @@ public static class PlayerBuilder
         EnsureFolder(CombatDataDir);
         EnsureFolder(InteractionDataDir);
         EnsureFolder(CraftingDataDir);
+        EnsureFolder(StorageDataDir);
 
         var settings = BuildSettings(log);
         var labelConfig = BuildNameLabelConfig(log);
@@ -131,10 +139,11 @@ public static class PlayerBuilder
         var combatConfig = BuildCombatConfig(log);
         var interactionConfig = BuildInteractionConfig(log);
         var craftingConfig = BuildCraftingConfig(log);
+        var storageConfig = BuildStorageConfig(log);
         BuildCameraConfig(log);
         TuneController(settings, log);
         var prefab = BuildPrefab(settings, labelConfig, inventoryConfig, gatheringConfig, combatConfig,
-            interactionConfig, craftingConfig, log);
+            interactionConfig, craftingConfig, storageConfig, log);
         AssetDatabase.SaveAssets();
         SetupMar(prefab, settings, log);
 
@@ -310,6 +319,17 @@ public static class PlayerBuilder
         return config;
     }
 
+    // F2-09: tuning del cofre (lo crea StorageBuilder; si falta, uno por defecto)
+    static StorageConfig BuildStorageConfig(System.Text.StringBuilder log)
+    {
+        var config = AssetDatabase.LoadAssetAtPath<StorageConfig>(StorageConfigPath);
+        if (config != null) return config;
+        config = ScriptableObject.CreateInstance<StorageConfig>();
+        AssetDatabase.CreateAsset(config, StorageConfigPath);
+        log.AppendLine("StorageConfig creado (ejecutar StorageBuilder para el cofre)");
+        return config;
+    }
+
     static NameLabelConfig BuildNameLabelConfig(System.Text.StringBuilder log)
     {
         var config = AssetDatabase.LoadAssetAtPath<NameLabelConfig>(NameLabelConfigPath);
@@ -371,6 +391,7 @@ public static class PlayerBuilder
     static NetworkObject BuildPrefab(PlayerConfig settings, NameLabelConfig labelConfig, InventoryConfig inventoryConfig,
                                      GatheringConfig gatheringConfig, CombatConfig combatConfig,
                                      InteractionConfig interactionConfig, CraftingConfig craftingConfig,
+                                     StorageConfig storageConfig,
                                      System.Text.StringBuilder log)
     {
         var root = new GameObject("Player");
@@ -452,6 +473,12 @@ public static class PlayerBuilder
             SetRef(crafting, "config", craftingConfig);
             var craftingView = root.AddComponent<PlayerCraftingDebugView>();
             SetRef(craftingView, "config", craftingConfig);
+
+            // F2-09: cofre compartido (peticiones validadas por el host) y su panel provisional
+            var storage = root.AddComponent<PlayerStorage>();
+            SetRef(storage, "config", storageConfig);
+            var storageView = root.AddComponent<PlayerStorageDebugView>();
+            SetRef(storageView, "config", storageConfig);
 
             var input = root.AddComponent<PlayerInputProvider>();
             SetRef(input, "actions", AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath));
