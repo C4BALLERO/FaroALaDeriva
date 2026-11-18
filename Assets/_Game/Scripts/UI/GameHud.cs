@@ -2,6 +2,7 @@ using FaroALaDeriva.Cameras;
 using FaroALaDeriva.Combat;
 using FaroALaDeriva.Crafting;
 using FaroALaDeriva.DayNight;
+using FaroALaDeriva.Enemies;
 using FaroALaDeriva.Gathering;
 using FaroALaDeriva.Interaction;
 using FaroALaDeriva.Lighthouse;
@@ -71,6 +72,10 @@ namespace FaroALaDeriva.UI
         private PlayerGatherer _gatherer;
         private PlayerCombat _combat;
         private GatheringConfig _gatheringConfig;
+        // Botín de ecos recibido en este frame (un golpe que abate a varios llega junto): un solo aviso con el total.
+        private ushort _lootItem;
+        private int _lootGiven;
+        private int _lootLost;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Instance = null;
@@ -175,6 +180,7 @@ namespace FaroALaDeriva.UI
                 return;
             }
             HandleKeys();
+            FlushLoot();
             _vitals.Tick();
             _hotbar.Tick();
             _notices.Tick();
@@ -229,6 +235,7 @@ namespace FaroALaDeriva.UI
             {
                 _combat.OnAttackResult += HandleAttackResult;
             }
+            EnemyLoot.OnLocalLootReceived += HandleLootReceived;
             DayNightCycle.OnPhaseChanged += HandleCyclePhaseChanged;
             DayNightCycle.OnNightApproaching += HandleNightApproaching;
             LighthouseState.OnFuelLow += HandleFuelLow;
@@ -280,6 +287,7 @@ namespace FaroALaDeriva.UI
             {
                 _combat.OnAttackResult -= HandleAttackResult;
             }
+            EnemyLoot.OnLocalLootReceived -= HandleLootReceived;
             DayNightCycle.OnPhaseChanged -= HandleCyclePhaseChanged;
             DayNightCycle.OnNightApproaching -= HandleNightApproaching;
             LighthouseState.OnFuelLow -= HandleFuelLow;
@@ -290,6 +298,8 @@ namespace FaroALaDeriva.UI
             _prompt.Unbind();
             SetMode(WindowMode.None);
             _notices.Clear();
+            _lootGiven = 0;
+            _lootLost = 0;
             _inventory = null;
             _life = null;
             _crafting = null;
@@ -461,6 +471,31 @@ namespace FaroALaDeriva.UI
                 return;
             }
             var text = HudMessages.Attack(texts, notice, out var kind);
+            _notices.Push(text, kind);
+        }
+
+        // Botín de un eco abatido por este jugador (solo llega a su instancia). Se suma hasta el Update.
+        private void HandleLootReceived(EnemyLootNotice notice)
+        {
+            if ((_lootGiven > 0 || _lootLost > 0) && notice.ItemId != _lootItem)
+            {
+                FlushLoot();
+            }
+            _lootItem = notice.ItemId;
+            _lootGiven += notice.Given;
+            _lootLost += notice.Lost;
+        }
+
+        private void FlushLoot()
+        {
+            if (_lootGiven <= 0 && _lootLost <= 0)
+            {
+                return;
+            }
+            var notice = new EnemyLootNotice(_lootItem, _lootGiven, _lootLost);
+            _lootGiven = 0;
+            _lootLost = 0;
+            var text = HudMessages.Loot(texts, notice, _inventory, out var kind);
             _notices.Push(text, kind);
         }
 

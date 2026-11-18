@@ -23,6 +23,8 @@ namespace FaroALaDeriva.Enemies
         // Isla y punto de aparición (patrulla y vuelta).
         [Networked] public int HomeIsland { get; private set; }
         [Networked] public Vector3 HomePosition { get; private set; }
+        // Unidades de botín soltadas al morir (0 = nada). Para VFX/audio en todas las instancias (EnemyLoot).
+        [Networked] public byte LootDropped { get; private set; }
 
         // Fin del estado actual (espera en Idle, ataque, aturdido, muerte).
         [Networked] private TickTimer StateTimer { get; set; }
@@ -84,6 +86,7 @@ namespace FaroALaDeriva.Enemies
             if (HasStateAuthority)
             {
                 Health = data.maxHealth;
+                LootDropped = 0;
                 // Desfase inicial para que el grupo no piense en el mismo tick
                 _nextSenseTime = Now + Random01() * data.senseInterval;
                 EnterIdle();
@@ -116,7 +119,7 @@ namespace FaroALaDeriva.Enemies
             }
             if (Health <= 0f)
             {
-                Die();
+                Die(source);
                 return true;
             }
             if (data.hitStaggerDuration > 0f && State != EnemyState.Stunned)
@@ -471,7 +474,7 @@ namespace FaroALaDeriva.Enemies
             EnterReturn();
         }
 
-        private void Die()
+        private void Die(DamageSource source)
         {
             ImpactTimer = default;
             _navigator.Reset();
@@ -482,6 +485,45 @@ namespace FaroALaDeriva.Enemies
             {
                 _behaviour.OnBrainReset(this);
             }
+            GiveLoot(source);
+        }
+
+        // Botín al inventario de quien dio el golpe final. Una sola vez: Die solo ocurre al pasar a Dead y
+        // ApplyDamage rechaza a un eco muerto (dos golpes en el mismo tick: el segundo ya no cuenta).
+        private void GiveLoot(DamageSource source)
+        {
+            var receiver = EnemyLoot.Receiver(source);
+            if (receiver == null)
+            {
+                return;
+            }
+            var amount = EnemyLoot.RollAmount(data, Random01());
+            if (amount <= 0)
+            {
+                return;
+            }
+            var itemId = data.lootItem.Id;
+            var give = Mathf.Clamp(receiver.SpaceFor(itemId), 0, amount);
+            if (give > 0)
+            {
+                receiver.TryAdd(itemId, give, out _);
+            }
+            var lost = amount - give;
+            LootDropped = (byte)Mathf.Min(amount, byte.MaxValue);
+            if (EnemyDebug.LogLoot)
+            {
+                Debug.Log($"[Enemy][Botín] {name} abatido por {receiver.Object.InputAuthority}: +{give} {data.lootItem.DisplayName}" +
+                          $"{(lost > 0 ? $" (perdidos {lost}: inventario lleno)" : string.Empty)} (tick {Runner.Tick.Raw}).");
+            }
+            RPC_LootReceived(receiver.Object.InputAuthority, itemId, (byte)Mathf.Min(give, byte.MaxValue),
+                (byte)Mathf.Min(lost, byte.MaxValue));
+        }
+
+        // Aviso solo al jugador que recibe el botín (en el host, si es él, se ejecuta en local).
+        [Rpc(RpcSources.StateAuthority, RpcTargets.All, Channel = RpcChannel.Reliable)]
+        private void RPC_LootReceived([RpcTarget] PlayerRef player, ushort itemId, byte given, byte lost)
+        {
+            EnemyLoot.RaiseLocalLoot(new EnemyLootNotice(itemId, given, lost));
         }
 
         private void SetState(EnemyState state)

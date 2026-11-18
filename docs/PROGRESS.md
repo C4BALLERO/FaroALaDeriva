@@ -12,7 +12,7 @@ tags: [faro, progreso]
 ## Estado actual
 
 - **Fase actual:** F0 — Preparación
-- **Tarea actual:** esperando al usuario (siguiente: F2-14 cargar Aceite de Luz en la lámpara, `red-gameplay`) (ver [[Adelantar combate y animación de nado]]) · qa pendiente de F1-08, F4-01, F2-01, F3-02, F3-03, F3-04, F2-02, F2-03, F2-04, F2-05, F2-06, F2-07, F2-08, F2-09, F2-10, F2-11, F2-12, F2-13, F3-07 y la animación de nadar y golpe (ver [[Adelantar islas y enemigos]]) · F1-09 cuando el usuario pida qa · F0-07 pendiente del usuario
+- **Tarea actual:** F2-14 cargar la lámpara (`red-gameplay`); las Chispas ya sueltan Aceite de Luz (ver [[Aceite de Luz de las Chispas]]) (ver [[Adelantar combate y animación de nado]]) · qa pendiente de F1-08, F4-01, F2-01, F3-02, F3-03, F3-04, F2-02, F2-03, F2-04, F2-05, F2-06, F2-07, F2-08, F2-09, F2-10, F2-11, F2-12, F2-13, F3-07 y la animación de nadar y golpe (ver [[Adelantar islas y enemigos]]) · F1-09 cuando el usuario pida qa · F0-07 pendiente del usuario
 - **Última sesión:** 2026-11-18 — F2-13 combustible e integridad del faro (qa pendiente)
 - **Bloqueos:** F0-07 (packs) pendiente del usuario; F1-02 usa modelo placeholder hasta entonces; internet de vuelta el 6 nov (commits subidos); quedan pendientes las pruebas en red (MPPM) de F1-08, F4-01, F2-01, F3-03/F3-04 y F2-02
 - **Notas de F1-03 para @red:** (1) volver a ejecutar `ArtSource/Gameplay/Player/PlayerBuilder.cs` después de `MarBuilder` o `GuardafaroBuilder` (borran la plataforma, el `PlayerSpawner` y el ajuste del blend tree); F1-06 sustituye `Plataforma_Provisional_F1-06`. (2) El clon de MPPM puede quedarse con otra escena abierta: abrir `Bootstrap` en el clon antes de probar. (3) F1-06: `ThirdPersonCamera` aplica `minWorldHeight` (0,8 m) antes del spherecast; comprobar la colisión de cámara con el faro flotando. (4) Combate: el clic que re-bloquea el cursor también dispara `Attack`, y `PlayerInputProvider.Despawned` desactiva todo el mapa `Player` (incluido `Look`). (5) `Editor/MppmFusionDependencySync.cs` usa reflexión sobre tipos internos de Fusion: revisarlo al actualizar el SDK.
@@ -77,7 +77,7 @@ tags: [faro, progreso]
 - [~] **F2-11** `@red` `DayNightCycle` en red: amanecer 1 min, día 8 min, atardecer 1 min, noche 5 min (valores en un ScriptableObject). *(hecho, qa pendiente; probado en red con MPPM)*
 - [~] **F2-12** `@mundo` Perfiles de iluminación y niebla por fase (cálido de día, azul de noche) que reaccionan al ciclo. *(hecho, qa pendiente; misma luz en host y clon con MPPM)*
 - [~] **F2-13** `@red` `LighthouseState` en red: combustible e integridad; consumo de combustible por noche. *(hecho, qa pendiente; probado en red con MPPM)*
-- [ ] **F2-14** `@red` Cargar Aceite de Luz en la lámpara (interacción).
+- [~] **F2-14** `@red` Cargar Aceite de Luz en la lámpara (interacción).
 - [ ] **F2-15** `@qa` Prueba de hito con 2 instancias. *Hecho cuando:* un jugador recolecta, el otro craftea con el cofre compartido y pasa un ciclo completo.
 
 ## F3 — Zona 1 jugable (12 nov – 18 nov) · Hito: Zona 1 de principio a fin en multijugador
@@ -179,6 +179,7 @@ Cada decisión tiene su nota en `decisiones/`:
 - [[Adelantar F1 sin Fusion]]
 - [[Adelantar islas y enemigos]]
 - [[Adelantar combate y animación de nado]]
+- [[Aceite de Luz de las Chispas]]
 - Estilo low-poly con assets del Asset Store; sin modelado 3D propio.
 
 ## Registro de sesiones
@@ -223,3 +224,4 @@ Detalle de cada día en `devlog/` (una nota por fecha, ej. [[2026-10-29]]).
 | 2026-11-17 | F2-11 | red-gameplay (qa pendiente) | `DayNightCycle` en red (host avanza por ticks: fase, día, ticks de inicio y fin, velocidad de pruebas) + `DayNightConfig` (60/480/60/300 s, empieza en Amanecer del día 1, zonas de 5 noches). API de lectura (fase, noche, zona, progreso, segundos restantes, noche de jefe) y eventos locales y del host para F2-12, F2-13, F3-06, F3-09 y F5-06. Reloj de depuración arriba al centro y avisos en la HUD ("Anochece", "La noche llega en 30 s", "Noche N"). `CycleDebug`. Probado offline (atardecer a ×1 = 3840 ticks = 60,0 s) y en red con MPPM (misma fase en host y clon, entrada tardía, el clon no puede cambiar el ciclo). Unity se cerró solo una vez a mitad de la prueba; se repitió |
 | 2026-11-17 | F2-12 | mundo (qa pendiente) | `LightingProfile` por fase (Amanecer, Día, Atardecer, Noche + Niebla espesa como dato) con luz, ambiente Trilight, niebla, cielo, agua y post. `DayNightLighting` local mezcla la fase actual con la siguiente sin saltos y mueve el sol/luna con el ciclo (cambio de astro en el horizonte). Sin asignaciones por frame (~3,5 µs). Probado offline (ciclo a ×30 sin saltos) y en red con MPPM (mismos valores en host y clon). Noche legible: abrigos, nombres, ecos y HUD. Nota [[Luz y niebla]] |
 | 2026-11-18 | F2-13 | red-gameplay (qa pendiente) | `LighthouseState` en el faro: `[Networked]` combustible, integridad y encendido. Gasta combustible solo de noche, de forma continua (50 por noche en la zona 1, ×1,2/×1,4 en zonas 2/3, ×1,25 noche de jefe). `LighthouseConfig` (100/100, aviso al 25 %, 1 Aceite de Luz = 5). API del host (`HostAddFuel`, `HostConsumeFuel`, `HostDamageIntegrity`, `HostRepair`…) e `IDamageable` que rechaza el daño de jugadores. Eventos locales y del host para F2-14, F3-01, F3-05 y F3-09. Avisos en la HUD y lectura de depuración. Probado offline (dos noches a ×20: 100 → 50 → 0) y en red con MPPM (mismos valores, entrada tardía, el clon no lo cambia) |
+| 2026-11-18 | Botín de aceite | enemigos-ia (qa pendiente) | Ver [[Aceite de Luz de las Chispas]]. Al morir por golpe de un jugador, cada Chispa Gris da 1–2 Aceite de Luz directamente al inventario de quien la remata (`EnemyData.lootItem`/`lootAmount`, RNG propio del host). Muertes de depuración o del entorno no dan nada; inventario lleno: se pierde el sobrante con aviso. Un solo botín por muerte (`[Networked] LootDropped`). Aviso "+N Aceite de Luz" solo al que lo recibe. Probado offline y en red con MPPM. Suministro actual: 8–24 Chispas por partida sin reaparición = 12–48 unidades una sola vez; el faro se queda sin aceite hacia la noche 4 sin otra fuente |

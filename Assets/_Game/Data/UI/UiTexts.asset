@@ -59,6 +59,7 @@ MonoBehaviour:
   killOneSuffix: " \xB7 abatido"
   killManySuffix: " \xB7 {0} abatidos"
   beamSuffix: " \xB7 luz \xD72"
+  lootLostFormat: "Inventario lleno: se perdi\xF3 {0} {1}"
   craftedFormat: +{0} {1}
   craftMissingFormat: Faltan ingredientes para {0}
   craftNoSpaceFormat: 'Inventario lleno: no cabe {0}'

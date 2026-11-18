@@ -81,6 +81,9 @@ namespace FaroALaDeriva.UI
         [Tooltip("{0} = abatidos.")]
         public string killManySuffix = " · {0} abatidos";
         public string beamSuffix = " · luz ×2";
+        [Tooltip("Botín de un eco con el inventario lleno. {0} = unidades perdidas, {1} = item. " +
+                 "Si cabe una parte se usa gatheredLostFormat.")]
+        public string lootLostFormat = "Inventario lleno: se perdió {0} {1}";
 
         [Header("Avisos: crafteo")]
         [Tooltip("{0} = unidades, {1} = item.")]

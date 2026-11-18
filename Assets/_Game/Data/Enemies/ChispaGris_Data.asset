@@ -47,5 +47,7 @@ MonoBehaviour:
   hitStaggerDuration: 0.15
   stunDuration: 2
   deathDuration: 0.8
+  lootItem: {fileID: 11400000, guid: 77a9c9e0a1fc8e040bcac3f102109ecd, type: 2}
+  lootAmount: {x: 1, y: 2}
   hitFlashDuration: 0.18
   animatorSpeedDamping: 0.08

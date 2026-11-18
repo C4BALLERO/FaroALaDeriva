@@ -1,3 +1,4 @@
+using FaroALaDeriva.Items;
 using UnityEngine;
 
 namespace FaroALaDeriva.Enemies
@@ -89,6 +90,12 @@ namespace FaroALaDeriva.Enemies
         [Min(0f)] public float stunDuration = 2f;
         [Tooltip("Desde la muerte hasta el Despawn (lo que dura la animación y la disolución).")]
         [Min(0f)] public float deathDuration = 0.8f;
+
+        [Header("Botín (al morir por el golpe de un jugador)")]
+        [Tooltip("Item que recibe en el inventario quien da el golpe final (vacío = no suelta nada). Ver EnemyLoot.")]
+        public ItemData lootItem;
+        [Tooltip("Unidades (min, max incluidos), al azar con el aleatorio del host de cada eco. Lo que no cabe se pierde.")]
+        public Vector2Int lootAmount = new Vector2Int(1, 2);
 
         [Header("Visual (local)")]
         [Tooltip("Duración del destello _HitFlash de 1 a 0.")]

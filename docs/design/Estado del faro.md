@@ -156,7 +156,15 @@ Asset: `Assets/_Game/Data/Lighthouse/LighthouseConfig.asset` (`LighthouseConfig`
 - **F4-13 (guardado):** guardar `Fuel` e `Integrity`. Al cargar, usar `HostSetFuel` y `HostSetIntegrity`. `Lit` sale solo del combustible.
 - **Reparar al atardecer:** `HostRepair(amount)` ya existe. El coste y la interacción son de una tarea futura.
 
-**De dónde sale hoy el Aceite de Luz:** de ningún sitio. Según el GDD saldrá de medusas luminosas, cristales y enemigos derrotados, pero ningún nodo, receta ni eco lo da todavía. Para probar F2-14 habrá que meterlo a mano (`InventoryDebug` o `StorageDebug.Fill(5, n)`), o añadir una fuente en su tarea.
+**De dónde sale hoy el Aceite de Luz:** de las **Chispas Grises**. Al matar una con un arma, quien da el golpe final recibe **1–2 unidades** directamente en el inventario (ver [[Chispa Gris]], sección Botín). Decisión: [[Aceite de Luz de las Chispas]]. Las medusas luminosas y los cristales del GDD llegarán con sus zonas. Para pruebas sigue valiendo meterlo a mano (`InventoryDebug.Give(5, n)` o `StorageDebug.Fill(5, n)`).
+
+**Suministro con los valores actuales** (revisar en F5-11):
+
+- Hay 4–6 islas, 1 grupo por isla y 2–4 Chispas por grupo: **8–24 Chispas por partida** (unas 15 de media; en la prueba del 2026-11-18 salieron 22 en 6 islas).
+- Cada una da 1–2 (media 1,5): **12–48 unidades por partida**, unas 22 de media.
+- **No reaparecen** (`IslandEnemySpawnConfig.respawnEnabled = false`) y la semilla de las islas no cambia entre días: ese aceite sale **una sola vez por partida**.
+- Una noche de la zona 1 gasta 10 unidades y el depósito empieza lleno (2 noches). Con lo de las islas se cubren unas 2 noches más de media (entre 1 y 5): **el aceite se acaba hacia la noche 4**.
+- Propuesta para F3-06/F5-11: que las islas recuperen sus Chispas cada amanecer (o activar `respawnEnabled` con `respawnDelay` ≈ un día, 480–900 s). Con 15 Chispas al día salen unas 22 unidades por ciclo frente a las 10 que gasta la noche. Cuando lleguen las oleadas (F3-06), las Chispas de noche también darán aceite y habrá que bajar `lootAmount` o el número de Chispas de las islas.
 
 ## Depuración
 

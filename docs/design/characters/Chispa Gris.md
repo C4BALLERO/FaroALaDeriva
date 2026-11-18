@@ -186,6 +186,49 @@ Están en `ArtSource/Characters/`, fuera de `Assets/`, así que Unity no los com
 - `Ecos/EcosVerify.cs`: comprueba shader, parámetros, estados, prefabs, triángulos, medidas, sombras, material y máscara de núcleo, y simula el Animator (Chispa Gris y Trepador).
 - `Ecos/EcosCapture.cs`: rehace las cuatro capturas en una escena temporal sin guardar.
 
+## Botín
+
+Al morir suelta **Aceite de Luz**, el combustible del faro. Decisión: [[Aceite de Luz de las Chispas]]. Consumo del faro y suministro por partida en [[Estado del faro]].
+
+| Dato | Valor | Campo de `ChispaGris_Data.asset` |
+| --- | --- | --- |
+| Item | Aceite de Luz (id 5) | `lootItem` |
+| Cantidad | 1–2 unidades (min y max incluidos) | `lootAmount` |
+
+- **Quién lo recibe:** el jugador que da el **golpe final** con un arma. El aceite entra directamente en su inventario: todavía no hay objetos en el suelo.
+- **Cantidad:** al azar entre min y max con el aleatorio propio del host de cada eco (no usa `UnityEngine.Random`). Media 1,5 unidades por Chispa.
+- **Un solo botín por muerte.** La muerte solo ocurre una vez. Si dos jugadores golpean en el mismo tick, el segundo golpe ya no cuenta y no hay segundo botín.
+- **Inventario lleno:** entra lo que cabe y el resto se pierde. El jugador ve "+1 Aceite de Luz (no caben 1)" o "Inventario lleno: se perdió 2 Aceite de Luz".
+- **Sin jugador, sin botín:** las muertes de depuración (`KillAll`, `KillNearest`), del entorno o de otros ecos no dan aceite.
+- **Aviso:** solo en la HUD de quien lo recibe ("+2 Aceite de Luz"). Si un golpe abate a varias Chispas, sale un solo aviso con el total.
+- Lo que gasta una noche y cuánto aceite sale de las islas: ver [[Estado del faro]].
+
+**Cómo funciona (para @ia y @audio)**
+
+- `EnemyBrain.Die` → `GiveLoot` (solo host). La regla está en `EnemyLoot` (`Assets/_Game/Scripts/Enemies/EnemyLoot.cs`): `Receiver(source)` devuelve el `PlayerInventory` del atacante, o nada si no es un jugador. `RollAmount(data, r)` calcula la cantidad. Cualquier eco con `lootItem` usa la misma regla.
+- El aviso va por un RPC dirigido al jugador (`[RpcTarget] PlayerRef`). En su instancia se lanza `EnemyLoot.OnLocalLootReceived`, que escucha `GameHud`.
+- `[Networked] byte LootDropped` guarda las unidades soltadas. En todas las instancias, `EnemyVisual` lanza `EnemyLoot.OnEnemyLootDropped(posición, item, unidades)` al empezar la muerte, aunque el aceite se pierda por inventario lleno. Ese evento es el enganche del destello ámbar (`#FFC93C`) y del sonido de recoger aceite (pendiente de @audio). No se lanza para quien entra tarde a la partida.
+- Depuración (host): `EnemyDebug.KillNearestAsPlayer()` mata el eco más cercano como si lo hubiera golpeado el jugador local. Con `KillNearestAsPlayer(2)`, como el jugador con PlayerId 2. `EnemyDebug.List()` muestra `botín=` de cada eco. `EnemyDebug.LogLoot` (activo por defecto) escribe cada entrega en consola: `[Enemy][Botín] ChispaGris_1030 abatido por [Player:1]: +2 Aceite de Luz`.
+
+**Pruebas (2026-11-18)**
+
+Sin conexión (`StartOfflineTest`):
+
+- Muerte de depuración (`KillNearest`): no da aceite.
+- Remo-garrote, Press ×3 contra dos Chispas colocadas: las dos mueren en el tercer golpe y dan +2 cada una (4 en total).
+- `KillNearestAsPlayer`: +2 y +1 en el inventario.
+- Inventario lleno: "Inventario lleno: se perdió 2 Aceite de Luz" y el inventario no cambia.
+- Pila de aceite a 49: +1 y se pierde 1 ("+1 Aceite de Luz (no caben 1)"). Después, "se perdió 1".
+- `OnEnemyLootDropped` se lanza una vez por muerte con la posición y las unidades.
+
+En red (MPPM, escenario DosJugadores, anfitrión + clon):
+
+- El clon mata una Chispa con el remo (3 golpes). Recibe el aceite: +1 la primera vez y +1 la segunda. Ve el aviso "+1 Aceite de Luz" en su HUD. El anfitrión no recibe nada ni ve ningún aviso.
+- El anfitrión mata una Chispa: recibe el aceite y ve el aviso. El clon no ve ningún aviso.
+- Los dos jugadores, a 1,3 m de la misma Chispa (vida 6), pulsan a la vez. El golpe del anfitrión llega primero (tick 6870) y se lleva +2. El del clon ya no la encuentra y golpea a otra. Hubo un solo botín.
+- Clon con el inventario lleno: mata una Chispa con el remo y ve "Inventario lleno: se perdió 2 Aceite de Luz". Su inventario no cambia.
+- Sin errores ni warnings en la consola del anfitrión ni en el log del clon.
+
 ## Comportamiento (resumen)
 
 Aparece en las oleadas nocturnas desde la Zona 1. Corre a saltos en enjambre hacia el guardafaro más cercano y lo ataca en grupo. El haz y la linterna la aturden. Ver [[GDD]].
@@ -209,6 +252,6 @@ La prueba de silueta a 20 m está en la sección **Silueta**.
 ## Relacionado
 
 - Guía visual: [[style]] (§1.5 niebla y ecos, §1.10 legibilidad, §2 presupuesto y materiales, §3 siluetas)
-- Decisión: [[Adelantar islas y enemigos]]
+- Decisiones: [[Adelantar islas y enemigos]] · [[Aceite de Luz de las Chispas]]
 - Personajes: [[Trepador]] · [[Guardafaro]] · [[Gaviota de Bruma]]
 - Tareas: [[PROGRESS]]. F3-02 (esta ficha, el shader y el prefab), F3-03 (IA base `EnemyBrain`), F3-04 (enemigo Chispa Gris), F3-05 ([[Trepador]])

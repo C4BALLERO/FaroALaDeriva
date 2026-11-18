@@ -1,5 +1,6 @@
 using FaroALaDeriva.Combat;
 using FaroALaDeriva.Crafting;
+using FaroALaDeriva.Enemies;
 using FaroALaDeriva.Gathering;
 using FaroALaDeriva.Inventory;
 using FaroALaDeriva.Storage;
@@ -116,6 +117,21 @@ namespace FaroALaDeriva.UI
                 case StorageResult.NothingToDeposit: return t.storageNothingToDeposit;
                 default: return t.storageNoChest;
             }
+        }
+
+        // Botín de un eco abatido (EnemyLoot): "+1 Aceite de Luz", parcial o perdido por inventario lleno.
+        public static string Loot(UiTexts t, EnemyLootNotice notice, PlayerInventory inventory, out NoticeKind kind)
+        {
+            var name = ItemName(inventory, notice.ItemId);
+            if (notice.Given <= 0)
+            {
+                kind = NoticeKind.Bad;
+                return notice.Lost > 0 ? UiTexts.Format(t.lootLostFormat, notice.Lost, name) : null;
+            }
+            kind = NoticeKind.Good;
+            return notice.Lost > 0
+                ? UiTexts.Format(t.gatheredLostFormat, notice.Given, name, notice.Lost)
+                : UiTexts.Format(t.gatheredFormat, notice.Given, name);
         }
 
         private static string ItemName(PlayerInventory inventory, ushort itemId) =>

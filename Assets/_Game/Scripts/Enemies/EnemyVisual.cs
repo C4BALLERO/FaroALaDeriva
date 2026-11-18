@@ -146,6 +146,11 @@ namespace FaroALaDeriva.Enemies
                 }
                 // Entrando tarde a mitad de una muerte: casi disuelto
                 if (immediate) _dissolve = 0.5f;
+                // Botín soltado: evento local para VFX/audio (no se repite al entrar tarde)
+                else if (_brain.LootDropped > 0 && _brain.Data != null && _brain.Data.lootItem != null)
+                {
+                    EnemyLoot.RaiseLootDropped(transform.position, _brain.Data.lootItem.Id, _brain.LootDropped);
+                }
             }
         }
 
