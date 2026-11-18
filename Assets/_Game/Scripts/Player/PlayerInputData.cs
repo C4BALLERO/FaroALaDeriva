@@ -11,6 +11,8 @@ namespace FaroALaDeriva.Player
         // F2-06: acción principal (acción Attack, clic izquierdo). El host lo cuenta al pulsar (WasPressed por tick).
         // F3-07: lo lee solo PlayerCombat, que decide si el clic ataca (arma) o recolecta (PlayerGatherer).
         Gather = 2,
+        // F2-08: acción Interactuar (E / botón norte del mando). La lee PlayerInteractor (flanco de subida por tick).
+        Interact = 3,
     }
 
     // Input de un tick: lo rellena el jugador local en OnInput y lo lee la simulación con GetInput().

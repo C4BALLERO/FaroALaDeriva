@@ -31,6 +31,9 @@ namespace FaroALaDeriva.Network
         [Tooltip("Catálogo de items (id -> ItemData). Acceso global: NetworkLauncher.Instance.Settings.itemDatabase.")]
         public ItemDatabase itemDatabase;
 
+        [Tooltip("Catálogo de recetas (id -> RecipeData, F2-08). Acceso global: NetworkLauncher.Instance.Settings.recipeDatabase.")]
+        public FaroALaDeriva.Crafting.RecipeDatabase recipeDatabase;
+
         [Header("Solo editor (pruebas)")]
         [Tooltip("Con Multiplayer Play Mode: los clones se unen solos a la sala que cree el editor principal.")]
         public bool editorAutoJoinMppmClones = true;

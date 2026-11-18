@@ -30,6 +30,12 @@
 //          PlayerWeaponVisual recibe también GatheringConfig para ver las herramientas en la mano. Las herramientas
 //          las pone ArtSource/Gameplay/Gathering/ToolsBuilder.cs (ejecutar antes).
 //          Orden: ItemsBuilder -> ToolsVisualBuilder -> CombatBuilder -> ToolsBuilder -> este.
+//   F2-08: Assets/_Game/Data/Interaction/InteractionConfig.asset (se conserva si existe). El prefab lleva PlayerInteractor
+//          (acción Interactuar en red, IInteractable más cercano), PlayerInteractPromptDebugView (aviso "[E] ..."),
+//          PlayerCrafting (crafteo validado por el host, con RecipeDatabase y CraftingConfig) y PlayerCraftingDebugView
+//          (panel OnGUI provisional). Recetas, CraftingConfig y la mesa del faro los crea
+//          ArtSource/Gameplay/Crafting/CraftingBuilder.cs (ejecutarlo antes; si falta, CraftingConfig se crea vacío).
+//          Orden: ItemsBuilder -> ToolsVisualBuilder -> CombatBuilder -> ToolsBuilder -> CraftingBuilder -> este.
 // Idempotente: se puede volver a ejecutar tras MarBuilder (que reconstruye Mar.unity entera).
 // Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Player/PlayerBuilder.cs" --entry "PlayerBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
@@ -39,7 +45,9 @@ using System.IO;
 using System.Linq;
 using FaroALaDeriva.Cameras;
 using FaroALaDeriva.Combat;
+using FaroALaDeriva.Crafting;
 using FaroALaDeriva.Gathering;
+using FaroALaDeriva.Interaction;
 using FaroALaDeriva.Inventory;
 using FaroALaDeriva.Items;
 using FaroALaDeriva.Network;
@@ -65,6 +73,11 @@ public static class PlayerBuilder
     const string CombatDataDir = "Assets/_Game/Data/Combat";
     const string CombatConfigPath = CombatDataDir + "/CombatConfig.asset";
     const string ItemDatabasePath = "Assets/_Game/Data/Items/ItemDatabase.asset"; // la crea ItemsBuilder (F2-03)
+    const string InteractionDataDir = "Assets/_Game/Data/Interaction";
+    const string InteractionConfigPath = InteractionDataDir + "/InteractionConfig.asset";
+    const string CraftingDataDir = "Assets/_Game/Data/Crafting";
+    const string CraftingConfigPath = CraftingDataDir + "/CraftingConfig.asset"; // la crea CraftingBuilder (F2-08)
+    const string RecipeDatabasePath = "Assets/_Game/Data/Recipes/RecipeDatabase.asset"; // la crea CraftingBuilder
     const string PrefabDir = "Assets/_Game/Prefabs/Player";
     const string PrefabPath = PrefabDir + "/Player.prefab";
     const string CharactersDir = "Assets/_Game/Prefabs/Characters";
@@ -108,15 +121,20 @@ public static class PlayerBuilder
         EnsureFolder(InventoryDataDir);
         EnsureFolder(GatheringDataDir);
         EnsureFolder(CombatDataDir);
+        EnsureFolder(InteractionDataDir);
+        EnsureFolder(CraftingDataDir);
 
         var settings = BuildSettings(log);
         var labelConfig = BuildNameLabelConfig(log);
         var inventoryConfig = BuildInventoryConfig(log);
         var gatheringConfig = BuildGatheringConfig(log);
         var combatConfig = BuildCombatConfig(log);
+        var interactionConfig = BuildInteractionConfig(log);
+        var craftingConfig = BuildCraftingConfig(log);
         BuildCameraConfig(log);
         TuneController(settings, log);
-        var prefab = BuildPrefab(settings, labelConfig, inventoryConfig, gatheringConfig, combatConfig, log);
+        var prefab = BuildPrefab(settings, labelConfig, inventoryConfig, gatheringConfig, combatConfig,
+            interactionConfig, craftingConfig, log);
         AssetDatabase.SaveAssets();
         SetupMar(prefab, settings, log);
 
@@ -270,6 +288,28 @@ public static class PlayerBuilder
         return config;
     }
 
+    // F2-08: tuning de la interacción genérica (E) y de su aviso de depuración (se conserva si ya existe)
+    static InteractionConfig BuildInteractionConfig(System.Text.StringBuilder log)
+    {
+        var config = AssetDatabase.LoadAssetAtPath<InteractionConfig>(InteractionConfigPath);
+        if (config != null) return config;
+        config = ScriptableObject.CreateInstance<InteractionConfig>();
+        AssetDatabase.CreateAsset(config, InteractionConfigPath);
+        log.AppendLine("InteractionConfig creado");
+        return config;
+    }
+
+    // F2-08: tuning del crafteo (lo crea CraftingBuilder; si falta, uno por defecto)
+    static CraftingConfig BuildCraftingConfig(System.Text.StringBuilder log)
+    {
+        var config = AssetDatabase.LoadAssetAtPath<CraftingConfig>(CraftingConfigPath);
+        if (config != null) return config;
+        config = ScriptableObject.CreateInstance<CraftingConfig>();
+        AssetDatabase.CreateAsset(config, CraftingConfigPath);
+        log.AppendLine("CraftingConfig creado (ejecutar CraftingBuilder para las recetas y la mesa)");
+        return config;
+    }
+
     static NameLabelConfig BuildNameLabelConfig(System.Text.StringBuilder log)
     {
         var config = AssetDatabase.LoadAssetAtPath<NameLabelConfig>(NameLabelConfigPath);
@@ -329,7 +369,9 @@ public static class PlayerBuilder
     }
 
     static NetworkObject BuildPrefab(PlayerConfig settings, NameLabelConfig labelConfig, InventoryConfig inventoryConfig,
-                                     GatheringConfig gatheringConfig, CombatConfig combatConfig, System.Text.StringBuilder log)
+                                     GatheringConfig gatheringConfig, CombatConfig combatConfig,
+                                     InteractionConfig interactionConfig, CraftingConfig craftingConfig,
+                                     System.Text.StringBuilder log)
     {
         var root = new GameObject("Player");
         try
@@ -397,6 +439,19 @@ public static class PlayerBuilder
             SetRef(combat, "config", combatConfig);
             var combatView = root.AddComponent<PlayerCombatDebugView>();
             SetRef(combatView, "config", combatConfig);
+
+            // F2-08: interacción genérica (E) con su aviso, y crafteo en las mesas del faro con su panel provisional
+            var interactor = root.AddComponent<PlayerInteractor>();
+            SetRef(interactor, "config", interactionConfig);
+            var promptView = root.AddComponent<PlayerInteractPromptDebugView>();
+            SetRef(promptView, "config", interactionConfig);
+            var recipeDatabase = AssetDatabase.LoadAssetAtPath<RecipeDatabase>(RecipeDatabasePath);
+            if (recipeDatabase == null) log.AppendLine("AVISO: falta " + RecipeDatabasePath + " (ejecutar CraftingBuilder)");
+            var crafting = root.AddComponent<PlayerCrafting>();
+            SetRef(crafting, "recipeDatabase", recipeDatabase);
+            SetRef(crafting, "config", craftingConfig);
+            var craftingView = root.AddComponent<PlayerCraftingDebugView>();
+            SetRef(craftingView, "config", craftingConfig);
 
             var input = root.AddComponent<PlayerInputProvider>();
             SetRef(input, "actions", AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath));

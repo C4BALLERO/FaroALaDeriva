@@ -19,6 +19,8 @@
 // Idempotente. Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Lighthouse/LighthouseBuilder.cs" --entry "LighthouseBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
 // Si se ejecuta MarBuilder (reconstruye Mar.unity entera), volver a ejecutar PlayerBuilder y después este.
+// F2-08: Faro_Placeholder se rehace entero y se pierde la mesa de trabajo: después de este, ejecutar
+// ArtSource/Gameplay/Crafting/CraftingBuilder.cs (la vuelve a colocar en Piso1_Base).
 // La escena abierta no debe tener cambios sin guardar. Al terminar vuelve a abrir Bootstrap.
 
 using System.Collections.Generic;

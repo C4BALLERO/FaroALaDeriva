@@ -39,6 +39,7 @@ namespace FaroALaDeriva.Cameras
         private Vector3 _smoothedPivot;
         private Vector3 _pivotVelocity;
         private bool _cursorReleased;
+        private bool _uiHeldCursor; // una ventana (UiCursor) tenía el cursor libre en el cuadro anterior
 
         private void OnEnable()
         {
@@ -121,10 +122,28 @@ namespace FaroALaDeriva.Cameras
         }
 
         // Escape libera el cursor; un clic en el juego lo vuelve a bloquear.
+        // F2-08: mientras una ventana pida el cursor libre (UiCursor) se deja libre y el clic no lo bloquea;
+        // al cerrarse la última ventana se vuelve a bloquear.
         private void HandleCursor()
         {
             if (_target == null)
             {
+                return;
+            }
+            if (UiCursor.IsFree)
+            {
+                if (Cursor.lockState != CursorLockMode.None)
+                {
+                    SetCursorLocked(false);
+                }
+                _uiHeldCursor = true;
+                return;
+            }
+            if (_uiHeldCursor)
+            {
+                _uiHeldCursor = false;
+                _cursorReleased = false;
+                SetCursorLocked(true);
                 return;
             }
             var keyboard = Keyboard.current;

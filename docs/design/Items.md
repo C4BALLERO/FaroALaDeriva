@@ -29,6 +29,8 @@ Definición de datos de los items (tarea F2-03). Cada item es un `ItemData` (Scr
 
 Los números de combate de las armas (daño, alcance, arco, cadencia…) no están en el `ItemData`: van en su `WeaponData` (`Assets/_Game/Data/Weapons/`). Ver [[Combate]].
 
+Las herramientas (100–102) y las armas (150–151) ya se craftean en la mesa de trabajo del piso 1 (F2-08): recetas y costes en [[Crafteo]].
+
 Igual con las herramientas: el tipo (hacha, pico, red) y el nivel van en su `ToolData` (`Assets/_Game/Data/Tools/`). Ver [[Nodos de recursos#Herramientas (F2-07)]]. La «Red de pesca» es la red de nivel madera (aro de madera y malla de cuerda).
 
 El amarillo queda reservado a la luz ([[style]]): solo el Aceite de Luz lo usa. El Cristal va en azul pálido para no confundirse con el cian de los núcleos de eco.

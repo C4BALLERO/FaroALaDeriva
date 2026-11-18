@@ -19,5 +19,6 @@ MonoBehaviour:
   menuScenePath: Assets/_Game/Scenes/Bootstrap.unity
   gameScenePath: Assets/_Game/Scenes/Mar.unity
   itemDatabase: {fileID: 11400000, guid: e0037cbd34060de4f89359aa829407a7, type: 2}
+  recipeDatabase: {fileID: 11400000, guid: ecbd57e76a5e9f7409acf583db19b2a0, type: 2}
   editorAutoJoinMppmClones: 1
   editorStartOfflineOnPlay: 0

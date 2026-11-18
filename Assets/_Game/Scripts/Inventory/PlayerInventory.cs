@@ -289,6 +289,34 @@ namespace FaroALaDeriva.Inventory
 
         public bool TryRemove(ItemData item, int count) => item != null && TryRemove(item.Id, count);
 
+        // F2-08: copia las 22 ranuras en buffer (largo >= SlotCount). Cualquier instancia.
+        // Con RestoreSlots permite operaciones de varios pasos todo o nada (crafteo; más adelante, cofre).
+        public void CaptureSlots(ItemStack[] buffer)
+        {
+            if (!IsReady || buffer == null || buffer.Length < SlotCount)
+            {
+                return;
+            }
+            for (var i = 0; i < SlotCount; i++)
+            {
+                buffer[i] = Slots[i];
+            }
+        }
+
+        // Deja las ranuras exactamente como en buffer (copiado antes con CaptureSlots en el mismo tick). Solo host.
+        public void RestoreSlots(ItemStack[] buffer)
+        {
+            if (!CheckHost(nameof(RestoreSlots)) || buffer == null || buffer.Length < SlotCount)
+            {
+                return;
+            }
+            for (var i = 0; i < SlotCount; i++)
+            {
+                Slots.Set(i, buffer[i]);
+            }
+            LogChange("restaurado (operación deshecha)");
+        }
+
         // Vacía todas las ranuras. Solo host (pruebas; más adelante, cargar partida).
         public void Clear()
         {

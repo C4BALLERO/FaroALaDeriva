@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e54caedaa6f2c942a71dbbfb9100fbd, type: 3}
+  m_Name: RecipeDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Crafting.RecipeDatabase
+  recipes:
+  - {fileID: 11400000, guid: 2ace3db32403f4545ba7c99a42e40957, type: 2}
+  - {fileID: 11400000, guid: fe52881ad38839c48a2c4a30b6366a61, type: 2}
+  - {fileID: 11400000, guid: d9a0d782d004cb14e9d31b46e30bda37, type: 2}
+  - {fileID: 11400000, guid: d2dc45dc4a74af144b9d29dc88696de5, type: 2}
+  - {fileID: 11400000, guid: 4e8be514151055247be5279c71d8797a, type: 2}

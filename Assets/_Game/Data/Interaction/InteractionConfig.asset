@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6459df720dbba0142802a525bf704617, type: 3}
+  m_Name: InteractionConfig
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Interaction.InteractionConfig
+  reachHeight: 1
+  facingAngle: 75
+  facingFreeDistance: 0.6
+  minPulseTicks: 3
+  logInteractions: 1
+  showDebugPrompt: 1
+  promptKeyLabel: E
+  promptFontSize: 20
+  promptScreenY: 0.7

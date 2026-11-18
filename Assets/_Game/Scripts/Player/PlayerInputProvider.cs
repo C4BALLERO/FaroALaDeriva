@@ -33,6 +33,13 @@ namespace FaroALaDeriva.Player
         private int _gatherPulseTicks; // ticks que quedan con el bit puesto aunque ya se haya soltado
         private bool _cursorWasLocked; // estado del cursor en el cuadro anterior (filtra el clic que lo re-bloquea)
 
+        // F2-08: Interactuar (E). Mismo esquema que el golpe: el bit viaja mientras se mantiene y, como mínimo,
+        // InteractionConfig.minPulseTicks ticks tras pulsar; PlayerInteractor solo cuenta el flanco de subida.
+        private InputAction _interact;
+        private FaroALaDeriva.Interaction.PlayerInteractor _interactor;
+        private bool _interactHeld;
+        private int _interactPulseTicks;
+
         // F2-04: barra rápida (teclas 1–6, rueda, cruceta del mando con Previous/Next)
         private readonly InputAction[] _hotbarKeys = new InputAction[PlayerInventory.HotbarSize];
         private InputAction _hotbarScroll;
@@ -66,6 +73,8 @@ namespace FaroALaDeriva.Player
             _jump = _map.FindAction("Jump", true);
             _sprint = _map.FindAction("Sprint", true);
             _attack = _map.FindAction("Attack", true);
+            _interact = _map.FindAction("Interact", true);
+            _interactor = GetComponent<FaroALaDeriva.Interaction.PlayerInteractor>();
             for (var i = 0; i < _hotbarKeys.Length; i++)
             {
                 _hotbarKeys[i] = _map.FindAction($"Hotbar{i + 1}", true);
@@ -105,7 +114,40 @@ namespace FaroALaDeriva.Player
                 _jumpQueued = true;
             }
             QueueGatherInput();
+            QueueInteractInput();
             QueueHotbarInput();
+        }
+
+        private void QueueInteractInput()
+        {
+            if (_interact.WasPressedThisFrame())
+            {
+                _interactHeld = true;
+                _interactPulseTicks = InteractPulseTicks;
+            }
+            if (!_interact.IsPressed())
+            {
+                _interactHeld = false;
+            }
+        }
+
+        private int InteractPulseTicks =>
+            _interactor != null && _interactor.Config != null ? _interactor.Config.minPulseTicks : MinGatherPulseTicks;
+
+        private bool ConsumeInteract()
+        {
+            var set = _interactHeld || _interactPulseTicks > 0;
+            if (_interactPulseTicks > 0)
+            {
+                _interactPulseTicks--;
+            }
+            return set;
+        }
+
+        // Solo depuración (CraftingDebug.PressInteract): una pulsación de Interactuar por el input de red real.
+        public void DebugQueueInteract()
+        {
+            _interactPulseTicks = InteractPulseTicks;
         }
 
         // Un clic de ratón solo golpea si el cursor ya estaba bloqueado en este cuadro y en el anterior: el clic que
@@ -114,6 +156,13 @@ namespace FaroALaDeriva.Player
         private void QueueGatherInput()
         {
             var locked = Cursor.lockState == CursorLockMode.Locked;
+            // F2-08: con una ventana abierta (UiCursor) ningún clic ni botón golpea
+            if (FaroALaDeriva.Cameras.UiCursor.IsFree)
+            {
+                _gatherHeld = false;
+                _cursorWasLocked = false;
+                return;
+            }
             if (_attack.WasPressedThisFrame())
             {
                 var mouse = _attack.activeControl != null && _attack.activeControl.device is Mouse;
@@ -212,6 +261,7 @@ namespace FaroALaDeriva.Player
                 FillEditorAutoMove(ref data);
                 data.HotbarSlot = ConsumeHotbarSlot();
                 data.Buttons.Set(PlayerButton.Gather, ConsumeGather());
+                data.Buttons.Set(PlayerButton.Interact, ConsumeInteract());
                 input.Set(data);
                 return;
             }
@@ -223,6 +273,7 @@ namespace FaroALaDeriva.Player
             data.Buttons.Set(PlayerButton.Sprint, _sprint.IsPressed());
             data.HotbarSlot = ConsumeHotbarSlot();
             data.Buttons.Set(PlayerButton.Gather, ConsumeGather());
+            data.Buttons.Set(PlayerButton.Interact, ConsumeInteract());
             _jumpQueued = false;
 
             input.Set(data);
