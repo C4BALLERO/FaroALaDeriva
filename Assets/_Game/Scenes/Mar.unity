@@ -1482,6 +1482,9 @@ GameObject:
   - component: {fileID: 421782511}
   - component: {fileID: 421782517}
   - component: {fileID: 421782516}
+  - component: {fileID: 421782520}
+  - component: {fileID: 421782519}
+  - component: {fileID: 421782518}
   m_Layer: 0
   m_Name: Faro_Placeholder
   m_TagString: Untagged
@@ -1569,6 +1572,8 @@ MonoBehaviour:
   - {fileID: 421782512}
   - {fileID: 421782511}
   - {fileID: 421782517}
+  - {fileID: 421782520}
+  - {fileID: 421782518}
   - {fileID: 1114562261}
   - {fileID: 1339846340}
   - {fileID: 1845130182}
@@ -1619,6 +1624,50 @@ MonoBehaviour:
   _Integrity: 0
   _Lit:
     RawValue: 0
+--- !u!114 &421782518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 421782510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4b966ead3f232147b3d4d062e7fd05e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Lighthouse.NightRetry
+  config: {fileID: 11400000, guid: 1b36e555b04ae3142b3b07d91f7474d4, type: 2}
+  _Stage: 0
+  _RetryDay: 0
+  _RetryCount: 0
+--- !u!114 &421782519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 421782510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d996ce2bd83d46642bd169764e750fbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Lighthouse.BrumaFloodVisual
+--- !u!114 &421782520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 421782510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 755ffd952b45048449a5d2074af4fc9a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Lighthouse.BrumaFlood
+  config: {fileID: 11400000, guid: 1b36e555b04ae3142b3b07d91f7474d4, type: 2}
+  _Flooding:
+    RawValue: 0
+  _PulseCount: 0
 --- !u!1 &456758729
 GameObject:
   m_ObjectHideFlags: 0

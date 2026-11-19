@@ -147,10 +147,10 @@ Asset: `Assets/_Game/Data/Lighthouse/LighthouseConfig.asset` (`LighthouseConfig`
 - **F2-14 (cargar aceite, hecho):** ver [[#Cargar la lámpara (F2-14)]].
 - **F3-01 (haz, hecho):** ver [[Haz de luz]]. El haz gira y daña solo de noche y con `IsLit`; con `IsFuelLow` se ve más tenue.
 - **F3-05 (Trepador, hecho):** el [[Trepador]] trepa por el casco y golpea la estructura con `HostDamageIntegrity(2, DamageKind.Enemy)` cada 1,5 s; uno solo, sin molestarle, la baja de 100 a 0 en unos 74 s. Ver [[Trepador#Comportamiento en juego (F3-05)]]. El Bebedor de Luz (GDD) usará `HostConsumeFuel`.
-- **F3-09 (derrota):**
-  - `OnHostFuelEmpty`: daño continuo de la Bruma mientras `!IsLit`. Para con `OnHostRelit`.
-  - `OnHostIntegrityZero`: perder la noche y `DayNightCycle.HostSetPhase(Dawn)`.
-  - Al repetir, `HostRepair` o `HostSetIntegrity` según el diseño.
+- **F3-09 (derrota, hecho):** ver [[Derrota]].
+  - `OnHostFuelEmpty`: la Bruma inunda el faro y daña a los jugadores cercanos mientras `!IsLit` (solo de noche). Para con `OnHostRelit`.
+  - `OnHostIntegrityZero`: se pierde la noche, pausa de 4 s y `DayNightCycle.HostSetPhase(Dawn)` del mismo día.
+  - Al repetir, `HostSetFuel` y `HostSetIntegrity` con la instantánea del amanecer.
 - **F6-01 (@ui, indicador):** barras con `Fuel01` (color `#FFD34D`) e `Integrity01` (`#C9D6DC`). Se pueden mostrar también `NightsOfFuelLeft` o `FuelSecondsLeft`. Usar `OnFuelChanged`/`OnIntegrityChanged`, o leer en `Update`. Cuando exista, apagar `showDebugReadout`.
 - **@audio:** `OnFuelLow` (alarma), `OnLitChanged`/`OnFuelEmpty` (apagón), `OnIntegrityChanged` con `new < old` (golpe a la estructura) y `OnIntegrityZero` (derrumbe).
 - **F4-13 (guardado):** guardar `Fuel` e `Integrity`. Al cargar, usar `HostSetFuel` y `HostSetIntegrity`. `Lit` sale solo del combustible.

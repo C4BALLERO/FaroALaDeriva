@@ -251,6 +251,9 @@ namespace FaroALaDeriva.UI
             LighthouseState.OnFuelLow += HandleFuelLow;
             LighthouseState.OnLitChanged += HandleLitChanged;
             LighthouseState.OnIntegrityZero += HandleIntegrityZero;
+            BrumaFlood.OnFloodChanged += HandleFloodChanged;
+            NightRetry.OnCollapseStarted += HandleCollapseStarted;
+            NightRetry.OnNightRetried += HandleNightRetried;
             OilLamp.OnLocalLoadResult += HandleLampResult;
             _root.RemoveFromClassList("hud-hidden");
             SetMode(WindowMode.None);
@@ -310,6 +313,9 @@ namespace FaroALaDeriva.UI
             LighthouseState.OnFuelLow -= HandleFuelLow;
             LighthouseState.OnLitChanged -= HandleLitChanged;
             LighthouseState.OnIntegrityZero -= HandleIntegrityZero;
+            BrumaFlood.OnFloodChanged -= HandleFloodChanged;
+            NightRetry.OnCollapseStarted -= HandleCollapseStarted;
+            NightRetry.OnNightRetried -= HandleNightRetried;
             OilLamp.OnLocalLoadResult -= HandleLampResult;
             _vitals.Unbind();
             _hotbar.Unbind();
@@ -573,6 +579,22 @@ namespace FaroALaDeriva.UI
         private void HandleIntegrityZero()
         {
             _notices.Push(texts.lighthouseCollapse, NoticeKind.Bad);
+        }
+
+        // Derrota (F3-09): avisos mínimos. La pantalla de derrota completa es de @ui.
+        private void HandleFloodChanged(bool flooding)
+        {
+            _notices.Push(flooding ? texts.brumaFlood : texts.brumaRetreat, flooding ? NoticeKind.Bad : NoticeKind.Good);
+        }
+
+        private void HandleCollapseStarted(int night, float pauseSeconds)
+        {
+            _notices.Push(UiTexts.Format(texts.nightLostFormat, night), NoticeKind.Bad);
+        }
+
+        private void HandleNightRetried(int day)
+        {
+            _notices.Push(UiTexts.Format(texts.nightRetryFormat, day), NoticeKind.Neutral);
         }
 
         // Ecos (F3-05): un Trepador empieza a subir por el faro (en todas las instancias, por RPC del host).

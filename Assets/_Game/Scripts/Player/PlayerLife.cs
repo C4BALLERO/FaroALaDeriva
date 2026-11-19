@@ -93,13 +93,25 @@ namespace FaroALaDeriva.Player
             {
                 return;
             }
-            Respawn();
+            Respawn("reaparece tras ser Alma");
+        }
+
+        // Host: reaparece ya, sin esperar la cuenta atrás (F3-09: se repite la noche desde el amanecer).
+        // Devuelve false si no es el host o no es Alma. Llamar solo desde la simulación del host.
+        public bool HostRevive(string reason)
+        {
+            if (Object == null || !Object.IsValid || !HasStateAuthority || State != PlayerLifeState.Soul)
+            {
+                return false;
+            }
+            Respawn(reason);
+            return true;
         }
 
         // Host: vuelve a su punto del faro con vida y estamina llenas.
-        private void Respawn()
+        private void Respawn(string reason)
         {
-            _movement.ReturnToSpawn("reaparece tras ser Alma");
+            _movement.ReturnToSpawn(reason);
             _health.RestoreFull();
             _stamina.Refill();
             State = PlayerLifeState.Alive;

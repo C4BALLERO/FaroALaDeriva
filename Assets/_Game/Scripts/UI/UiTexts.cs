@@ -131,6 +131,16 @@ namespace FaroALaDeriva.UI
         public string lighthouseRelit = "El faro vuelve a brillar";
         public string lighthouseCollapse = "El faro se derrumba";
 
+        [Header("Avisos: derrota (F3-09)")]
+        [Tooltip("Faro apagado de noche: la Bruma empieza a dañar a quien esté en el faro.")]
+        public string brumaFlood = "La Bruma inunda el faro";
+        [Tooltip("La Bruma deja de dañar (recarga o amanecer).")]
+        public string brumaRetreat = "La Bruma se retira del faro";
+        [Tooltip("Integridad a 0. {0} = número de la noche perdida.")]
+        public string nightLostFormat = "Se pierde la noche {0}…";
+        [Tooltip("Tras la pausa, vuelta al amanecer. {0} = número de la noche que se repite.")]
+        public string nightRetryFormat = "Se repite la noche {0} desde el amanecer";
+
         [Header("Avisos: ecos (F3-05)")]
         [Tooltip("Un Trepador empieza a subir por el faro. {0} = lado (sideNorth, sideSouth...).")]
         public string climberFormat = "Un Trepador sube por el lado {0}";
