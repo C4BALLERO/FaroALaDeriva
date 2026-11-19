@@ -21,10 +21,6 @@ MonoBehaviour:
   respawnEnabled: 0
   respawnDelay: 180
   climberPrefab: {fileID: 8796754747648947326, guid: d7ece19ff2063c142890c55e77cb9ded, type: 3}
-  nightClimbersEnabled: 1
-  nightClimberCount: {x: 1, y: 2}
-  nightClimberFirstDelay: 8
-  nightClimberInterval: 20
   climberSpawnDistance: 24
   minWalkableHeight: 0.3
   navAgentRadius: 0.3

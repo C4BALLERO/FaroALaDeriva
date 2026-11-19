@@ -236,6 +236,19 @@ namespace FaroALaDeriva.Enemies
             }
         }
 
+        // Empuje acumulado por Knockback (mundo, horizontal) y lo pone a cero. Para comportamientos con OwnsMovement,
+        // que no usan el navegador de la NavMesh: aplican ellos el empuje en su propio espacio.
+        public Vector3 TakeKnockback()
+        {
+            if (!HasStateAuthority)
+            {
+                return Vector3.zero;
+            }
+            var velocity = _navigator.Velocity;
+            _navigator.Reset();
+            return velocity;
+        }
+
         // Aleatorio 0..1 propio del host de este eco.
         public float NextRandom() => Random01();
 

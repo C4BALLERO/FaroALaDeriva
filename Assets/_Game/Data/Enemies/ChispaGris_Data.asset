@@ -44,7 +44,7 @@ MonoBehaviour:
   groupAttackStagger: 0.4
   separationRadius: 0.8
   separationStrength: 3
-  swimSpeed: 2
+  swimSpeed: 3.5
   climbSpeed: 1.5
   swimDepth: 0.3
   grabDistance: 0.5
@@ -56,6 +56,9 @@ MonoBehaviour:
   fallOnStun: 1
   fallOutwardSpeed: 1.5
   climbNoticeCooldown: 15
+  deckLeapDuration: 0.75
+  deckLeapApex: 3
+  deckRingApproach: 3
   hitStaggerDuration: 0.15
   stunDuration: 2
   deathDuration: 0.8

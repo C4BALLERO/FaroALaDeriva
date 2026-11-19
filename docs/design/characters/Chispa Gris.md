@@ -233,6 +233,24 @@ En red (MPPM, escenario DosJugadores, anfitrión + clon):
 
 Aparece en las oleadas nocturnas desde la Zona 1. Corre a saltos en enjambre hacia el guardafaro más cercano y lo ataca en grupo. El haz y la linterna la aturden. Ver [[GDD]].
 
+## Comportamiento nocturno en el faro (F3-06)
+
+De día vive en las islas (prefab `ChispaGris`, `SwarmAttackBehaviour`, NavMesh de la isla): **no cambia**. De noche las oleadas ([[Oleadas nocturnas]]) usan otro prefab de red, `ChispaGris_Noche`, con los mismos datos (`ChispaGris_Data`) y el comportamiento `DeckRaiderBehaviour`:
+
+1. **Nada** desde 26 m hasta el casco del faro a **3,5 m/s** (`swimSpeed`; las de isla no nadan), por la cara por la que llega. Evita la rampa (135° ± 14°) y se separa 5° de las que nadan a la vez.
+2. **Salta** a la cubierta por encima del borde en 0,75 s (`deckLeapDuration`, cima a 3 m locales `deckLeapApex`; el borde llega a 2,2 m). El salto dispara el clip `Attack` (salto erizado), solo visual.
+3. **En la cubierta** persigue al guardafaro más cercano que esté de pie sobre ella y le ataca en enjambre, como en las islas: anillo de 0,9 m, como mucho 2 atacando a la vez y 0,4 s entre dos ataques. Daño 8 por golpe, impacto a los 0,26 s, cadencia 1,3 + 0–0,5 s.
+4. **Sin nadie en la cubierta** (jugadores nadando, en la rampa o en una isla) pasea despacio por ella y espera. A quien nada **lo ignora**.
+
+**Cómo se mueve sin NavMesh.** La cubierta se mueve con el faro, así que vive en el espacio local del faro, como el [[Trepador]] en la pared: posición 2D sobre la cubierta, la torre, la lámpara, la mesa y el cofre como círculos (`LighthouseDeckLayout.asset`) y el octógono de la barrera como límite. Rodea los obstáculos por la tangente. En cada tick se recoloca con la pose del faro de ese tick.
+
+**Red.** `EnemyBrain.PlatformId` (el faro) y la pose local `[Networked]`, igual que el Trepador: `EnemyVisual` la dibuja sobre el faro tal como se ve en cada instancia, sin tirones aunque el faro se balancee. Quien entra tarde la recibe ya colocada.
+
+**Cómo se la combate.** Con el remo o el arpón desde la cubierta (el empuje del golpe la desplaza sobre la cubierta, sin sacarla). El haz del faro la daña (cono 2D desde el eje de la linterna, `minRange` 0) y dentro del haz el remo hace ×2. Botín igual que de día (1–2 Aceite de Luz, solo con el golpe final de un jugador).
+
+**Al amanecer** las que sigan vivas se disuelven con su muerte visual y **sin botín**.
+
+
 ## Capturas
 
 De día (luz del sol `#FFE2B8`, ambiente `#9FC3C9`), tres Chispas junto a un [[Guardafaro]] y dos Trepadores, uno de ellos subiendo por una pared de prueba:

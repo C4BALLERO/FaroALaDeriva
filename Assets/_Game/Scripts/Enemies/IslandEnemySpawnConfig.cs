@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace FaroALaDeriva.Enemies
 {
-    // Datos de diseño de los enemigos que viven en las islas procedurales y de los Trepadores de noche (provisional
-    // hasta las oleadas F3-06).
-    // Lo usa EnemyDirector en el host tras generarse las islas.
+    // Datos de diseño de los enemigos que viven en las islas procedurales, límite global de ecos activos y
+    // Trepador de depuración. Lo usa EnemyDirector en el host tras generarse las islas.
+    // Las oleadas nocturnas (F3-06) van en WaveSchedule / WaveData (Assets/_Game/Data/Enemies/Waves/).
     [CreateAssetMenu(fileName = "IslandEnemySpawnConfig", menuName = "Faro a la Deriva/Enemies/Island Enemy Spawn Config")]
     public class IslandEnemySpawnConfig : ScriptableObject
     {
@@ -30,17 +30,9 @@ namespace FaroALaDeriva.Enemies
         public bool respawnEnabled = false;
         [Min(1f)] public float respawnDelay = 180f;
 
-        [Header("Trepadores de noche (PROVISIONAL: F3-06 lo sustituye por las oleadas por datos)")]
+        [Header("Trepador de depuración (EnemyDebug.SpawnTrepador). Las oleadas nocturnas usan WaveData (F3-06)")]
         [Tooltip("Prefab de red del Trepador (NetworkObject + EnemyBrain + TrepadorBehaviour).")]
         public NetworkObject climberPrefab;
-        [Tooltip("Al empezar cada noche aparecen Trepadores en el mar y van al faro. Desactivado = solo por depuración.")]
-        public bool nightClimbersEnabled = true;
-        [Tooltip("Trepadores por noche (min, max incluidos).")]
-        public Vector2Int nightClimberCount = new Vector2Int(1, 2);
-        [Tooltip("Segundos desde que empieza la noche hasta el primero.")]
-        [Min(0f)] public float nightClimberFirstDelay = 8f;
-        [Tooltip("Segundos entre un Trepador y el siguiente de la misma noche.")]
-        [Min(0f)] public float nightClimberInterval = 20f;
         [Tooltip("Distancia al centro del faro a la que aparecen (en el agua).")]
         [Min(8f)] public float climberSpawnDistance = 24f;
 

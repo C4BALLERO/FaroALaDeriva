@@ -111,6 +111,14 @@ namespace FaroALaDeriva.Enemies
         [Tooltip("Mínimo de segundos entre dos avisos en la HUD del mismo Trepador (si cae y vuelve a subir).")]
         [Min(0f)] public float climbNoticeCooldown = 15f;
 
+        [Header("Asalto a la cubierta (Chispa de noche, ver DeckRaiderBehaviour; usa también swimSpeed y swimDepth)")]
+        [Tooltip("Duración del salto del agua a la cubierta por encima del borde.")]
+        [Min(0.1f)] public float deckLeapDuration = 0.75f;
+        [Tooltip("Altura máxima del salto (espacio local del faro). El borde llega a 2,2 m.")]
+        public float deckLeapApex = 3f;
+        [Tooltip("Con el objetivo a más de esto (m) va directo a él; más cerca ocupa su hueco del anillo.")]
+        [Min(0f)] public float deckRingApproach = 3f;
+
         [Header("Golpes, aturdido y muerte")]
         [Tooltip("Al recibir daño se queda quieto este tiempo (0 = no se frena).")]
         [Min(0f)] public float hitStaggerDuration = 0.15f;

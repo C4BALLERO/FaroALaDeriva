@@ -263,14 +263,15 @@ Asset: `Assets/_Game/Data/Enemies/Trepador_Data.asset` (`EnemyData`). Los crea `
 
 Con `EnemyLoot`, igual que la [[Chispa Gris]]: quien da el golpe final recibe **2–3 Aceite de Luz** en el inventario. Probado sin conexión (+3) y en red, con el golpe final del clon (+2 al jugador 2).
 
-### Aparición provisional (hasta F3-06)
+### Aparición en las oleadas (F3-06)
 
-**Provisional:** la sustituyen las oleadas por datos de F3-06.
+La aparición provisional de F3-05 (1–2 Trepadores por noche desde `IslandEnemySpawnConfig`) **se quitó**. Ahora los Trepadores salen de las oleadas por datos: ver [[Oleadas nocturnas]].
 
-- `EnemyDirector` escucha `DayNightCycle.OnHostPhaseChanged`. Al empezar cada noche programa de 1 a 2 Trepadores repartidos alrededor del faro. Aparecen en el agua a 24 m: el primero a los 8 s y los siguientes cada 20 s. Si la noche acaba antes, se cancelan.
-- Datos en `IslandEnemySpawnConfig` (sección "Trepadores de noche"): `climberPrefab`, `nightClimbersEnabled` (encendido por defecto), `nightClimberCount`, `nightClimberFirstDelay`, `nightClimberInterval` y `climberSpawnDistance`.
-- Respeta el límite de 40 enemigos activos (`maxActiveEnemies`): si está lleno, no sale y avisa en la consola.
-- Al terminar la noche los Trepadores que queden siguen ahí. Lo decidirá F3-06.
+- Cada noche tiene su asset `WaveData` con las tandas, la hora, el lado y cuántos Trepadores salen (Zona 1: 1, 2, 3, 4 y 2 en las noches 1 a 5).
+- Aparecen en el agua a 26 m del faro, por un rumbo con agua libre hasta él (sin una isla en medio), y desde ahí hacen lo mismo que en F3-05.
+- Respetan el límite de 40 ecos activos: si está lleno, esperan su turno hasta el amanecer.
+- **Al amanecer** los Trepadores de la oleada que sigan vivos se disuelven con su muerte visual, sin botín.
+- `IslandEnemySpawnConfig` conserva solo `climberPrefab` y `climberSpawnDistance` para `EnemyDebug.SpawnTrepador` (depuración). Los Trepadores de depuración no son de la oleada y no se disuelven al amanecer.
 
 ### Depuración (`EnemyDebug`)
 
@@ -319,7 +320,7 @@ Con `EnemyLoot`, igual que la [[Chispa Gris]]: quien da el golpe final recibe **
 - **Scripts** (`Assets/_Game/Scripts/Enemies/`): `TrepadorBehaviour` (nuevo). Cambios en `EnemyBehaviour` (`OwnsMovement`, `Simulate`, `OnBrainSpawned`, `OnStunned`, `OnBrainEvent`), `EnemyBrain` (`PlatformId`, pose local, `SetActivity`, `CountAttack`, `RaiseEvent`), `EnemyVisual` (pose sobre la plataforma, `Speed` sobre ella), `EnemyData` (sección "Escalada"), `EnemyDirector` e `IslandEnemySpawnConfig` (aparición provisional) y `EnemyDebug`.
 - **HUD:** `GameHud.HandleClimbStarted` y los textos de `UiTexts`.
 - **Prefab de red:** `Assets/_Game/Prefabs/Enemies/Trepador.prefab`. Lleva `NetworkObject`, `NetworkTransform`, `EnemyBrain`, `TrepadorBehaviour`, `EnemyVisual`, `NetworkPoolable` (pool) y una hurtbox de cápsula horizontal (trigger). `Trepador_Visual` va anidado como "Visual".
-- **Builder:** `ArtSource/Gameplay/Enemies/EnemyBuilder.cs` (idempotente; crea también la Chispa y monta el `EnemyDirector` en Mar).
+- **Builder:** `ArtSource/Gameplay/Enemies/EnemyBuilder.cs` (idempotente; crea también la Chispa y monta el `EnemyDirector` en Mar). Las oleadas: `WaveBuilder.cs` (F3-06).
 
 ## Capturas
 

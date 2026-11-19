@@ -2,8 +2,8 @@
 // Genera o actualiza en su sitio (conserva GUIDs y, si ya existen, el tuning de los datos):
 //   Assets/_Game/Data/Enemies/ChispaGris_Data.asset          (EnemyData de la Chispa Gris; se reasigna su prefab visual)
 //   Assets/_Game/Data/Enemies/Trepador_Data.asset            (EnemyData del Trepador, F3-05; se reasigna su prefab visual y botín)
-//   Assets/_Game/Data/Enemies/IslandEnemySpawnConfig.asset   (grupos por isla, límite de 40, NavMesh, Trepadores de noche
-//       provisionales; se reasignan los prefabs)
+//   Assets/_Game/Data/Enemies/IslandEnemySpawnConfig.asset   (grupos por isla, límite de 40, NavMesh, Trepador de
+//       depuración; se reasignan los prefabs). Las oleadas nocturnas (F3-06) las monta WaveBuilder.cs, después de este.
 //   Assets/_Game/Prefabs/Enemies/ChispaGris.prefab           (NetworkObject + NetworkTransform + EnemyBrain +
 //       SwarmAttackBehaviour + EnemyVisual + NetworkPoolable + hurtbox trigger; ChispaGris_Visual anidado como hijo "Visual").
 //       Fusion lo etiqueta FusionPrefab y lo añade a su tabla de prefabs.

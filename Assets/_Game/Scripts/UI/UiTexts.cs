@@ -139,6 +139,15 @@ namespace FaroALaDeriva.UI
         public string sideSouth = "sur";
         public string sideWest = "oeste";
 
+        [Header("Avisos: oleadas nocturnas (F3-06)")]
+        [Tooltip("Al empezar la oleada si su WaveData no trae texto propio (intro).")]
+        public string waveStartDefault = "La Bruma se acerca";
+        [Tooltip("Sale una tanda de ecos. {0} = lado (sideNorth, sideSouth...).")]
+        public string waveBatchFormat = "Ecos por el lado {0}";
+        public string waveAllAround = "Ecos por todos los lados";
+        [Tooltip("Al amanecer, si quedaban ecos de la oleada (se disuelven).")]
+        public string waveEnd = "La Bruma se retira con el alba";
+
         [Header("Avisos: lámpara de aceite (F2-14)")]
         [Tooltip("{0} = combustible añadido (redondeado), {1} = unidades de Aceite de Luz.")]
         public string lampLoadedFormat = "+{0} combustible ({1} Aceite de Luz)";

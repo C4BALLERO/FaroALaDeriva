@@ -3,6 +3,7 @@ using FaroALaDeriva.Combat;
 using FaroALaDeriva.Crafting;
 using FaroALaDeriva.DayNight;
 using FaroALaDeriva.Enemies;
+using FaroALaDeriva.Enemies.Waves;
 using FaroALaDeriva.Gathering;
 using FaroALaDeriva.Interaction;
 using FaroALaDeriva.Lighthouse;
@@ -238,6 +239,7 @@ namespace FaroALaDeriva.UI
             }
             EnemyLoot.OnLocalLootReceived += HandleLootReceived;
             TrepadorBehaviour.OnClimbStarted += HandleClimbStarted;
+            NightWaveDirector.OnWaveNotice += HandleWaveNotice;
             DayNightCycle.OnPhaseChanged += HandleCyclePhaseChanged;
             DayNightCycle.OnNightApproaching += HandleNightApproaching;
             LighthouseState.OnFuelLow += HandleFuelLow;
@@ -292,6 +294,7 @@ namespace FaroALaDeriva.UI
             }
             EnemyLoot.OnLocalLootReceived -= HandleLootReceived;
             TrepadorBehaviour.OnClimbStarted -= HandleClimbStarted;
+            NightWaveDirector.OnWaveNotice -= HandleWaveNotice;
             DayNightCycle.OnPhaseChanged -= HandleCyclePhaseChanged;
             DayNightCycle.OnNightApproaching -= HandleNightApproaching;
             LighthouseState.OnFuelLow -= HandleFuelLow;
@@ -557,15 +560,40 @@ namespace FaroALaDeriva.UI
         // Ecos (F3-05): un Trepador empieza a subir por el faro (en todas las instancias, por RPC del host).
         private void HandleClimbStarted(EnemyBrain climber, CompassSide side)
         {
-            string name;
+            _notices.Push(UiTexts.Format(texts.climberFormat, SideName(side)), NoticeKind.Bad);
+        }
+
+        // Oleadas nocturnas (F3-06): inicio, tandas por un lado y fin al amanecer (RPC del host).
+        private void HandleWaveNotice(WaveNotice notice)
+        {
+            switch (notice.Kind)
+            {
+                case WaveNoticeKind.Start:
+                    var director = NightWaveDirector.Instance;
+                    var intro = director != null ? director.IntroFor(notice.Night) : null;
+                    _notices.Push(string.IsNullOrEmpty(intro) ? texts.waveStartDefault : intro, NoticeKind.Bad);
+                    break;
+                case WaveNoticeKind.Batch:
+                    _notices.Push(UiTexts.Format(texts.waveBatchFormat, SideName(notice.Side)), NoticeKind.Bad);
+                    break;
+                case WaveNoticeKind.AllAround:
+                    _notices.Push(texts.waveAllAround, NoticeKind.Bad);
+                    break;
+                case WaveNoticeKind.End:
+                    _notices.Push(texts.waveEnd, NoticeKind.Good);
+                    break;
+            }
+        }
+
+        private string SideName(CompassSide side)
+        {
             switch (side)
             {
-                case CompassSide.East: name = texts.sideEast; break;
-                case CompassSide.South: name = texts.sideSouth; break;
-                case CompassSide.West: name = texts.sideWest; break;
-                default: name = texts.sideNorth; break;
+                case CompassSide.East: return texts.sideEast;
+                case CompassSide.South: return texts.sideSouth;
+                case CompassSide.West: return texts.sideWest;
+                default: return texts.sideNorth;
             }
-            _notices.Push(UiTexts.Format(texts.climberFormat, name), NoticeKind.Bad);
         }
 
         // Lámpara de aceite (F2-14): resultado de la carga, solo en la instancia del jugador que cargó.

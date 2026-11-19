@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using FaroALaDeriva.DayNight;
 using FaroALaDeriva.Lighthouse;
 using FaroALaDeriva.World;
 using FaroALaDeriva.World.Islands;
@@ -8,14 +7,13 @@ using UnityEngine;
 
 namespace FaroALaDeriva.Enemies
 {
-    // Host: enemigos que viven en las islas procedurales (provisional hasta las oleadas nocturnas F3-06).
+    // Host: enemigos que viven en las islas procedurales y aparición de ecos en el mar (oleadas F3-06, depuración).
     // Objeto de red de escena en Mar.unity. Cuando IslandField termina de generar (o cambia la semilla),
     // construye la NavMesh de las islas y crea con Runner.Spawn un grupo por marcador EnemySpawn, respetando
     // el límite global de enemigos activos. Los clientes (también los que entran tarde) reciben los enemigos
     // como objetos de red normales: este componente no hace nada en ellos.
-    // Trepadores (F3-05, PROVISIONAL hasta F3-06): al empezar cada noche (OnHostPhaseChanged) programa
-    // nightClimberCount Trepadores que aparecen en el mar alrededor del faro (HostSpawnClimber), si
-    // nightClimbersEnabled. F3-06 debe quitar esto y crearlos desde WaveData.
+    // Las oleadas nocturnas (F3-06) las programa NightWaveDirector (mismo objeto) y crea sus ecos con HostSpawnAtSea.
+    // La aparición provisional de Trepadores de F3-05 se quitó en F3-06.
     public class EnemyDirector : NetworkBehaviour
     {
         [SerializeField] private IslandEnemySpawnConfig config;
@@ -30,10 +28,6 @@ namespace FaroALaDeriva.Enemies
         private readonly HashSet<int> _populatedIslands = new HashSet<int>();
         private readonly List<IslandMarker> _markers = new List<IslandMarker>();
         private readonly int[] _aliveByIsland = new int[64];
-        // Trepadores de la noche pendientes (rumbo en grados) y cuándo sale el siguiente (provisional F3-06)
-        private readonly List<float> _pendingClimbers = new List<float>();
-        private float _nextClimberTime;
-        private bool _subscribed;
 
         public override void Spawned()
         {
@@ -46,22 +40,10 @@ namespace FaroALaDeriva.Enemies
             {
                 Debug.LogError("[EnemyDirector] Falta IslandEnemySpawnConfig o su enemyPrefab.", this);
             }
-            _pendingClimbers.Clear();
-            if (HasStateAuthority)
-            {
-                DayNightCycle.OnHostPhaseChanged += HandleHostPhaseChanged;
-                _subscribed = true;
-            }
         }
 
         public override void Despawned(NetworkRunner runner, bool hasState)
         {
-            if (_subscribed)
-            {
-                DayNightCycle.OnHostPhaseChanged -= HandleHostPhaseChanged;
-                _subscribed = false;
-            }
-            _pendingClimbers.Clear();
             IslandNavMesh.Clear();
             _builtLayout = 0;
             if (Instance == this) Instance = null;
@@ -73,7 +55,6 @@ namespace FaroALaDeriva.Enemies
             {
                 return;
             }
-            TickNightClimbers();
             if (config.enemyPrefab == null)
             {
                 return;
@@ -101,74 +82,25 @@ namespace FaroALaDeriva.Enemies
         }
 #endif
 
-        // ---------- Trepadores (provisional hasta F3-06) ----------
+        // ---------- Aparición en el mar (oleadas F3-06 y depuración) ----------
 
-        private void HandleHostPhaseChanged(DayNightPhase old, DayNightPhase phase)
-        {
-            if (phase != DayNightPhase.Night || config == null || !config.nightClimbersEnabled || config.climberPrefab == null)
-            {
-                return;
-            }
-            var min = Mathf.Max(0, config.nightClimberCount.x);
-            var max = Mathf.Max(min, config.nightClimberCount.y);
-            var count = Random.Range(min, max + 1);
-            // Repartidos alrededor del faro a partir de un rumbo al azar
-            var start = Random.value * 360f;
-            _pendingClimbers.Clear();
-            for (var i = 0; i < count; i++)
-            {
-                _pendingClimbers.Add(start + i * 360f / Mathf.Max(1, count) + Random.Range(-20f, 20f));
-            }
-            _nextClimberTime = Now + config.nightClimberFirstDelay;
-            if (config.logSpawns && count > 0)
-            {
-                Debug.Log($"[EnemyDirector] Noche: {count} Trepador(es) en camino (provisional F3-06).");
-            }
-        }
-
-        private void TickNightClimbers()
-        {
-            if (_pendingClimbers.Count == 0 || Now < _nextClimberTime)
-            {
-                return;
-            }
-            var cycle = DayNightCycle.Instance;
-            if (cycle != null && cycle.IsReady && !cycle.IsNight)
-            {
-                // La noche terminó antes de que salieran todos
-                _pendingClimbers.Clear();
-                return;
-            }
-            var bearing = _pendingClimbers[0];
-            _pendingClimbers.RemoveAt(0);
-            _nextClimberTime = Now + config.nightClimberInterval;
-            HostSpawnClimber(bearing);
-        }
+        public int MaxActiveEnemies => config != null ? config.maxActiveEnemies : 40;
+        public bool IsFull => EnemyRegistry.Count >= MaxActiveEnemies;
 
         // Host: crea un Trepador en el mar a 'distance' m del faro (<= 0: la de la config) en el rumbo dado
-        // (grados en el mundo: 0 = norte/+Z, 90 = este/+X). Respeta el límite de enemigos activos.
+        // (grados en el mundo: 0 = norte/+Z, 90 = este/+X). Respeta el límite de enemigos activos. Depuración.
         public EnemyBrain HostSpawnClimber(float bearingDegrees, float distance = -1f)
         {
-            if (!HasStateAuthority || config == null || config.climberPrefab == null)
+            if (config == null || config.climberPrefab == null)
             {
-                return null;
-            }
-            if (EnemyRegistry.Count >= config.maxActiveEnemies)
-            {
-                if (config.logSpawns) Debug.LogWarning($"[EnemyDirector] Límite de {config.maxActiveEnemies} enemigos activos: no sale el Trepador.");
                 return null;
             }
             if (distance <= 0f) distance = config.climberSpawnDistance;
-            var state = LighthouseState.Instance;
-            var floater = state != null ? state.GetComponent<LighthouseFloat>() : null;
-            var center = floater != null ? floater.AnchorPosition : Vector3.zero;
-            var direction = Quaternion.Euler(0f, bearingDegrees, 0f) * Vector3.forward;
-            var position = center + direction * distance;
-            position.y = SeaWaves.Height(position.x, position.z, Runner.Tick.Raw * (double)Runner.DeltaTime);
-            var rotation = Quaternion.LookRotation(-direction, Vector3.up);
-            var spawned = Runner.Spawn(config.climberPrefab, position, rotation, PlayerRef.None,
-                (runner, obj) => obj.GetComponent<EnemyBrain>().InitSpawn(-1, position));
-            var brain = spawned != null ? spawned.GetComponent<EnemyBrain>() : null;
+            var brain = HostSpawnAtSea(config.climberPrefab, bearingDegrees, distance);
+            if (brain == null && HasStateAuthority && config.logSpawns && IsFull)
+            {
+                Debug.LogWarning($"[EnemyDirector] Límite de {config.maxActiveEnemies} enemigos activos: no sale el Trepador.");
+            }
             if (config.logSpawns && brain != null)
             {
                 Debug.Log($"[EnemyDirector] Trepador {brain.name} a {distance:F0} m, rumbo {Mathf.Repeat(bearingDegrees, 360f):F0}° " +
@@ -177,7 +109,74 @@ namespace FaroALaDeriva.Enemies
             return brain;
         }
 
-        public int PendingClimbers => _pendingClimbers.Count;
+        // Host: crea un eco de 'prefab' en la superficie del mar a 'distance' m del centro del faro en el rumbo dado,
+        // mirando al faro. Sin isla de origen (HomeIsland -1). null si no es el host o el límite está lleno.
+        public EnemyBrain HostSpawnAtSea(NetworkObject prefab, float bearingDegrees, float distance)
+        {
+            if (!HasStateAuthority || prefab == null || IsFull)
+            {
+                return null;
+            }
+            var center = LighthouseCenter;
+            var direction = Quaternion.Euler(0f, bearingDegrees, 0f) * Vector3.forward;
+            var position = center + direction * Mathf.Max(1f, distance);
+            position.y = SeaWaves.Height(position.x, position.z, Runner.Tick.Raw * (double)Runner.DeltaTime);
+            var rotation = Quaternion.LookRotation(-direction, Vector3.up);
+            var spawned = Runner.Spawn(prefab, position, rotation, PlayerRef.None,
+                (runner, obj) => obj.GetComponent<EnemyBrain>().InitSpawn(-1, position));
+            return spawned != null ? spawned.GetComponent<EnemyBrain>() : null;
+        }
+
+        // Centro del faro en el mundo (su ancla, sin el balanceo).
+        public static Vector3 LighthouseCenter
+        {
+            get
+            {
+                var state = LighthouseState.Instance;
+                var floater = state != null ? state.GetComponent<LighthouseFloat>() : null;
+                return floater != null ? floater.AnchorPosition : Vector3.zero;
+            }
+        }
+
+        // Host: vuelve a crear el grupo de cada isla que lo tuvo y se quedó sin ecos (WaveSchedule.repopulateIslandsAtDawn).
+        public int HostRepopulateIslands()
+        {
+            var field = IslandField.Instance;
+            if (!HasStateAuthority || config == null || !config.spawnEnabled || config.enemyPrefab == null
+                || field == null || !field.IsGenerated || !IslandNavMesh.IsBuilt)
+            {
+                return 0;
+            }
+            CountAliveByIsland();
+            var total = 0;
+            foreach (var island in field.Islands)
+            {
+                if (island == null || !_populatedIslands.Contains(island.Index) || island.Index >= _aliveByIsland.Length
+                    || _aliveByIsland[island.Index] > 0)
+                {
+                    continue;
+                }
+                _emptySince.Remove(island.Index);
+                total += SpawnIslandGroups(field, island);
+            }
+            if (config.logSpawns)
+            {
+                Debug.Log($"[EnemyDirector] Islas repobladas al amanecer: {total} enemigos (activos {EnemyRegistry.Count}/{config.maxActiveEnemies}).");
+            }
+            return total;
+        }
+
+        private void CountAliveByIsland()
+        {
+            System.Array.Clear(_aliveByIsland, 0, _aliveByIsland.Length);
+            foreach (var brain in EnemyRegistry.All)
+            {
+                if (brain != null && !brain.IsDead && brain.HomeIsland >= 0 && brain.HomeIsland < _aliveByIsland.Length)
+                {
+                    _aliveByIsland[brain.HomeIsland]++;
+                }
+            }
+        }
 
         private float Now => Runner.Tick.Raw * Runner.DeltaTime;
 
@@ -260,14 +259,7 @@ namespace FaroALaDeriva.Enemies
         // Reaparición opcional: una isla que tuvo grupo y se quedó sin vivos lo recupera pasado respawnDelay.
         private void TickRespawn(IslandField field)
         {
-            System.Array.Clear(_aliveByIsland, 0, _aliveByIsland.Length);
-            foreach (var brain in EnemyRegistry.All)
-            {
-                if (brain != null && !brain.IsDead && brain.HomeIsland >= 0 && brain.HomeIsland < _aliveByIsland.Length)
-                {
-                    _aliveByIsland[brain.HomeIsland]++;
-                }
-            }
+            CountAliveByIsland();
             var now = Runner.Tick.Raw * Runner.DeltaTime;
             foreach (var island in field.Islands)
             {
