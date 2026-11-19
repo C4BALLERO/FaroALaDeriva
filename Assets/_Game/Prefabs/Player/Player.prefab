@@ -213,6 +213,7 @@ GameObject:
   - component: {fileID: 5547738340152108243}
   - component: {fileID: 6327730597099866332}
   - component: {fileID: 7305551770072231741}
+  - component: {fileID: 7135999703062857501}
   - component: {fileID: 1789619235293749920}
   - component: {fileID: 3293761912154291640}
   - component: {fileID: 2620411818279338595}
@@ -223,6 +224,7 @@ GameObject:
   - component: {fileID: 5602644169571859287}
   - component: {fileID: 7896385615766814432}
   - component: {fileID: 903405653728929538}
+  - component: {fileID: 5343862410875360324}
   - component: {fileID: 2152477045339901963}
   - component: {fileID: 1888206526167319776}
   - component: {fileID: 3008543560461968879}
@@ -280,6 +282,7 @@ MonoBehaviour:
   - {fileID: 6701589648594862171}
   - {fileID: 5547738340152108243}
   - {fileID: 6327730597099866332}
+  - {fileID: 7135999703062857501}
   - {fileID: 1789619235293749920}
   - {fileID: 2620411818279338595}
   - {fileID: 7106288329517032764}
@@ -527,6 +530,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Combat.PlayerCombatDebugView
   config: {fileID: 11400000, guid: 4fb76d12ab4e3a646906b153b7fd1a38, type: 2}
+--- !u!114 &7135999703062857501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483506406344559484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6af2d6ccfcaff5488207035abb9a30a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Combat.PlayerLightWeapon
+  config: {fileID: 11400000, guid: 4fb76d12ab4e3a646906b153b7fd1a38, type: 2}
+  _IsLit:
+    RawValue: 0
+  _LitItemId: 0
+  _Charge: 0
 --- !u!114 &1789619235293749920
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -666,6 +686,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Combat.PlayerWeaponVisual
   config: {fileID: 11400000, guid: 4fb76d12ab4e3a646906b153b7fd1a38, type: 2}
   gathering: {fileID: 11400000, guid: 78081cf06c4e99541b9d9333186f9cb5, type: 2}
+--- !u!114 &5343862410875360324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483506406344559484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d34f3b55f0e538642aaced2c35fe1703, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Combat.PlayerLightWeaponVisual
 --- !u!114 &2152477045339901963
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -13,6 +13,9 @@ namespace FaroALaDeriva.Combat
         [Tooltip("Todas las armas cuerpo a cuerpo. Un item de inventario es un arma si su id está aquí.")]
         public WeaponData[] weapons = new WeaponData[0];
 
+        [Tooltip("Armas de luz que se mantienen encendidas (F3-08: linterna). Un item es arma de luz si su id está aquí.")]
+        public LightWeaponData[] lightWeapons = new LightWeaponData[0];
+
         [Header("Forma del golpe (común)")]
         [Tooltip("Diferencia de altura máxima (m) entre el pecho del guardafaros y el centro del eco para alcanzarlo.")]
         [Min(0.1f)] public float verticalReach = 1.4f;
@@ -44,6 +47,15 @@ namespace FaroALaDeriva.Combat
 
         [Range(0, 5)] public int testHarpoonSlot = 1;
 
+        [Tooltip("Solo pruebas (F3-08): además da una linterna y testFlashlightOil de Aceite de Luz.")]
+        public bool giveTestFlashlight = false;
+
+        public LightWeaponData testFlashlight;
+
+        [Range(0, 5)] public int testFlashlightSlot = 2;
+
+        [Min(0)] public int testFlashlightOil = 5;
+
         [Header("Visual (local)")]
         [Tooltip("Nombre del hueso/objeto del modelo del que se cuelga el arma.")]
         public string handSocketName = "Hand_R_Socket";
@@ -63,9 +75,42 @@ namespace FaroALaDeriva.Combat
 
         [Min(8)] public int noticeFontSize = 20;
 
-        private Dictionary<ushort, WeaponData> _byItemId;
+        [Header("Registro de armas de luz (consola)")]
+        [Tooltip("El host escribe en consola al encender y apagar la linterna, cada Aceite gastado y los ecos aturdidos.")]
+        public bool logLightWeapons = true;
 
-        private void OnEnable() => _byItemId = null;
+        private Dictionary<ushort, WeaponData> _byItemId;
+        private Dictionary<ushort, LightWeaponData> _lightByItemId;
+
+        private void OnEnable()
+        {
+            _byItemId = null;
+            _lightByItemId = null;
+        }
+
+        // Arma de luz del item (null si el item no es un arma de luz).
+        public bool TryGetLightWeapon(ushort itemId, out LightWeaponData weapon)
+        {
+            weapon = null;
+            if (itemId == ItemStack.EmptyId)
+            {
+                return false;
+            }
+            if (_lightByItemId == null)
+            {
+                _lightByItemId = new Dictionary<ushort, LightWeaponData>();
+                foreach (var w in lightWeapons)
+                {
+                    if (w != null && w.ItemId != ItemStack.EmptyId && !_lightByItemId.ContainsKey(w.ItemId))
+                    {
+                        _lightByItemId.Add(w.ItemId, w);
+                    }
+                }
+            }
+            return _lightByItemId.TryGetValue(itemId, out weapon);
+        }
+
+        public LightWeaponData GetLightWeapon(ushort itemId) => TryGetLightWeapon(itemId, out var weapon) ? weapon : null;
 
         // Arma del item (null si el item no es un arma).
         public bool TryGetWeapon(ushort itemId, out WeaponData weapon)
@@ -92,7 +137,11 @@ namespace FaroALaDeriva.Combat
         public WeaponData GetWeapon(ushort itemId) => TryGetWeapon(itemId, out var weapon) ? weapon : null;
 
 #if UNITY_EDITOR
-        private void OnValidate() => _byItemId = null;
+        private void OnValidate()
+        {
+            _byItemId = null;
+            _lightByItemId = null;
+        }
 #endif
     }
 }

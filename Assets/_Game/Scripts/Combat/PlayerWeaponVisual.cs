@@ -10,8 +10,8 @@ using UnityEngine;
 namespace FaroALaDeriva.Combat
 {
     // Solo visual, en todas las instancias: cuelga del Hand_R_Socket del modelo lo que haya en la ranura seleccionada
-    // si es equipable (EquippableData): un arma (CombatConfig.weapons, F3-07) o una herramienta
-    // (GatheringConfig.tools, F2-07). Inventario y SelectedSlot están en red, así que todos ven lo mismo.
+    // si es equipable (EquippableData): un arma (CombatConfig.weapons, F3-07), un arma de luz (CombatConfig.lightWeapons,
+    // F3-08) o una herramienta (GatheringConfig.tools, F2-07). Inventario y SelectedSlot están en red, así que todos ven lo mismo.
     // Lo oculta como Alma (CombatConfig.hideWeaponAsSoul). Una instancia por equipable, creada al primer uso y
     // reutilizada (se activa/desactiva).
     // Los modelos no tienen lógica ni colliders: el daño lo decide PlayerCombat y la recolección PlayerGatherer, en el host.
@@ -31,6 +31,8 @@ namespace FaroALaDeriva.Combat
         public WeaponData ShownWeapon => _shown as WeaponData;
         public ToolData ShownTool => _shown as ToolData;
         public Transform Socket => _socket;
+        // Modelo que se ve ahora en la mano (null si nada). F3-08: la luz de la linterna sale de su hijo "Tip".
+        public GameObject ShownInstance => _shownInstance;
 
         private PlayerInventory _inventory;
         private PlayerVisual _visual;
@@ -114,6 +116,10 @@ namespace FaroALaDeriva.Combat
             if (config.TryGetWeapon(itemId, out var weapon))
             {
                 return weapon;
+            }
+            if (config.TryGetLightWeapon(itemId, out var lightWeapon))
+            {
+                return lightWeapon;
             }
             if (gathering != null && gathering.TryGetTool(itemId, out var tool))
             {

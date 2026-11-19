@@ -26,6 +26,7 @@ Definición de datos de los items (tarea F2-03). Cada item es un `ItemData` (Scr
 | 102 | Red de pesca | `RedMadera.asset` | Herramienta | 1 | Herramienta inicial provisional | Recoger restos flotantes: 2 de madera por golpe en vez de 1 | `#C9B48A` |
 | 150 | Remo-garrote | `RemoGarrote.asset` | Arma | 1 | Arma inicial provisional (hasta el crafteo, F2-08) | Golpe corto, ancho y rápido; aparta a los ecos | `#A0703F` |
 | 151 | Arpón | `Arpon.asset` | Arma | 1 | Solo depuración por ahora (`CombatDebug.GiveWeapons`) | Golpe largo, estrecho y lento | `#6E7C88` |
+| 152 | Linterna | `Linterna.asset` | Arma (de luz) | 1 | Mesa de trabajo (receta 52: 3 Madera + 3 Metal) | Cono que aturde a los ecos; gasta Aceite de Luz. Ver [[Linterna]] | `#8F7650` |
 
 Los números de combate de las armas (daño, alcance, arco, cadencia…) no están en el `ItemData`: van en su `WeaponData` (`Assets/_Game/Data/Weapons/`). Ver [[Combate]].
 
@@ -40,7 +41,7 @@ El amarillo queda reservado a la luz ([[style]]): solo el Aceite de Luz lo usa. 
 - **0 = espacio vacío.** Ningún item puede tener id 0.
 - **Los ids no se cambian ni se reutilizan nunca:** el inventario en red y las partidas guardadas guardan solo el id.
 - **Herramientas (100–149):** id = 100 + (nivel − 1) × 10 + (tipo − 1), con tipo 1 hacha, 2 pico y 3 red. Madera: 100, 101 y 102. Quedan reservados **110–112** (metal) y **120–122** (cristal) para F3-12; el resto del rango, libre.
-- Rangos reservados: **1–99** recursos, **100–149** herramientas de recolección (F2-07), **150–199** armas (F3-07: 150 remo-garrote, 151 arpón; la espada de faro irá en este rango), **200–299** consumibles (vendas, bombas de luz).
+- Rangos reservados: **1–99** recursos, **100–149** herramientas de recolección (F2-07), **150–199** armas (F3-07: 150 remo-garrote, 151 arpón; F3-08: 152 linterna; la espada de faro irá en este rango), **200–299** consumibles (vendas, bombas de luz).
 - `ItemDatabase` avisa en la consola (al editarla) de huecos vacíos, ids 0 y ids duplicados.
 
 ## Cómo se usa en código

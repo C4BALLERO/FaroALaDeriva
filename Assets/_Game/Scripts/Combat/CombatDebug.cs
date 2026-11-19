@@ -22,7 +22,13 @@ namespace FaroALaDeriva.Combat
     //   FaroALaDeriva.Combat.CombatDebug.Place(1.5f, 0f)           // host: pone el eco más cercano a 1,5 m delante (aturdido)
     //   FaroALaDeriva.Combat.CombatDebug.Place(1.5f, 30f, -1, 1)   // host: el 2.º más cercano, 30° a la derecha
     //   FaroALaDeriva.Combat.CombatDebug.SetForceBeam(true)        // host: todo cuenta como dentro del haz (×2)
-    //   FaroALaDeriva.Combat.CombatDebug.SendToClones("Press")     // editor MPPM: lo ejecuta cada clon (Press, Select, Dump, Last)
+    //   FaroALaDeriva.Combat.CombatDebug.SendToClones("Press")     // editor MPPM: lo ejecuta cada clon (Press, Select, Dump, Last, Hold, Light)
+    // Linterna (F3-08):
+    //   FaroALaDeriva.Combat.CombatDebug.GiveFlashlight(5)         // host: linterna + exactamente 5 de Aceite de Luz
+    //   FaroALaDeriva.Combat.CombatDebug.SetOil(0)                 // host: deja 0 de Aceite de Luz
+    //   FaroALaDeriva.Combat.CombatDebug.Hold(true)                // jugador local: mantiene el clic (false = suelta)
+    //   FaroALaDeriva.Combat.CombatDebug.Light()                   // cualquier instancia: linternas y ecos
+    //   FaroALaDeriva.Combat.CombatDebug.SendToClones("Hold", 1)   // editor MPPM: el clon mantiene el clic (0 = suelta)
     // playerId = PlayerRef.PlayerId del dueño; -1 = jugador local de esta instancia.
     public static class CombatDebug
     {
@@ -146,6 +152,74 @@ namespace FaroALaDeriva.Combat
             return $"{combat.Object.InputAuthority} -> ({x:F1},{y:F2},{z:F1}) yaw {yaw:F0}";
         }
 
+        // ---------- Linterna (F3-08) ----------
+
+        // Host: da la primera arma de luz de CombatConfig (si no la tiene) y deja exactamente "oil" de Aceite de Luz.
+        public static string GiveFlashlight(int oil = 5, int playerId = -1)
+        {
+            var combat = Find(playerId);
+            if (combat == null) return NotFound(playerId);
+            if (!combat.HasStateAuthority) return "GiveFlashlight solo en el host";
+            var config = combat.Config;
+            if (config == null || config.lightWeapons.Length == 0 || config.lightWeapons[0] == null) return "sin armas de luz en CombatConfig";
+            var flashlight = config.lightWeapons[0];
+            var given = combat.GiveWeapon(flashlight, -1);
+            return $"{flashlight.DisplayName}: {(given ? "dada" : "ya la tiene o no cabe")}. {SetOil(oil, playerId)}";
+        }
+
+        // Host: deja exactamente "count" de Aceite de Luz (el combustible de la primera arma de luz) en el inventario.
+        public static string SetOil(int count, int playerId = -1)
+        {
+            var combat = Find(playerId);
+            if (combat == null) return NotFound(playerId);
+            if (!combat.HasStateAuthority) return "SetOil solo en el host";
+            var config = combat.Config;
+            var oil = config != null && config.lightWeapons.Length > 0 && config.lightWeapons[0] != null
+                ? config.lightWeapons[0].fuelItem
+                : null;
+            if (oil == null) return "sin fuelItem";
+            var inventory = combat.GetComponent<PlayerInventory>();
+            var have = inventory.Count(oil);
+            if (have > 0) inventory.TryRemove(oil, have);
+            if (count > 0) inventory.TryAdd(oil, count, out _);
+            return $"aceite {have} -> {inventory.Count(oil)}";
+        }
+
+        // Jugador local: mantiene (true) o suelta (false) el clic por el input de red real.
+        public static string Hold(bool held)
+        {
+            var combat = PlayerCombat.Local;
+            if (combat == null) return NotFound(-1);
+            var input = combat.GetComponent<PlayerInputProvider>();
+            if (input == null) return "sin PlayerInputProvider";
+            input.DebugHoldGather(held);
+            return held ? "clic mantenido" : "clic suelto";
+        }
+
+        // Cualquier instancia: estado de la linterna de cada jugador y de los ecos (aturdidos).
+        public static string Light()
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine($"luces={LightBeamQuery.Count}");
+            foreach (var inventory in PlayerInventory.All)
+            {
+                if (inventory == null || !inventory.IsReady) continue;
+                var light = inventory.GetComponent<PlayerLightWeapon>();
+                var visual = inventory.GetComponent<PlayerLightWeaponVisual>();
+                if (light == null) continue;
+                var peer = light.Runner != null ? (light.Runner.IsServer ? "Host" : "Client") : "-";
+                var weapon = light.Config != null ? light.Config.GetLightWeapon(light.LitItemId) : null;
+                var oil = weapon != null && weapon.fuelItem != null ? inventory.Count(weapon.fuelItem) : -1;
+                var pos = inventory.transform.position;
+                sb.AppendLine($"[{peer}] {light.Object.InputAuthority} encendida={light.IsLit} carga={light.Charge:F2}s " +
+                              $"aceite={oil} visual={(visual != null ? visual.Fade : -1f):F2} " +
+                              $"gastado={light.HostFuelUsed} pulsos={light.HostPulses} aturdidos={light.HostStuns} " +
+                              $"aviso={light.LastNotice} pos=({pos.x:F1},{pos.y:F2},{pos.z:F1}) yaw={inventory.transform.eulerAngles.y:F0}");
+            }
+            sb.Append(EnemyDebug.List());
+            return sb.ToString();
+        }
+
         // Solo en memoria: todo punto cuenta como iluminado (para probar el ×2 antes de que exista el haz, F3-01).
         public static string SetForceBeam(bool on)
         {
@@ -221,6 +295,8 @@ namespace FaroALaDeriva.Combat
                     case "Select": result = Select(command.A); break;
                     case "Dump": result = Dump(); break;
                     case "Last": result = Last(); break;
+                    case "Hold": result = Hold(command.A != 0); break;
+                    case "Light": result = Light(); break;
                     default: result = "orden desconocida"; break;
                 }
                 Debug.Log($"[CombatDebug][MPPM] {command.Command}({command.A}) -> {result}");

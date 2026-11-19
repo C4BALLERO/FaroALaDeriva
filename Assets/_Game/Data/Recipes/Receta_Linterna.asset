@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebbff87453cc6fe48b1c29442f15de78, type: 3}
+  m_Name: Receta_Linterna
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Crafting.RecipeData
+  id: 52
+  category: 1
+  result: {fileID: 11400000, guid: 45658509153c2484d8d25b865bb20cfb, type: 2}
+  resultAmount: 1
+  ingredients:
+  - item: {fileID: 11400000, guid: 949b01038c8e0ac4cbaa7c53949c51da, type: 2}
+    amount: 3
+  - item: {fileID: 11400000, guid: cc5b0546f609ab646be0407023d05cd4, type: 2}
+    amount: 3
+  station: 0
+  requiredFloor: 1
+  unlockZone: 1
+  craftSeconds: 0

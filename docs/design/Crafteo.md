@@ -23,7 +23,9 @@ Solo con items que ya existen ([[Items]]) y recursos que ya se pueden conseguir 
 | 3 | Red de pesca (102) ×1 | 5 Madera | Herramienta | Mesa de trabajo | 1 | 1 | Instantáneo |
 | 50 | Remo-garrote (150) ×1 | 6 Madera | Arma | Mesa de trabajo | 1 | 1 | Instantáneo |
 | 51 | Arpón (151) ×1 | 5 Madera + 4 Piedra | Arma | Mesa de trabajo | 1 | 1 | Instantáneo |
+| 52 | Linterna (152) ×1 | 3 Madera + 3 Metal | Arma | Mesa de trabajo | 1 | 1 | Instantáneo |
 
+- **La linterna (52, F3-08) lleva Metal**, que aún no tiene nodo: hasta entonces solo se consigue con depuración. Ver [[Linterna]].
 - **El pico no lleva Piedra:** sin pico no sale piedra ([[Nodos de recursos]]). Si llevara Piedra y se apagan las herramientas iniciales, nunca se podría hacer el primero.
 - Orden natural de la partida: madera a mano → pico y red → piedra → hacha y arpón.
 - Ids de receta (no cambiarlos ni reutilizarlos: viajan por RPC): **1–49** herramientas, **50–99** armas, **100–149** consumibles, **150–199** trampas, **200–249** piezas del faro. Son independientes de los ids de item.

@@ -4,9 +4,12 @@
 //   Assets/_Game/Data/Combat/CombatConfig.asset (lista de armas, arma inicial, avisos)
 // Si un WeaponData ya existe solo se fuerzan item y prefab visual; daño, alcance, arco, ritmo, etc. se conservan
 // (tuning en el Inspector). Igual con CombatConfig: solo se fuerzan la lista de armas y las armas iniciales.
-// Necesita los items 150 y 151 (ejecutar antes ItemsBuilder). El prefab del jugador (PlayerCombat,
+// F3-08: Assets/_Game/Data/Weapons/Linterna_LightWeapon.asset (LightWeaponData: item 152, Aceite de Luz, prefab
+//   Linterna_Visual y material M_Linterna_Cono de ArtSource/Weapons/LinternaVisualBuilder.cs) en CombatConfig.lightWeapons
+//   y CombatConfig.testFlashlight. Mismo criterio: si existe solo se fuerzan item, combustible, prefab y material.
+// Necesita los items 150, 151 y 152 (ejecutar antes ItemsBuilder). El prefab del jugador (PlayerCombat,
 // PlayerWeaponVisual, PlayerCombatDebugView) lo monta PlayerBuilder, que también crea CombatConfig si falta.
-// Orden: ItemsBuilder -> este -> PlayerBuilder.
+// Orden: ItemsBuilder -> ToolsVisualBuilder -> LinternaVisualBuilder -> este -> ... -> PlayerBuilder.
 // No toca escenas. Idempotente. Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Combat/CombatBuilder.cs" --entry "CombatBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 120
 
@@ -23,6 +26,11 @@ public static class CombatBuilder
     const string ConfigPath = CombatDir + "/CombatConfig.asset";
     const string ItemsDir = "Assets/_Game/Data/Items";
     const string PrefabDir = "Assets/_Game/Prefabs/Weapons";
+    const string FlashlightAsset = "Linterna_LightWeapon";
+    const string FlashlightItem = "Linterna";
+    const string FlashlightPrefab = "Linterna_Visual";
+    const string FuelItem = "AceiteDeLuz";
+    const string FlashlightConeMaterial = "Assets/_Game/Art/Weapons/Materials/M_Linterna_Cono.mat";
 
     struct WeaponDef
     {
@@ -72,6 +80,9 @@ public static class CombatBuilder
         config.weapons = weapons;
         config.starterWeapon = weapons[0];
         config.testHarpoon = weapons[1];
+        var flashlight = BuildFlashlight(log);
+        config.lightWeapons = new[] { flashlight };
+        config.testFlashlight = flashlight;
         EditorUtility.SetDirty(config);
 
         AssetDatabase.SaveAssets();
@@ -110,6 +121,48 @@ public static class CombatBuilder
                        $"alcance {weapon.range} m, arco {weapon.arcDegrees}°, cadencia {weapon.EffectiveCooldown:F2} s, " +
                        $"impacto {weapon.ImpactDelay:F3} s");
         return weapon;
+    }
+
+    // Linterna (F3-08). Valores de partida en docs/design/Linterna.md.
+    static LightWeaponData BuildFlashlight(System.Text.StringBuilder log)
+    {
+        var path = $"{WeaponsDir}/{FlashlightAsset}.asset";
+        var light = AssetDatabase.LoadAssetAtPath<LightWeaponData>(path);
+        if (light == null)
+        {
+            light = ScriptableObject.CreateInstance<LightWeaponData>();
+            light.fuelSeconds = 8f;
+            light.range = 7f;
+            light.coneAngle = 40f;
+            light.originHeight = 1.2f;
+            light.maxHeightDifference = 3f;
+            light.pulseInterval = 0.2f;
+            light.lingerSeconds = 1.5f;
+            light.countsAsLight = true;
+            ColorUtility.TryParseHtmlString("#FFD34D", out var color);
+            light.lightColor = color;
+            light.lightIntensity = 3.25f;
+            light.visualPitch = 6f;
+            light.visualVerticalAngle = 24f;
+            light.visualCoreWidth = 0.45f;
+            light.fadeSeconds = 0.08f;
+            light.attackSpeed = 1f;
+            AssetDatabase.CreateAsset(light, path);
+            log.AppendLine($"{FlashlightAsset} creado");
+        }
+        light.item = AssetDatabase.LoadAssetAtPath<ItemData>($"{ItemsDir}/{FlashlightItem}.asset");
+        light.fuelItem = AssetDatabase.LoadAssetAtPath<ItemData>($"{ItemsDir}/{FuelItem}.asset");
+        light.visualPrefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/{FlashlightPrefab}.prefab");
+        light.coneMaterial = AssetDatabase.LoadAssetAtPath<Material>(FlashlightConeMaterial);
+        if (light.item == null) log.AppendLine($"AVISO: falta {ItemsDir}/{FlashlightItem}.asset (ejecutar ItemsBuilder)");
+        else if (light.item.Category != ItemCategory.Weapon) log.AppendLine($"AVISO: {FlashlightItem} no es categoría Weapon");
+        if (light.fuelItem == null) log.AppendLine($"AVISO: falta {ItemsDir}/{FuelItem}.asset");
+        if (light.visualPrefab == null) log.AppendLine($"AVISO: falta {PrefabDir}/{FlashlightPrefab}.prefab (LinternaVisualBuilder)");
+        if (light.coneMaterial == null) log.AppendLine($"AVISO: falta {FlashlightConeMaterial} (LinternaVisualBuilder)");
+        EditorUtility.SetDirty(light);
+        log.AppendLine($"{FlashlightAsset}: item {(light.item != null ? light.item.Id : 0)}, {light.fuelSeconds} s por aceite, " +
+                       $"alcance {light.range} m, cono {light.coneAngle}°, aturdido +{light.lingerSeconds} s");
+        return light;
     }
 
     static void EnsureFolder(string path)

@@ -26,6 +26,8 @@ namespace FaroALaDeriva.Combat
     //   altura), como mucho un impacto por eco y maxTargets ecos, ApplyDamage(DamageKind.Melee, este jugador),
     //   ×beamDamageMultiplier dentro de una luz (LightBeamQuery, hoy sin haz), empuje/aturdido opcional.
     // Sin fuego amigo: solo se buscan ecos (EnemyRegistry), nunca jugadores. El Alma no ataca. Se puede atacar nadando.
+    // F3-08: con un arma de luz (CombatConfig.lightWeapons) seleccionada, el clic ni ataca ni recolecta: el clic
+    // mantenido se pasa cada tick a PlayerLightWeapon.HostTick (encender, gastar aceite, aturdir).
     // Arma inicial provisional (hasta F2-08): la da el host una sola vez por jugador (StarterGiven).
     [RequireComponent(typeof(PlayerInventory))]
     public class PlayerCombat : NetworkBehaviour, IPrimaryActionRouter
@@ -57,10 +59,15 @@ namespace FaroALaDeriva.Combat
         public WeaponData SelectedWeapon => config != null && _inventory != null && _inventory.IsReady
             ? config.GetWeapon(_inventory.SelectedStack.ItemId)
             : null;
+        // Arma de luz de la ranura seleccionada (F3-08: linterna), null si no hay.
+        public LightWeaponData SelectedLightWeapon => config != null && _inventory != null && _inventory.IsReady
+            ? config.GetLightWeapon(_inventory.SelectedStack.ItemId)
+            : null;
 
         private PlayerInventory _inventory;
         private PlayerGatherer _gatherer;
         private PlayerLife _life;
+        private PlayerLightWeapon _lightWeapon;
         private ChangeDetector _changes;
         private PropertyReader<int> _attackReader;
 
@@ -86,6 +93,7 @@ namespace FaroALaDeriva.Combat
             _inventory = GetComponent<PlayerInventory>();
             _gatherer = GetComponent<PlayerGatherer>();
             _life = GetComponent<PlayerLife>();
+            _lightWeapon = GetComponent<PlayerLightWeapon>();
         }
 
         public override void Spawned()
@@ -127,13 +135,29 @@ namespace FaroALaDeriva.Combat
                 ImpactTimer = default;
                 ResolveImpact();
             }
-            if (!GetInput(out PlayerInputData input))
+            var hasInput = GetInput(out PlayerInputData input);
+            // Sin input en este tick (paquete perdido): el clic sigue como estaba (la linterna no parpadea)
+            var held = hasInput ? input.Buttons.IsSet(PlayerButton.Gather) : PreviousButtons.IsSet(PlayerButton.Gather);
+            var pressed = default(NetworkButtons);
+            if (hasInput)
+            {
+                pressed = input.Buttons.GetPressed(PreviousButtons);
+                PreviousButtons = input.Buttons;
+            }
+
+            // F3-08: con un arma de luz seleccionada, mantener el clic la enciende; no ataca ni recolecta
+            var lightWeapon = SelectedLightWeapon;
+            if (_lightWeapon != null)
+            {
+                var canAct = _life == null || _life.CanAct;
+                _lightWeapon.HostTick(lightWeapon, held, canAct, pressed.IsSet(PlayerButton.Gather));
+            }
+            if (lightWeapon != null)
             {
                 return;
             }
-            var pressed = input.Buttons.GetPressed(PreviousButtons);
-            PreviousButtons = input.Buttons;
-            if (pressed.IsSet(PlayerButton.Gather))
+
+            if (hasInput && pressed.IsSet(PlayerButton.Gather))
             {
                 HandlePrimary(input.ViewYaw);
             }
@@ -325,10 +349,20 @@ namespace FaroALaDeriva.Combat
             {
                 GiveWeapon(config.testHarpoon, config.testHarpoonSlot);
             }
+            if (config.giveTestFlashlight && config.testFlashlight != null)
+            {
+                GiveWeapon(config.testFlashlight, config.testFlashlightSlot);
+                var oil = config.testFlashlight.fuelItem;
+                if (oil != null && config.testFlashlightOil > 0)
+                {
+                    _inventory.TryAdd(oil, config.testFlashlightOil, out _);
+                }
+            }
         }
 
-        // Host: da el arma si el jugador no la tiene ya; en la ranura pedida o, si está ocupada, donde quepa.
-        public bool GiveWeapon(WeaponData weapon, int slot)
+        // Host: da el arma (cuerpo a cuerpo o de luz) si el jugador no la tiene ya; en la ranura pedida o, si está
+        // ocupada, donde quepa.
+        public bool GiveWeapon(EquippableData weapon, int slot)
         {
             if (!HasStateAuthority || weapon == null || weapon.ItemId == ItemStack.EmptyId)
             {

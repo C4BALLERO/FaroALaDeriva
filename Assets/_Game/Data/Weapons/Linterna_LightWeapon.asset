@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d783b1bd89b4a946bb712fc10c70e9e, type: 3}
+  m_Name: Linterna_LightWeapon
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Combat.LightWeaponData
+  item: {fileID: 11400000, guid: 45658509153c2484d8d25b865bb20cfb, type: 2}
+  attackSpeed: 1
+  visualPrefab: {fileID: 8158387401238148980, guid: 44b3f444674632a44bd0bbc9164a844f, type: 3}
+  holdPosition: {x: 0, y: 0, z: 0}
+  holdEuler: {x: 0, y: 0, z: 0}
+  fuelItem: {fileID: 11400000, guid: 77a9c9e0a1fc8e040bcac3f102109ecd, type: 2}
+  fuelSeconds: 8
+  range: 7
+  coneAngle: 40
+  originHeight: 1.2
+  maxHeightDifference: 3
+  pulseInterval: 0.2
+  lingerSeconds: 1.5
+  countsAsLight: 1
+  lightColor: {r: 1, g: 0.827451, b: 0.3019608, a: 1}
+  lightIntensity: 3.25
+  coneMaterial: {fileID: 2100000, guid: 00fddfd39b4cd944fbde9eb8bbb2b328, type: 2}
+  visualPitch: 6
+  visualVerticalAngle: 24
+  visualCoreWidth: 0.45
+  fadeSeconds: 0.08

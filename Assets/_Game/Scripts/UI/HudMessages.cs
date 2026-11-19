@@ -151,6 +151,18 @@ namespace FaroALaDeriva.UI
             }
         }
 
+        // Linterna (F3-08): sin aceite. Solo llega al jugador de la linterna.
+        public static string LightWeapon(UiTexts t, LightWeaponNotice notice, out NoticeKind kind)
+        {
+            kind = NoticeKind.Bad;
+            switch (notice)
+            {
+                case LightWeaponNotice.NoOil: return t.flashlightNoOil;
+                case LightWeaponNotice.RanOut: return t.flashlightRanOut;
+                default: return null;
+            }
+        }
+
         private static string ItemName(PlayerInventory inventory, ushort itemId) =>
             inventory != null ? inventory.ItemName(itemId) : $"#{itemId}";
     }

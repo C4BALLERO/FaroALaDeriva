@@ -71,6 +71,7 @@ El **arma visible** la decide cada instancia: lee la ranura seleccionada (en red
 - **El Alma no ataca** y no lleva el arma visible. Si muere entre el inicio y el impacto, el golpe se anula.
 - **Nadando se puede atacar** con el arma. Los ecos no entran al agua, así que solo sirve contra los que estén en la orilla.
 - **Haz del faro:** el combate pregunta a `LightBeamQuery.IsInBeam(punto)`. El haz del faro se registra mientras está activo y el remo hace ×2 (24) a un eco dentro. Ver [[Haz de luz]].
+- **Linterna (F3-08):** el cono de una linterna encendida también cuenta como luz para el ×2. Con la linterna en la mano el clic no ataca: mantenerlo la enciende. Ver [[Linterna]].
 - **Empuje:** aparta al eco sin sacarlo de su isla (se queda en la NavMesh).
 - El arma inicial **no se duplica** al reaparecer: el host la da una sola vez por jugador y el inventario se conserva al morir.
 
@@ -151,6 +152,7 @@ Durante la prueba el clon perdió la conexión con Photon Cloud ("Game does not 
 - **F2-07 (herramientas):** hecho. `PlayerTools` implementa `IGatherToolProvider` leyendo la ranura seleccionada; el clic con herramienta va a `PlayerGatherer`.
 - **F2-08 (crafteo):** recetas del remo-garrote y del arpón. Después, apagar `giveStarterWeapon`.
 - **F2-10 (HUD):** escuchar `PlayerCombat.OnAttackResult` (daño hecho) y `PlayerWeaponVisual.OnShownItemChanged` (arma o herramienta en la mano; `OnShownWeaponChanged` avisa solo de armas). Quitar el aviso OnGUI.
+- **F3-08 (linterna, hecho):** arma de luz que aturde y gasta Aceite de Luz. Ver [[Linterna]].
 - **F3-01 (haz, hecho):** ver [[Haz de luz]]. El daño del haz llega con `DamageKind.LightBeam` y no da botín.
 - **Audio (@audio):** `PlayerCombat.OnAttack(arma)` al empezar el golpe, `PlayerAnimator.OnAttackImpact` en el impacto del clip y `EnemyBrain.HitCount` para el golpe recibido.
 - El golpe no se predice en el cliente: el clon ve su animación con un retraso de ida y vuelta.

@@ -1,6 +1,6 @@
 // Faro a la Deriva - F2-08. Constructor del crafteo: recetas iniciales y mesa de trabajo del piso 1.
 // Genera o actualiza en su sitio (conserva GUIDs):
-//   Assets/_Game/Data/Recipes/Receta_<Item>.asset  (RecipeData: hacha, pico, red, remo-garrote y arpón)
+//   Assets/_Game/Data/Recipes/Receta_<Item>.asset  (RecipeData: hacha, pico, red, remo-garrote, arpón y linterna)
 //   Assets/_Game/Data/Recipes/RecipeDatabase.asset (catálogo id -> RecipeData)
 //   Assets/_Game/Data/Crafting/CraftingConfig.asset (se conserva si existe)
 //   Assets/_Game/Data/Network/NetworkSessionSettings.asset: recipeDatabase = RecipeDatabase (acceso global)
@@ -89,6 +89,10 @@ public static class CraftingBuilder
             Ingredients = new[] { ("Madera", 6) } },
         new RecipeDef { Id = 51, Asset = "Receta_Arpon", Result = "Arpon", Category = RecipeCategory.Weapon,
             Ingredients = new[] { ("Madera", 5), ("Piedra", 4) } },
+        // F3-08: linterna (arma de luz). Metal para el cuerpo y la cabeza; sin Cristal (Zona 3) para que llegue en la
+        // Zona 1. El Metal aún no tiene nodo (naufragios y ruinas, @mundo): hasta entonces solo por depuración.
+        new RecipeDef { Id = 52, Asset = "Receta_Linterna", Result = "Linterna", Category = RecipeCategory.Weapon,
+            Ingredients = new[] { ("Madera", 3), ("Metal", 3) } },
     };
 
     public static string Run()

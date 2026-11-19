@@ -182,7 +182,7 @@ namespace FaroALaDeriva.Player
         // Bit Gather de este tick. Mantener pulsado no repite golpes: el host solo cuenta el flanco de subida.
         private bool ConsumeGather()
         {
-            var set = _gatherHeld || _gatherPulseTicks > 0;
+            var set = _gatherHeld || _gatherPulseTicks > 0 || _debugGatherHeld;
             if (_gatherPulseTicks > 0)
             {
                 _gatherPulseTicks--;
@@ -194,6 +194,14 @@ namespace FaroALaDeriva.Player
         public void DebugQueueGather()
         {
             _gatherPulseTicks = MinGatherPulseTicks;
+        }
+
+        // Solo depuración (CombatDebug.Hold, F3-08): mantiene Attack pulsado hasta que se suelte (linterna).
+        private bool _debugGatherHeld;
+
+        public void DebugHoldGather(bool held)
+        {
+            _debugGatherHeld = held;
         }
 
         // Teclas 1–6 eligen ranura; rueda y cruceta avanzan o retroceden un paso por evento.

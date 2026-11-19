@@ -72,6 +72,7 @@ namespace FaroALaDeriva.UI
         private PlayerStorage _storage;
         private PlayerGatherer _gatherer;
         private PlayerCombat _combat;
+        private PlayerLightWeapon _lightWeapon;
         private GatheringConfig _gatheringConfig;
         // Botín de ecos recibido en este frame (un golpe que abate a varios llega junto): un solo aviso con el total.
         private ushort _lootItem;
@@ -205,6 +206,7 @@ namespace FaroALaDeriva.UI
             _storage = player.GetComponent<PlayerStorage>();
             _gatherer = player.GetComponent<PlayerGatherer>();
             _combat = player.GetComponent<PlayerCombat>();
+            _lightWeapon = player.GetComponent<PlayerLightWeapon>();
             _gatheringConfig = _gatherer != null ? _gatherer.Config : null;
 
             _vitals.Bind(player.GetComponent<PlayerHealth>(), player.GetComponent<PlayerStamina>(), _life);
@@ -236,6 +238,10 @@ namespace FaroALaDeriva.UI
             if (_combat != null)
             {
                 _combat.OnAttackResult += HandleAttackResult;
+            }
+            if (_lightWeapon != null)
+            {
+                _lightWeapon.OnLightNotice += HandleLightNotice;
             }
             EnemyLoot.OnLocalLootReceived += HandleLootReceived;
             TrepadorBehaviour.OnClimbStarted += HandleClimbStarted;
@@ -292,6 +298,10 @@ namespace FaroALaDeriva.UI
             {
                 _combat.OnAttackResult -= HandleAttackResult;
             }
+            if (_lightWeapon != null)
+            {
+                _lightWeapon.OnLightNotice -= HandleLightNotice;
+            }
             EnemyLoot.OnLocalLootReceived -= HandleLootReceived;
             TrepadorBehaviour.OnClimbStarted -= HandleClimbStarted;
             NightWaveDirector.OnWaveNotice -= HandleWaveNotice;
@@ -314,6 +324,7 @@ namespace FaroALaDeriva.UI
             _storage = null;
             _gatherer = null;
             _combat = null;
+            _lightWeapon = null;
             _root.AddToClassList("hud-hidden");
         }
 
@@ -479,6 +490,13 @@ namespace FaroALaDeriva.UI
                 return;
             }
             var text = HudMessages.Attack(texts, notice, out var kind);
+            _notices.Push(text, kind);
+        }
+
+        // Linterna (F3-08): sin Aceite de Luz (no enciende o se apagó). Solo en la instancia del jugador de la linterna.
+        private void HandleLightNotice(LightWeaponNotice notice)
+        {
+            var text = HudMessages.LightWeapon(texts, notice, out var kind);
             _notices.Push(text, kind);
         }
 

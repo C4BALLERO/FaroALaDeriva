@@ -157,6 +157,12 @@ namespace FaroALaDeriva.UI
         public string lampSoul = "Un Alma no puede cargar la lámpara";
         public string lampNotReady = "La lámpara no responde";
 
+        [Header("Avisos: linterna (F3-08)")]
+        [Tooltip("Pulsa con la linterna sin carga ni Aceite de Luz: no enciende.")]
+        public string flashlightNoOil = "La linterna necesita Aceite de Luz";
+        [Tooltip("Se apaga encendida porque se acabó el Aceite de Luz.")]
+        public string flashlightRanOut = "La linterna se apagó: no queda Aceite de Luz";
+
         // string.Format que no rompe la UI si alguien escribe mal un formato en el Inspector.
         public static string Format(string format, params object[] args)
         {

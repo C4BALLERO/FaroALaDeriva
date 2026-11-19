@@ -40,6 +40,8 @@
 //          PlayerStorageDebugView (panel OnGUI provisional), con StorageConfig. StorageConfig y el cofre del faro los
 //          crea ArtSource/Gameplay/Storage/StorageBuilder.cs (ejecutarlo antes; si falta, StorageConfig se crea vacío).
 //          Orden: ... -> CraftingBuilder -> StorageBuilder -> este.
+//   F3-08: el prefab lleva PlayerLightWeapon (linterna en red: encendido, aceite y aturdido, decidido por el host) y
+//          PlayerLightWeaponVisual (cono y foco locales). La linterna la pone CombatBuilder en CombatConfig.lightWeapons.
 // Idempotente: se puede volver a ejecutar tras MarBuilder (que reconstruye Mar.unity entera).
 // Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Player/PlayerBuilder.cs" --entry "PlayerBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
@@ -461,6 +463,10 @@ public static class PlayerBuilder
             var combatView = root.AddComponent<PlayerCombatDebugView>();
             SetRef(combatView, "config", combatConfig);
 
+            // F3-08: arma de luz (linterna): la enciende PlayerCombat con el clic mantenido; gasta aceite y aturde
+            var lightWeapon = root.AddComponent<PlayerLightWeapon>();
+            SetRef(lightWeapon, "config", combatConfig);
+
             // F2-08: interacción genérica (E) con su aviso, y crafteo en las mesas del faro con su panel provisional
             var interactor = root.AddComponent<PlayerInteractor>();
             SetRef(interactor, "config", interactionConfig);
@@ -496,6 +502,8 @@ public static class PlayerBuilder
             var weaponVisual = root.AddComponent<PlayerWeaponVisual>();
             SetRef(weaponVisual, "config", combatConfig);
             SetRef(weaponVisual, "gathering", gatheringConfig);
+            // F3-08: cono y foco de la linterna encendida (visual local, todas las instancias; crea sus objetos al arrancar)
+            root.AddComponent<PlayerLightWeaponVisual>();
 
             // F2-02: cuerpo de Alma (visual local) y cuenta atrás provisional del jugador local
             var soulVisual = root.AddComponent<PlayerSoulVisual>();

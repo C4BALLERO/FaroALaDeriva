@@ -1,9 +1,10 @@
 // Faro a la Deriva - F2-03. Constructor de los datos de items.
 // Genera o actualiza en su sitio (conserva GUIDs):
 //   Assets/_Game/Data/Items/<Nombre>.asset   (un ItemData por recurso del GDD §2)
-//   Assets/_Game/Data/Items/ItemDatabase.asset (catálogo id -> ItemData con los 7 recursos, las 3 herramientas y las 2 armas)
+//   Assets/_Game/Data/Items/ItemDatabase.asset (catálogo id -> ItemData con los 7 recursos, las 3 herramientas y las 3 armas)
 //   F3-07: RemoGarrote.asset (150) y Arpon.asset (151), categoría Weapon, pila 1. Sus datos de combate
 //          (WeaponData) los crea ArtSource/Gameplay/Combat/CombatBuilder.cs.
+//   F3-08: Linterna.asset (152), categoría Weapon, pila 1. Sus datos (LightWeaponData) los crea CombatBuilder.
 //   F2-07: HachaMadera.asset (100), PicoMadera.asset (101) y RedMadera.asset (102), categoría Tool, pila 1.
 //          Id = 100 + (nivel - 1) * 10 + (tipo - 1): 110–112 metal y 120–122 cristal quedan reservados.
 //          Su tipo y nivel (ToolData) los crea ArtSource/Gameplay/Gathering/ToolsBuilder.cs.
@@ -90,6 +91,10 @@ public static class ItemsBuilder
             ItemCategory.Weapon, 1),
         new ItemDef(151, "Arpon", "Arpón",
             "Lanza de pesca con punta de hierro. Llega lejos y pega fuerte, pero es lenta y estrecha.", "#6E7C88",
+            ItemCategory.Weapon, 1),
+        // F3-08: arma de luz (GDD §5). Latón del placeholder: el amarillo queda para la luz que proyecta.
+        new ItemDef(152, "Linterna", "Linterna",
+            "Mantén el clic para proyectar un cono de luz que aturde a los ecos. Gasta Aceite de Luz.", "#8F7650",
             ItemCategory.Weapon, 1),
     };
 
