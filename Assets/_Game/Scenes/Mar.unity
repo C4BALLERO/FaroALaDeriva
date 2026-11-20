@@ -1485,6 +1485,7 @@ GameObject:
   - component: {fileID: 421782520}
   - component: {fileID: 421782519}
   - component: {fileID: 421782518}
+  - component: {fileID: 421782521}
   m_Layer: 0
   m_Name: Faro_Placeholder
   m_TagString: Untagged
@@ -1574,6 +1575,7 @@ MonoBehaviour:
   - {fileID: 421782517}
   - {fileID: 421782520}
   - {fileID: 421782518}
+  - {fileID: 421782521}
   - {fileID: 1114562261}
   - {fileID: 1339846340}
   - {fileID: 1845130182}
@@ -1593,6 +1595,8 @@ Transform:
   m_Children:
   - {fileID: 399409893}
   - {fileID: 875469637}
+  - {fileID: 1441872508}
+  - {fileID: 1472709092}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &421782516
@@ -1668,6 +1672,25 @@ MonoBehaviour:
   _Flooding:
     RawValue: 0
   _PulseCount: 0
+--- !u!114 &421782521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 421782510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f1173f8479434142a0e5e3e862c84e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Boat.BoatDock
+  config: {fileID: 11400000, guid: 0d23fc0127c974f439041fa4330f80ce, type: 2}
+  boatPrefab: {fileID: 6922972041102084130, guid: 5fc920cce24e8b449aa743b89bd13823, type: 3}
+  mooringPoint: {fileID: 1441872508}
+  interactPoint: {fileID: 1472709092}
+  _InitialBoatSpawned:
+    RawValue: 0
+  _BuildCount: 0
 --- !u!1 &456758729
 GameObject:
   m_ObjectHideFlags: 0
@@ -4145,6 +4168,37 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &1441872507
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1441872508}
+  m_Layer: 0
+  m_Name: Amarre_Bote
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1441872508
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1441872507}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 7.55, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 421782515}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1443203112
 GameObject:
   m_ObjectHideFlags: 0
@@ -4324,6 +4378,37 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1330673373}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1472709091
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1472709092}
+  m_Layer: 0
+  m_Name: Amarre_Bote_Cubierta
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1472709092
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1472709091}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 5.5, y: 2.2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 421782515}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1521158231
 GameObject:

@@ -1,3 +1,4 @@
+using FaroALaDeriva.Boat;
 using FaroALaDeriva.Combat;
 using FaroALaDeriva.Crafting;
 using FaroALaDeriva.Enemies;
@@ -148,6 +149,22 @@ namespace FaroALaDeriva.UI
                 case LampLoadResult.TooFar: return t.lampTooFar;
                 case LampLoadResult.Soul: return t.lampSoul;
                 default: return t.lampNotReady;
+            }
+        }
+
+        // Bote de remos (F3-10): botar un bote nuevo en el amarre. Solo llega al jugador que lo intentó.
+        public static string BoatBuild(UiTexts t, BoatBuildNotice notice, out NoticeKind kind)
+        {
+            kind = notice.Success ? NoticeKind.Good : NoticeKind.Bad;
+            switch (notice.Result)
+            {
+                case BoatBuildResult.Built: return notice.Replaced > 0 ? t.boatBuiltReplacedNote : t.boatBuilt;
+                case BoatBuildResult.NoMaterials: return t.boatNoMaterials;
+                case BoatBuildResult.Blocked: return t.boatBlocked;
+                case BoatBuildResult.AllInUse: return t.boatAllInUse;
+                case BoatBuildResult.TooFar: return t.boatTooFar;
+                case BoatBuildResult.Soul: return t.boatSoul;
+                default: return t.boatNotReady;
             }
         }
 

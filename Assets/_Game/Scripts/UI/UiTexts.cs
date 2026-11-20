@@ -173,6 +173,17 @@ namespace FaroALaDeriva.UI
         [Tooltip("Se apaga encendida porque se acabó el Aceite de Luz.")]
         public string flashlightRanOut = "La linterna se apagó: no queda Aceite de Luz";
 
+        [Header("Avisos: bote de remos (F3-10)")]
+        public string boatBuilt = "Bote nuevo atado al faro";
+        [Tooltip("Al botar uno con el máximo de botes en el mar: el más lejano vacío se pierde.")]
+        public string boatBuiltReplacedNote = "Bote nuevo atado al faro (la corriente se llevó el más lejano)";
+        public string boatNoMaterials = "Te falta material para el bote";
+        public string boatBlocked = "Ya hay un bote atado al faro";
+        public string boatAllInUse = "Todos los botes están en uso";
+        public string boatTooFar = "Estás demasiado lejos del amarre";
+        public string boatSoul = "Un Alma no puede construir";
+        public string boatNotReady = "El amarre no responde";
+
         // string.Format que no rompe la UI si alguien escribe mal un formato en el Inspector.
         public static string Format(string format, params object[] args)
         {

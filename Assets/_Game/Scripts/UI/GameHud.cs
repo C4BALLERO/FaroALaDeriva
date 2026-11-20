@@ -1,3 +1,4 @@
+using FaroALaDeriva.Boat;
 using FaroALaDeriva.Cameras;
 using FaroALaDeriva.Combat;
 using FaroALaDeriva.Crafting;
@@ -255,6 +256,7 @@ namespace FaroALaDeriva.UI
             NightRetry.OnCollapseStarted += HandleCollapseStarted;
             NightRetry.OnNightRetried += HandleNightRetried;
             OilLamp.OnLocalLoadResult += HandleLampResult;
+            BoatDock.OnLocalBuildResult += HandleBoatBuildResult;
             _root.RemoveFromClassList("hud-hidden");
             SetMode(WindowMode.None);
             // Si ya había algo abierto al engancharse (p. ej. tras recompilar), se refleja.
@@ -317,6 +319,7 @@ namespace FaroALaDeriva.UI
             NightRetry.OnCollapseStarted -= HandleCollapseStarted;
             NightRetry.OnNightRetried -= HandleNightRetried;
             OilLamp.OnLocalLoadResult -= HandleLampResult;
+            BoatDock.OnLocalBuildResult -= HandleBoatBuildResult;
             _vitals.Unbind();
             _hotbar.Unbind();
             _prompt.Unbind();
@@ -640,6 +643,13 @@ namespace FaroALaDeriva.UI
         private void HandleLampResult(LampLoadNotice notice)
         {
             var text = HudMessages.Lamp(texts, notice, out var kind);
+            _notices.Push(text, kind);
+        }
+
+        // Bote de remos (F3-10): resultado de botar un bote nuevo, solo en la instancia del jugador que lo intentó.
+        private void HandleBoatBuildResult(BoatBuildNotice notice)
+        {
+            var text = HudMessages.BoatBuild(texts, notice, out var kind);
             _notices.Push(text, kind);
         }
 

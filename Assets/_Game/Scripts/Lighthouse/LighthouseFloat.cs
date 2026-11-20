@@ -68,32 +68,24 @@ namespace FaroALaDeriva.Lighthouse
         // Pose del faro en un instante de red (s desde el tick 0).
         public Pose EvaluatePose(double time)
         {
-            var yaw = Quaternion.Euler(0f, AnchorYaw, 0f);
             var anchor = AnchorPosition;
             if (config == null)
             {
-                return new Pose(anchor, yaw);
+                return new Pose(anchor, Quaternion.Euler(0f, AnchorYaw, 0f));
             }
 
-            var r = config.sampleRadius;
-            var forward = yaw * Vector3.forward * r;
-            var right = yaw * Vector3.right * r;
-            var center = SeaWaves.Height(anchor.x, anchor.z, time);
-            var front = SeaWaves.Height(anchor.x + forward.x, anchor.z + forward.z, time);
-            var back = SeaWaves.Height(anchor.x - forward.x, anchor.z - forward.z, time);
-            var starboard = SeaWaves.Height(anchor.x + right.x, anchor.z + right.z, time);
-            var port = SeaWaves.Height(anchor.x - right.x, anchor.z - right.z, time);
-
-            // El casco promedia el mar bajo él: subida/bajada con la media, inclinación con la pendiente.
-            var heave = (center + front + back + starboard + port) * 0.2f * config.heaveResponse;
-            var pitch = -Mathf.Atan2(front - back, 2f * r) * Mathf.Rad2Deg * config.tiltResponse;
-            var roll = Mathf.Atan2(starboard - port, 2f * r) * Mathf.Rad2Deg * config.tiltResponse;
-            pitch = Mathf.Clamp(pitch, -config.maxTiltDegrees, config.maxTiltDegrees);
-            roll = Mathf.Clamp(roll, -config.maxTiltDegrees, config.maxTiltDegrees);
-
-            var position = anchor + Vector3.up * (config.restHeight + heave);
-            var rotation = yaw * Quaternion.AngleAxis(pitch, Vector3.right) * Quaternion.AngleAxis(roll, Vector3.forward);
-            return new Pose(position, rotation);
+            // El casco promedia el mar bajo él: subida/bajada con la media, inclinación con la pendiente
+            // (SeaFloat, compartido con los botes; mismo radio de muestreo a lo largo y a lo ancho).
+            var hull = new SeaFloat.Hull
+            {
+                HalfLength = config.sampleRadius,
+                HalfBeam = config.sampleRadius,
+                RestHeight = config.restHeight,
+                HeaveResponse = config.heaveResponse,
+                TiltResponse = config.tiltResponse,
+                MaxTiltDegrees = config.maxTiltDegrees
+            };
+            return SeaFloat.Evaluate(anchor, AnchorYaw, hull, time);
         }
 
         // Pose del faro en un tick de simulación (la misma en host y clientes).

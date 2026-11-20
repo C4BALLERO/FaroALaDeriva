@@ -34,6 +34,7 @@ namespace FaroALaDeriva.Interaction
         public Vector3 ReachOrigin => transform.position + Vector3.up * (config != null ? config.reachHeight : 1f);
 
         private PlayerLife _life;
+        private IInteractionLock _lock;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Local = null;
@@ -41,6 +42,7 @@ namespace FaroALaDeriva.Interaction
         private void Awake()
         {
             _life = GetComponent<PlayerLife>();
+            _lock = GetComponent<IInteractionLock>();
         }
 
         public override void Spawned()
@@ -102,6 +104,12 @@ namespace FaroALaDeriva.Interaction
             if (!CanAct)
             {
                 return null;
+            }
+            // F3-10: con un bloqueo activo (sentado en un bote) la acción va siempre a ese objeto.
+            var locked = _lock != null ? _lock.LockedTarget : null;
+            if (locked != null)
+            {
+                return locked.CanInteract(this) ? locked : null;
             }
             var origin = ReachOrigin;
             var body = Flat(transform.forward);

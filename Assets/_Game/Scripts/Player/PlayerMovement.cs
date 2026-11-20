@@ -45,6 +45,9 @@ namespace FaroALaDeriva.Player
 
         public bool IsGrounded => _ncc.Grounded;
 
+        // Profundidad de los pies bajo el mar al flotar nadando (m). F3-10: al bajar del bote en el agua.
+        public float SwimFloatDepth => settings.swimFloatDepth;
+
         // Por debajo de esta inclinación del input se considera que flota quieto (gasto reducido).
         private const float IdleInputThreshold = 0.05f;
 
@@ -54,6 +57,7 @@ namespace FaroALaDeriva.Player
         private PlayerIdentity _identity;
         private PlayerStamina _stamina;
         private PlayerLife _life;
+        private IPlayerSeat _seat;
         private ChangeDetector _changes;
         private PropertyReader<int> _jumpCountReader;
 
@@ -65,6 +69,7 @@ namespace FaroALaDeriva.Player
             _identity = GetComponent<PlayerIdentity>();
             _stamina = GetComponent<PlayerStamina>();
             _life = GetComponent<PlayerLife>();
+            _seat = GetComponent<IPlayerSeat>();
         }
 
         public override void Spawned()
@@ -85,6 +90,13 @@ namespace FaroALaDeriva.Player
 
         public override void FixedUpdateNetwork()
         {
+            // F3-10: sentado (bote): ni camina ni nada; va pegado al asiento.
+            if (_seat != null && _seat.TryGetSeatPose(out var seatPose))
+            {
+                Sit(seatPose);
+                return;
+            }
+
             // Primero se hereda el movimiento de la plataforma (faro) sobre la que estaba apoyado.
             // Flotando nunca está apoyado: solo engancha si pisa la rampa desde el agua.
             if (_platformRider != null)
@@ -139,6 +151,51 @@ namespace FaroALaDeriva.Player
             }
 
             _ncc.Move(move);
+        }
+
+        // ---------- Asiento (F3-10) ----------
+
+        // Pegado al asiento en la pose de este tick. Sin velocidad propia (anima en reposo) y apoyado; la
+        // estamina se recupera como en tierra. Los botones se consumen para que al bajar no salte un flanco viejo.
+        private void Sit(Pose seat)
+        {
+            if (_platformRider != null)
+            {
+                _platformRider.Carry(false); // fuera de la plataforma del faro (los proxies no la corrigen)
+            }
+            if (GetInput(out PlayerInputData input))
+            {
+                PreviousButtons = input.Buttons;
+            }
+            _stamina.Simulate(0f);
+            if (IsSwimming)
+            {
+                IsSwimming = false;
+            }
+            ExhaustedTimer = default;
+            _ncc.Velocity = Vector3.zero;
+            _ncc.Grounded = true;
+            // El CharacterController se desactiva para que no conserve su posición interna (como Teleport).
+            var yaw = Quaternion.Euler(0f, seat.rotation.eulerAngles.y, 0f);
+            _controller.enabled = false;
+            transform.SetPositionAndRotation(seat.position, yaw);
+            _controller.enabled = true;
+        }
+
+        // Host (simulación): deja al jugador fuera del asiento en esta pose. onGround = en tierra o en la cubierta
+        // (apoyado: el siguiente tick hereda la plataforma); si no, en el agua a la profundidad de flotación.
+        public void PlaceAfterSeat(Vector3 position, Quaternion rotation, bool onGround)
+        {
+            _ncc.Velocity = Vector3.zero;
+            _ncc.Teleport(position, Quaternion.Euler(0f, rotation.eulerAngles.y, 0f));
+            _ncc.Grounded = onGround;
+            IsSwimming = !onGround && SeaDepth() >= settings.swimEnterDepth;
+            ExhaustedTimer = default;
+            if (Runner.IsForward)
+            {
+                Debug.Log($"[PlayerMovement] {Object.InputAuthority} se levanta del asiento: {position:F2} " +
+                          $"({(onGround ? "en tierra" : IsSwimming ? "en el agua" : "en el aire")}, tick {Runner.Tick.Raw}).");
+            }
         }
 
         // ---------- Nado ----------

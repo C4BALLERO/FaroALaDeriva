@@ -204,6 +204,14 @@ namespace FaroALaDeriva.Player
             _debugGatherHeld = held;
         }
 
+        // Solo depuración (BoatDebug, F3-10): sustituye el movimiento del teclado o mando (null = vuelve a ellos).
+        private Vector2? _debugMove;
+
+        public void DebugSetMove(Vector2? move)
+        {
+            _debugMove = move;
+        }
+
         // Teclas 1–6 eligen ranura; rueda y cruceta avanzan o retroceden un paso por evento.
         private void QueueHotbarInput()
         {
@@ -275,7 +283,7 @@ namespace FaroALaDeriva.Player
             }
 #endif
 
-            data.Move = Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f);
+            data.Move = Vector2.ClampMagnitude(_debugMove ?? _move.ReadValue<Vector2>(), 1f);
             data.ViewYaw = GetViewYaw();
             data.Buttons.Set(PlayerButton.Jump, _jumpQueued || _jump.IsPressed());
             data.Buttons.Set(PlayerButton.Sprint, _sprint.IsPressed());

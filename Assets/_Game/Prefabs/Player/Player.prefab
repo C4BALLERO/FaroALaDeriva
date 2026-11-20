@@ -231,6 +231,7 @@ GameObject:
   - component: {fileID: 4864103881529024822}
   - component: {fileID: 8986966862835879715}
   - component: {fileID: 4357406838611099253}
+  - component: {fileID: 6803756225742797552}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -296,6 +297,7 @@ MonoBehaviour:
   - {fileID: 4864103881529024822}
   - {fileID: 8986966862835879715}
   - {fileID: 4357406838611099253}
+  - {fileID: 6803756225742797552}
   ForceRemoteRenderTimeframe: 0
 --- !u!143 &3724129137960944558
 CharacterController:
@@ -783,3 +785,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.PlayerDebugLog
   settings: {fileID: 11400000, guid: aa3c445e261c45442a59c6e929b2cd90, type: 2}
+--- !u!114 &6803756225742797552
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5483506406344559484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9e95e3fee35fb54e970977113c54a1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Boat.PlayerBoatPassenger
+  _BoatId:
+    Object:
+      Raw: 0
+    Behaviour: 0
+  _Seat: 0
