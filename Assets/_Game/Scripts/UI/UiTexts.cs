@@ -184,6 +184,16 @@ namespace FaroALaDeriva.UI
         public string boatSoul = "Un Alma no puede construir";
         public string boatNotReady = "El amarre no responde";
 
+        [Header("Avisos: pisos del faro (F3-12)")]
+        [Tooltip("A todos al construirse un piso. {0} = número, {1} = nombre (Taller).")]
+        public string floorBuiltFormat = "El faro crece: piso {0} {1}";
+        public string floorNoMaterials = "Te falta material para el piso";
+        public string floorAlreadyBuilt = "Ese piso ya está construido";
+        public string floorNotNext = "Primero hay que construir el piso de abajo";
+        public string floorTooFar = "Estás demasiado lejos de la obra";
+        public string floorSoul = "Un Alma no puede construir";
+        public string floorNotReady = "La obra no responde";
+
         [Header("Avisos: cofres de isla (F3-11)")]
         [Tooltip("{0} = lista de lo que entró (islandChestItemFormat separados por islandChestItemSeparator).")]
         public string islandChestLootFormat = "Cofre: {0}";

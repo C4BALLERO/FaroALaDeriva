@@ -9,7 +9,9 @@ namespace FaroALaDeriva.Gathering
     // de EquippableData (compartido con WeaponData).
     // Una herramienta no es un arma: su clic va siempre a la recolección y no daña a los ecos.
     // Lo que da cada golpe lo decide el nodo (ResourceNodeData): con la herramienta de su tipo y nivel suficiente,
-    // AmountPerHit; si no, como a mano (BareHandAmountPerHit).
+    // AmountPerHit + bonusPerHit de la herramienta; si no, como a mano (BareHandAmountPerHit).
+    // Cada nivel (F3-12): abre los nodos de su nivel, da bonusPerHit unidades más por golpe y golpea más rápido
+    // (hitCooldownMultiplier). Las herramientas nunca dañan a los ecos.
     [CreateAssetMenu(fileName = "ToolData", menuName = "Faro a la Deriva/Gathering/Tool Data")]
     public class ToolData : EquippableData
     {
@@ -22,6 +24,15 @@ namespace FaroALaDeriva.Gathering
 
         [Tooltip("Nivel: 1 madera, 2 metal, 3 cristal. El nodo pide un nivel mínimo (ResourceNodeData.MinToolTier).")]
         [Range(MinTier, MaxTier)] public int tier = MinTier;
+
+        [Header("Mejora del nivel (F3-12)")]
+        [Tooltip("Unidades extra por golpe en los nodos que esta herramienta trabaja bien (tipo y nivel suficientes). " +
+                 "Madera 0, metal +1, cristal +2.")]
+        [Min(0)] public int bonusPerHit;
+
+        [Tooltip("Multiplica la cadencia de recolección (GatheringConfig.hitCooldown) con esta herramienta en la mano. " +
+                 "Menos = golpea más rápido. Madera 1, metal 0,8, cristal 0,65.")]
+        [Range(0.25f, 1f)] public float hitCooldownMultiplier = 1f;
 
 #if UNITY_EDITOR
         private void OnValidate()

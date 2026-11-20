@@ -56,6 +56,14 @@ namespace FaroALaDeriva.Gathering
             tier = selected != null ? selected.tier : 0;
         }
 
+        // IGatherToolProvider: mejora del nivel de la herramienta seleccionada (F3-12).
+        public void GetEquippedToolBonus(out int bonusPerHit, out float cooldownMultiplier)
+        {
+            var selected = SelectedTool;
+            bonusPerHit = selected != null ? selected.bonusPerHit : 0;
+            cooldownMultiplier = selected != null ? Mathf.Clamp(selected.hitCooldownMultiplier, 0.25f, 1f) : 1f;
+        }
+
         // ---------- Host ----------
 
         public override void FixedUpdateNetwork()

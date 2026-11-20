@@ -19,3 +19,5 @@ MonoBehaviour:
   holdEuler: {x: 0, y: 0, z: 0}
   toolType: 3
   tier: 1
+  bonusPerHit: 0
+  hitCooldownMultiplier: 1

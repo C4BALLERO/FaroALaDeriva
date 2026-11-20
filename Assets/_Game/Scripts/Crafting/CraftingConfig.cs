@@ -18,12 +18,13 @@ namespace FaroALaDeriva.Crafting
         [Tooltip("El panel local se cierra solo si el jugador se aleja más que el alcance + este margen (m).")]
         [Min(0f)] public float panelCloseExtraRange = 0.5f;
 
-        [Header("Desbloqueo provisional (sin sistema de progreso todavía)")]
-        [Tooltip("Piso del faro alcanzado. Las recetas con requiredFloor mayor salen bloqueadas (Locked). " +
-                 "Lo sustituirá el sistema de pisos (F3-12).")]
+        [Header("Desbloqueo")]
+        [Tooltip("Solo de reserva: el piso desbloqueado sale del faro (LighthouseFloors.Floors, F3-12). Este valor se " +
+                 "usa únicamente si no hay faro en la escena. Las recetas con requiredFloor mayor salen bloqueadas.")]
         [Min(1)] public int unlockedFloor = 1;
 
-        [Tooltip("Zona del mar alcanzada. Las recetas con unlockZone mayor salen bloqueadas (Locked).")]
+        [Tooltip("Zona mínima desbloqueada. La zona real es la mayor entre esta y la del ciclo (DayNightCycle.Zone) " +
+                 "hasta el paso de zona (F4). Las recetas con unlockZone mayor salen bloqueadas (Locked).")]
         [Min(1)] public int unlockedZone = 1;
 
         [Header("Registro (consola)")]

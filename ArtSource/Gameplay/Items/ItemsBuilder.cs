@@ -1,12 +1,13 @@
 // Faro a la Deriva - F2-03. Constructor de los datos de items.
 // Genera o actualiza en su sitio (conserva GUIDs):
 //   Assets/_Game/Data/Items/<Nombre>.asset   (un ItemData por recurso del GDD §2)
-//   Assets/_Game/Data/Items/ItemDatabase.asset (catálogo id -> ItemData con los 7 recursos, las 3 herramientas y las 3 armas)
+//   Assets/_Game/Data/Items/ItemDatabase.asset (catálogo id -> ItemData: recursos, herramientas y armas)
 //   F3-07: RemoGarrote.asset (150) y Arpon.asset (151), categoría Weapon, pila 1. Sus datos de combate
 //          (WeaponData) los crea ArtSource/Gameplay/Combat/CombatBuilder.cs.
 //   F3-08: Linterna.asset (152), categoría Weapon, pila 1. Sus datos (LightWeaponData) los crea CombatBuilder.
 //   F2-07: HachaMadera.asset (100), PicoMadera.asset (101) y RedMadera.asset (102), categoría Tool, pila 1.
-//          Id = 100 + (nivel - 1) * 10 + (tipo - 1): 110–112 metal y 120–122 cristal quedan reservados.
+//          Id = 100 + (nivel - 1) * 10 + (tipo - 1): 120–122 cristal quedan reservados.
+//   F3-12: HachaMetal (110), PicoMetal (111) y RedMetal (112), categoría Tool; EspadaFaro (153), categoría Weapon.
 //          Su tipo y nivel (ToolData) los crea ArtSource/Gameplay/Gathering/ToolsBuilder.cs.
 //   Assets/_Game/Data/Network/NetworkSessionSettings.asset: itemDatabase = ItemDatabase (acceso global en runtime).
 // Si un item ya existe solo se fuerzan id y categoría; nombre, descripción, pila, color e icono se conservan (tuning).
@@ -85,6 +86,16 @@ public static class ItemsBuilder
         new ItemDef(102, "RedMadera", "Red de pesca",
             "Aro de madera con malla de cuerda. Para recoger restos flotantes del agua.", "#C9B48A",
             ItemCategory.Tool, 1),
+        // F3-12: herramientas de nivel metal (Taller, piso 2; Metal de la Zona 2).
+        new ItemDef(110, "HachaMetal", "Hacha de metal",
+            "Hoja de hierro de naufragio. Tala más rápido y saca una madera más por golpe.", "#7A8794",
+            ItemCategory.Tool, 1),
+        new ItemDef(111, "PicoMetal", "Pico de metal",
+            "Punta de hierro. Pica más rápido, saca una piedra más por golpe y rompe la roca que pide nivel metal.", "#66727D",
+            ItemCategory.Tool, 1),
+        new ItemDef(112, "RedMetal", "Red de metal",
+            "Aro de hierro y malla reforzada. Recoge más rápido y saca uno más por golpe.", "#8C99A6",
+            ItemCategory.Tool, 1),
         // F3-07: armas cuerpo a cuerpo (GDD §5). Madera clara y hierro de los placeholders de Prefabs/Weapons.
         new ItemDef(150, "RemoGarrote", "Remo-garrote",
             "Un remo reforzado. Golpe corto, ancho y rápido que aparta a los ecos.", "#A0703F",
@@ -95,6 +106,10 @@ public static class ItemsBuilder
         // F3-08: arma de luz (GDD §5). Latón del placeholder: el amarillo queda para la luz que proyecta.
         new ItemDef(152, "Linterna", "Linterna",
             "Mantén el clic para proyectar un cono de luz que aturde a los ecos. Gasta Aceite de Luz.", "#8F7650",
+            ItemCategory.Weapon, 1),
+        // F3-12: arma de metal del Taller (GDD §5: espada de faro).
+        new ItemDef(153, "EspadaFaro", "Espada de faro",
+            "Hoja de metal forjada en el Taller. Golpe rápido y fuerte, con buen alcance.", "#A9B4BE",
             ItemCategory.Weapon, 1),
     };
 

@@ -15,6 +15,7 @@ MonoBehaviour:
   weapons:
   - {fileID: 11400000, guid: 3c6d8734c7c85f741817464d0d0092f4, type: 2}
   - {fileID: 11400000, guid: cd46c32468e267f4abab07b1dcf66ee3, type: 2}
+  - {fileID: 11400000, guid: 23bae42feab52c146aa58056ed4a6c8a, type: 2}
   lightWeapons:
   - {fileID: 11400000, guid: 7b491106990e9b946b2e78d9499acf26, type: 2}
   verticalReach: 1.4

@@ -155,6 +155,7 @@ Asset: `Assets/_Game/Data/Lighthouse/LighthouseConfig.asset` (`LighthouseConfig`
 - **@audio:** `OnFuelLow` (alarma), `OnLitChanged`/`OnFuelEmpty` (apagón), `OnIntegrityChanged` con `new < old` (golpe a la estructura) y `OnIntegrityZero` (derrumbe).
 - **F4-13 (guardado):** guardar `Fuel` e `Integrity`. Al cargar, usar `HostSetFuel` y `HostSetIntegrity`. `Lit` sale solo del combustible.
 - **Reparar al atardecer:** `HostRepair(amount)` ya existe. El coste y la interacción son de una tarea futura.
+- **F3-12 (pisos, hecho):** los pisos van en un componente aparte del mismo NetworkObject, `LighthouseFloors` (`[Networked] Floors`), no en `LighthouseState`. Ver [[Pisos del faro]]. La [[Derrota]] no quita pisos; `DawnSnapshot` guarda `Floors` para F4-13.
 
 **De dónde sale hoy el Aceite de Luz:** de las **Chispas Grises**. Al matar una con un arma, quien da el golpe final recibe **1–2 unidades** directamente en el inventario (ver [[Chispa Gris]], sección Botín). Decisión: [[Aceite de Luz de las Chispas]]. Las medusas luminosas y los cristales del GDD llegarán con sus zonas. Para pruebas sigue valiendo meterlo a mano (`InventoryDebug.Give(5, n)` o `StorageDebug.Fill(5, n)`).
 

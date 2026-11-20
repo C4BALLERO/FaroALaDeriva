@@ -10,7 +10,8 @@
 //   Assets/_Game/Scenes/Mar.unity: instancia la mesa como hija de Faro_Placeholder/Piso1_Base (se balancea con el
 //     faro) en la cara diagonal 225° (entre P1 y P2, lejos de la rampa de 135°), pegada al borde y mirando a la torre.
 //     Si ya hay una mesa (CraftingStation) bajo el faro, se borra y se vuelve a poner.
-// Si una receta ya existe solo se fuerzan id, categoría, resultado y mesa; ingredientes, piso, zona y tiempo se
+// F3-12: las recetas del Taller (piso 2) las crea FloorsBuilder; este las conserva en RecipeDatabase y no borra
+// la mesa del Taller. Si una receta ya existe solo se fuerzan id, categoría, resultado y mesa; ingredientes, piso, zona y tiempo se
 // conservan (tuning en el Inspector). Ids fijos: 1–49 herramientas, 50–99 armas, 100–149 consumibles,
 // 150–199 trampas, 200–249 piezas del faro. Tabla en docs/design/Crafteo.md.
 // Necesita los items (ItemsBuilder) y Faro_Placeholder (LighthouseBuilder). El jugador (PlayerInteractor,
@@ -75,7 +76,7 @@ public static class CraftingBuilder
         public (string item, int amount)[] Ingredients;
     }
 
-    // Recetas iniciales (docs/design/Crafteo.md). Solo Madera y Piedra: la Fibra aún no tiene nodo.
+    // Recetas de la mesa de trabajo del piso 1 (docs/design/Crafteo.md).
     // El pico no lleva Piedra: sin pico no sale piedra (F2-07) y, sin herramientas iniciales, sería imposible.
     static readonly RecipeDef[] Defs =
     {
@@ -89,10 +90,10 @@ public static class CraftingBuilder
             Ingredients = new[] { ("Madera", 6) } },
         new RecipeDef { Id = 51, Asset = "Receta_Arpon", Result = "Arpon", Category = RecipeCategory.Weapon,
             Ingredients = new[] { ("Madera", 5), ("Piedra", 4) } },
-        // F3-08: linterna (arma de luz). Metal para el cuerpo y la cabeza; sin Cristal (Zona 3) para que llegue en la
-        // Zona 1. El Metal aún no tiene nodo (naufragios y ruinas, @mundo): hasta entonces solo por depuración.
+        // F3-08: linterna (arma de luz). F3-12 (decisión "Metal solo en la Zona 2"): sin Metal, con recursos de la
+        // Zona 1 (Madera, Fibra y Aceite de Luz). FloorsBuilder corrige el asset si aún lleva Metal.
         new RecipeDef { Id = 52, Asset = "Receta_Linterna", Result = "Linterna", Category = RecipeCategory.Weapon,
-            Ingredients = new[] { ("Madera", 3), ("Metal", 3) } },
+            Ingredients = new[] { ("Madera", 4), ("Fibra", 3), ("AceiteDeLuz", 2) } },
     };
 
     public static string Run()
@@ -186,6 +187,11 @@ public static class CraftingBuilder
         }
         else
         {
+            // F3-12: conserva las recetas que no son de este builder (Taller del piso 2, FloorsBuilder)
+            foreach (var other in database.Recipes)
+            {
+                if (other != null && !recipes.Contains(other) && !recipes.Any(r => r.Id == other.Id)) recipes.Add(other);
+            }
             database.EditorSetRecipes(recipes);
         }
         EditorUtility.SetDirty(database);
@@ -321,6 +327,8 @@ public static class CraftingBuilder
         }
         foreach (var old in faro.GetComponentsInChildren<CraftingStation>(true))
         {
+            // F3-12: la mesa del Taller (piso 2) es de FloorsBuilder
+            if (old.StationType != CraftingStationType.Workbench) continue;
             log.AppendLine("Mesa anterior borrada: " + old.name);
             Object.DestroyImmediate(old.gameObject);
         }

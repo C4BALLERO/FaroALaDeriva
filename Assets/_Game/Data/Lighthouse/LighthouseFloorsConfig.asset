@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 530f4e82d88f9cb46a1eca1e6bbef517, type: 3}
+  m_Name: LighthouseFloorsConfig
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Lighthouse.LighthouseFloorsConfig
+  floors:
+  - floor: 2
+    displayName: Taller
+    cost:
+    - item: {fileID: 11400000, guid: 042570fe6f35d444eae01235cb58fa41, type: 2}
+      amount: 20
+    - item: {fileID: 11400000, guid: 949b01038c8e0ac4cbaa7c53949c51da, type: 2}
+      amount: 15
+    - item: {fileID: 11400000, guid: 721dfe8a513f80843b62a2165f2731af, type: 2}
+      amount: 10
+  interactRange: 2.5
+  hostRangeTolerance: 0.75
+  promptFormat: 'Construir piso {1}: {0} ({2})'
+  promptCostFormat: '{0} {1}/{2}'
+  promptCostSeparator: " \xB7 "
+  logChanges: 1

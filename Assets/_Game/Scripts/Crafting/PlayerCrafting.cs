@@ -1,7 +1,9 @@
 using System;
+using FaroALaDeriva.DayNight;
 using FaroALaDeriva.Interaction;
 using FaroALaDeriva.Inventory;
 using FaroALaDeriva.Items;
+using FaroALaDeriva.Lighthouse;
 using FaroALaDeriva.Network;
 using FaroALaDeriva.Player;
 using Fusion;
@@ -35,7 +37,7 @@ namespace FaroALaDeriva.Crafting
 
         public static PlayerCrafting Local { get; private set; }
 
-        // Solo depuración (host, en memoria): sustituye CraftingConfig.unlockedFloor/unlockedZone si es >= 0.
+        // Solo depuración (en memoria, en cada instancia): sustituye el piso del faro / la zona si es >= 0.
         public static int DebugUnlockedFloorOverride = -1;
         public static int DebugUnlockedZoneOverride = -1;
 
@@ -55,10 +57,31 @@ namespace FaroALaDeriva.Crafting
         // Local (dueño): mesa abierta ahora (null = ninguna).
         public CraftingStation OpenStation { get; private set; }
 
-        public int UnlockedFloor => DebugUnlockedFloorOverride >= 0 ? DebugUnlockedFloorOverride
-            : config != null ? config.unlockedFloor : 1;
-        public int UnlockedZone => DebugUnlockedZoneOverride >= 0 ? DebugUnlockedZoneOverride
-            : config != null ? config.unlockedZone : 1;
+        // Piso desbloqueado = pisos construidos del faro (LighthouseFloors, [Networked], F3-12). Sin faro en la escena
+        // (pruebas sueltas): CraftingConfig.unlockedFloor.
+        public int UnlockedFloor
+        {
+            get
+            {
+                if (DebugUnlockedFloorOverride >= 0) return DebugUnlockedFloorOverride;
+                var floors = LighthouseFloors.Instance;
+                if (floors != null && floors.IsReady) return floors.Floors;
+                return config != null ? config.unlockedFloor : 1;
+            }
+        }
+
+        // Zona desbloqueada = la mayor entre CraftingConfig.unlockedZone y la zona del ciclo (DayNightCycle.Zone,
+        // 5 noches por zona). F4 (paso de zona) la sustituirá por la zona real del mar.
+        public int UnlockedZone
+        {
+            get
+            {
+                if (DebugUnlockedZoneOverride >= 0) return DebugUnlockedZoneOverride;
+                var zone = config != null ? config.unlockedZone : 1;
+                var cycle = DayNightCycle.Instance;
+                return cycle != null && cycle.IsReady ? Mathf.Max(zone, cycle.Zone) : zone;
+            }
+        }
 
         private PlayerInventory _inventory;
         private PlayerLife _life;

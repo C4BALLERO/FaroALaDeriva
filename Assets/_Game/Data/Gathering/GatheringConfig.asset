@@ -16,6 +16,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 98fa5bf11384fd44fb9c3a2c55f7dc0d, type: 2}
   - {fileID: 11400000, guid: 7c5cfe147a42db94998a1dbf0cb8896b, type: 2}
   - {fileID: 11400000, guid: 7e5740fdcef4b5c43b6ea94d63ca1a05, type: 2}
+  - {fileID: 11400000, guid: 0704a484a4b31e24f8501752a5d61d5f, type: 2}
+  - {fileID: 11400000, guid: e2d9ec2b06f61cc4685d7c579a1484bb, type: 2}
+  - {fileID: 11400000, guid: ed6db6241cec1e54da879acc72c2fa08, type: 2}
   giveStarterTools: 1
   starterTools:
   - {fileID: 11400000, guid: 98fa5bf11384fd44fb9c3a2c55f7dc0d, type: 2}

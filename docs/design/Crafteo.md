@@ -23,9 +23,10 @@ Solo con items que ya existen ([[Items]]) y recursos que ya se pueden conseguir 
 | 3 | Red de pesca (102) ×1 | 5 Madera | Herramienta | Mesa de trabajo | 1 | 1 | Instantáneo |
 | 50 | Remo-garrote (150) ×1 | 6 Madera | Arma | Mesa de trabajo | 1 | 1 | Instantáneo |
 | 51 | Arpón (151) ×1 | 5 Madera + 4 Piedra | Arma | Mesa de trabajo | 1 | 1 | Instantáneo |
-| 52 | Linterna (152) ×1 | 3 Madera + 3 Metal | Arma | Mesa de trabajo | 1 | 1 | Instantáneo |
+| 52 | Linterna (152) ×1 | 4 Madera + 3 Fibra + 2 Aceite de Luz | Arma | Mesa de trabajo | 1 | 1 | Instantáneo |
 
-- **La linterna (52, F3-08) lleva Metal**, que aún no tiene nodo: hasta entonces solo se consigue con depuración. Ver [[Linterna]].
+- **La linterna (52, F3-08)** ya no lleva Metal (F3-12, decisión [[Metal solo en la Zona 2]]): 4 Madera + 3 Fibra + 2 Aceite de Luz. Ver [[Linterna]].
+- **Recetas del Taller (piso 2, F3-12):** hacha, pico y red de metal (11–13) y espada de faro (53), en la mesa del Taller, con `unlockZone` 2. Tabla en [[Pisos del faro#Recetas del Taller]].
 - **El pico no lleva Piedra:** sin pico no sale piedra ([[Nodos de recursos]]). Si llevara Piedra y se apagan las herramientas iniciales, nunca se podría hacer el primero.
 - Orden natural de la partida: madera a mano → pico y red → piedra → hacha y arpón.
 - Ids de receta (no cambiarlos ni reutilizarlos: viajan por RPC): **1–49** herramientas, **50–99** armas, **100–149** consumibles, **150–199** trampas, **200–249** piezas del faro. Son independientes de los ids de item.
@@ -132,4 +133,4 @@ Para `script eval` del Unity CLI (`FaroALaDeriva.Crafting.CraftingDebug.`):
 - **F2-10 (HUD/ventana de crafteo, @ui):** sustituir `PlayerCraftingDebugView` y `PlayerInteractPromptDebugView`. Datos: `PlayerCrafting.OpenStation`, `OnStationChanged`, `OnCraftResult`, `RequestCraft`, `Database`, `UnlockedFloor/Zone`, `CraftingRules.HasIngredients/IsUnlocked`; aviso con `PlayerInteractor.LocalTarget/LocalFocus` y sus eventos. Pedir cursor libre con `UiCursor.Request(this, true/false)`. Luego apagar `showDebugPanel` y `showDebugPrompt`.
 - **F2-14 (lámpara):** `IInteractable` en la lámpara; el encendido es estado de red, en `InteractHost`.
 - **F3-10 (bote):** el bote **no** es una receta de la mesa: no es un item de inventario. Se repone en el amarre del faro pagando 10 Madera con E. Ver [[Bote de remos]].
-- **F3-12 (pisos):** añadir tipos a `CraftingStationType` (sin cambiar los valores existentes), mesas en sus pisos con `CraftingStation` (piso > 1) y recetas con `requiredFloor`; el progreso de pisos sustituye `CraftingConfig.unlockedFloor`.
+- **F3-12 (pisos, hecho):** ver [[Pisos del faro]]. `CraftingStationType.Workshop = 1` (Taller); mesa del Taller en el piso 2. El piso desbloqueado sale del faro (`LighthouseFloors.Floors`) y la zona es la mayor entre `CraftingConfig.unlockedZone` y `DayNightCycle.Zone`. `CraftingConfig.unlockedFloor` solo se usa si no hay faro en la escena. `CraftingBuilder` ya no borra la mesa del Taller ni quita de `RecipeDatabase` las recetas que no son suyas.

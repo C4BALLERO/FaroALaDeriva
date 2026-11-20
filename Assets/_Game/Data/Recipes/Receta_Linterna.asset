@@ -18,9 +18,11 @@ MonoBehaviour:
   resultAmount: 1
   ingredients:
   - item: {fileID: 11400000, guid: 949b01038c8e0ac4cbaa7c53949c51da, type: 2}
+    amount: 4
+  - item: {fileID: 11400000, guid: 721dfe8a513f80843b62a2165f2731af, type: 2}
     amount: 3
-  - item: {fileID: 11400000, guid: cc5b0546f609ab646be0407023d05cd4, type: 2}
-    amount: 3
+  - item: {fileID: 11400000, guid: 77a9c9e0a1fc8e040bcac3f102109ecd, type: 2}
+    amount: 2
   station: 0
   requiredFloor: 1
   unlockZone: 1

@@ -26,16 +26,55 @@ MonoBehaviour:
     bearing: 0
     distance: 0
     radius: 2.82
+    minFloor: 0
   - name: Lampara
     bearing: 45
     distance: 2.92
     radius: 0.55
+    minFloor: 0
   - name: Mesa
     bearing: 225
     distance: 5.4
     radius: 1
+    minFloor: 0
   - name: Cofre
     bearing: 315
     distance: 5.55
     radius: 0.65
+    minFloor: 0
+  - name: Escalera_220
+    bearing: 220
+    distance: 3.2122235
+    radius: 0.65
+    minFloor: 2
+  - name: Escalera_240
+    bearing: 240
+    distance: 3.3128839
+    radius: 0.65
+    minFloor: 2
+  - name: Escalera_260
+    bearing: 260
+    distance: 3.2493653
+    radius: 0.65
+    minFloor: 2
+  - name: Escalera_280
+    bearing: 280
+    distance: 3.2493653
+    radius: 0.65
+    minFloor: 2
+  - name: Escalera_300
+    bearing: 300
+    distance: 3.3128839
+    radius: 0.65
+    minFloor: 2
+  - name: Escalera_320
+    bearing: 320
+    distance: 3.2122235
+    radius: 0.65
+    minFloor: 2
+  - name: Escalera_340
+    bearing: 340
+    distance: 3.405369
+    radius: 0.65
+    minFloor: 2
   wanderRadius: {x: 3.6, y: 5.3}

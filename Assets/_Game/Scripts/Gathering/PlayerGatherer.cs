@@ -148,6 +148,18 @@ namespace FaroALaDeriva.Gathering
             tier = 0;
         }
 
+        // Mejora del nivel de la herramienta equipada (F3-12). Sin proveedor: a mano (0 y 1).
+        public void GetEquippedToolBonus(out int bonusPerHit, out float cooldownMultiplier)
+        {
+            if (_toolProvider != null)
+            {
+                _toolProvider.GetEquippedToolBonus(out bonusPerHit, out cooldownMultiplier);
+                return;
+            }
+            bonusPerHit = 0;
+            cooldownMultiplier = 1f;
+        }
+
         // Host: un golpe. requireFacing = false solo para depuración (el nodo más cercano al alcance).
         private GatherResult Swing(float viewYaw, bool requireFacing)
         {
@@ -155,7 +167,9 @@ namespace FaroALaDeriva.Gathering
             {
                 return Reject(GatherResult.Soul, null, ToolType.None);
             }
-            Cooldown = TickTimer.CreateFromSeconds(Runner, config != null ? config.hitCooldown : 0.5f);
+            GetEquippedTool(out var tool, out var tier);
+            GetEquippedToolBonus(out var bonus, out var cooldownMultiplier);
+            Cooldown = TickTimer.CreateFromSeconds(Runner, (config != null ? config.hitCooldown : 0.5f) * cooldownMultiplier);
             SwingCount++;
 
             var state = ResourceNodeNetState.Instance;
@@ -169,8 +183,7 @@ namespace FaroALaDeriva.Gathering
                 return Reject(GatherResult.NoTarget, null, ToolType.None);
             }
             var data = node.Data;
-            GetEquippedTool(out var tool, out var tier);
-            var amount = GatherRules.AmountPerHit(data, tool, tier);
+            var amount = GatherRules.AmountPerHit(data, tool, tier, bonus);
             if (amount <= 0)
             {
                 return Reject(GatherResult.NeedTool, node, data.RequiredTool);

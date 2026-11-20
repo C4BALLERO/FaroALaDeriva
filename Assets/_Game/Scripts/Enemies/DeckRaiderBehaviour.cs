@@ -600,8 +600,13 @@ namespace FaroALaDeriva.Enemies
             var hitIndex = -1;
             var hitAlong = float.MaxValue;
             var obstacles = deck.obstacles;
+            var floors = LighthouseFloors.CurrentFloors;
             for (var i = 0; i < obstacles.Count; i++)
             {
+                if (!obstacles[i].IsActive(floors))
+                {
+                    continue;
+                }
                 var center = obstacles[i].Center;
                 var radius = obstacles[i].radius + body;
                 var along = Vector2.Dot(center - _local, direction);
@@ -678,8 +683,13 @@ namespace FaroALaDeriva.Enemies
         private Vector2 ResolveObstacles(Vector2 point, float body)
         {
             var obstacles = deck.obstacles;
+            var floors = LighthouseFloors.CurrentFloors;
             for (var i = 0; i < obstacles.Count; i++)
             {
+                if (!obstacles[i].IsActive(floors))
+                {
+                    continue;
+                }
                 var center = obstacles[i].Center;
                 var radius = obstacles[i].radius + body;
                 var away = point - center;

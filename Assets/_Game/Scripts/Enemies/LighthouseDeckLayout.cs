@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace FaroALaDeriva.Enemies
 {
-    // Obstáculo circular sobre la cubierta (espacio local del faro): torre, lámpara, mesa, cofre.
+    // Obstáculo circular sobre la cubierta (espacio local del faro): torre, lámpara, mesa, cofre, escalera del piso 2.
     [Serializable]
     public struct DeckObstacle
     {
@@ -15,6 +15,11 @@ namespace FaroALaDeriva.Enemies
         [Min(0f)] public float distance;
         [Tooltip("Radio del círculo que lo envuelve (sin contar el cuerpo del eco).")]
         [Min(0f)] public float radius;
+        [Tooltip("Solo cuenta si el faro tiene al menos estos pisos (LighthouseFloors, F3-12). 0 o 1 = siempre. " +
+                 "Ej.: la escalera del piso 2.")]
+        [Min(0)] public int minFloor;
+
+        public bool IsActive(int floors) => minFloor <= 1 || floors >= minFloor;
 
         public Vector2 Center
         {

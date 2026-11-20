@@ -7,7 +7,8 @@
 // F3-08: Assets/_Game/Data/Weapons/Linterna_LightWeapon.asset (LightWeaponData: item 152, Aceite de Luz, prefab
 //   Linterna_Visual y material M_Linterna_Cono de ArtSource/Weapons/LinternaVisualBuilder.cs) en CombatConfig.lightWeapons
 //   y CombatConfig.testFlashlight. Mismo criterio: si existe solo se fuerzan item, combustible, prefab y material.
-// Necesita los items 150, 151 y 152 (ejecutar antes ItemsBuilder). El prefab del jugador (PlayerCombat,
+// F3-12: EspadaFaro_Weapon.asset (item 153). Necesita EspadaFaro_Visual (FloorsBuilder).
+// Necesita los items 150, 151, 152 y 153 (ejecutar antes ItemsBuilder). El prefab del jugador (PlayerCombat,
 // PlayerWeaponVisual, PlayerCombatDebugView) lo monta PlayerBuilder, que también crea CombatConfig si falta.
 // Orden: ItemsBuilder -> ToolsVisualBuilder -> LinternaVisualBuilder -> este -> ... -> PlayerBuilder.
 // No toca escenas. Idempotente. Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
@@ -55,6 +56,14 @@ public static class CombatBuilder
             Asset = "Arpon_Weapon", Item = "Arpon", Prefab = "Arpon_Visual",
             Damage = 18f, Range = 2.8f, Arc = 35f, Cooldown = 0.9f, AttackSpeed = 0.8f,
             Knockback = 1.5f, Stun = 0f, MaxTargets = 2
+        },
+        // F3-12: espada de faro (Taller, Metal de la Zona 2). Chispa Gris (30): 2 golpes, más rápida y ancha que el arpón.
+        // Visual placeholder EspadaFaro_Visual (lo crea ArtSource/Gameplay/Lighthouse/FloorsBuilder.cs).
+        new WeaponDef
+        {
+            Asset = "EspadaFaro_Weapon", Item = "EspadaFaro", Prefab = "EspadaFaro_Visual",
+            Damage = 20f, Range = 2.2f, Arc = 80f, Cooldown = 0.65f, AttackSpeed = 1.1f,
+            Knockback = 2.5f, Stun = 0f, MaxTargets = 3
         },
     };
 

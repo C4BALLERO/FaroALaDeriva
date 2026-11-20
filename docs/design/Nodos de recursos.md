@@ -322,7 +322,7 @@ Las cantidades son del nodo (`ResourceNodeData`), no de la herramienta: la herra
 - **Fibra en las islas procedurales:** el nodo existe desde F3-11 (ver arriba), pero solo en las [[Islas fijas de la Zona 1]]. Para las procedurales bastaría añadir los prefabs de planta al `ResourceNodeLayout`.
 - **Arte definitivo:** sustituir los placeholders por modelos de un pack (F0-07) como variantes de prefab.
 - **Zonas 2 y 3:** chatarra de metal en naufragios y cristal.
-- **Herramientas de metal y cristal (F3-12):** ver [[#Niveles]]. Falta decidir qué mejoran además de abrir nodos nuevos (más cantidad o golpes más rápidos).
+- **Herramientas de metal y cristal (F3-12, hecho para metal):** cada nivel abre sus nodos, da `bonusPerHit` unidades más por golpe y golpea más rápido (`hitCooldownMultiplier`). Valores en [[Pisos del faro#Niveles de herramienta]].
 - **Medusas luminosas con la red** ([[GDD]] §2): cuando existan.
 - **Modelos definitivos** de hacha, pico y red (@personajes).
 

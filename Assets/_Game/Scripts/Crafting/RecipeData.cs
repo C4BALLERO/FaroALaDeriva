@@ -15,11 +15,12 @@ namespace FaroALaDeriva.Crafting
         LighthousePart = 4
     }
 
-    // Tipo de mesa donde se craftea (GDD §3: se craftea en mesas de los pisos del faro). Solo existe la de trabajo
-    // (piso 1); las demás se añadirán con sus pisos (F3-12). No cambiar los valores.
+    // Tipo de mesa donde se craftea (GDD §3: se craftea en mesas de los pisos del faro; §4: piso 1 mesa de trabajo,
+    // piso 2 Taller). No cambiar los valores (se guardan en los assets): las mesas nuevas se añaden al final.
     public enum CraftingStationType : byte
     {
-        Workbench = 0
+        Workbench = 0, // mesa de trabajo (piso 1, Base)
+        Workshop = 1   // mesa del Taller (piso 2, F3-12): herramientas y armas de metal; trampas (F4-09)
     }
 
     // Un ingrediente: item y unidades.

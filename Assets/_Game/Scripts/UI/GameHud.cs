@@ -258,6 +258,8 @@ namespace FaroALaDeriva.UI
             NightRetry.OnNightRetried += HandleNightRetried;
             OilLamp.OnLocalLoadResult += HandleLampResult;
             BoatDock.OnLocalBuildResult += HandleBoatBuildResult;
+            LighthouseFloors.OnLocalBuildResult += HandleFloorBuildResult;
+            LighthouseFloors.OnFloorsChanged += HandleFloorsChanged;
             IslandChestNetState.OnLocalChestResult += HandleIslandChestResult;
             _root.RemoveFromClassList("hud-hidden");
             SetMode(WindowMode.None);
@@ -322,6 +324,8 @@ namespace FaroALaDeriva.UI
             NightRetry.OnNightRetried -= HandleNightRetried;
             OilLamp.OnLocalLoadResult -= HandleLampResult;
             BoatDock.OnLocalBuildResult -= HandleBoatBuildResult;
+            LighthouseFloors.OnLocalBuildResult -= HandleFloorBuildResult;
+            LighthouseFloors.OnFloorsChanged -= HandleFloorsChanged;
             IslandChestNetState.OnLocalChestResult -= HandleIslandChestResult;
             _vitals.Unbind();
             _hotbar.Unbind();
@@ -654,6 +658,31 @@ namespace FaroALaDeriva.UI
         {
             var text = HudMessages.BoatBuild(texts, notice, out var kind);
             _notices.Push(text, kind);
+        }
+
+        // Pisos del faro (F3-12): resultado de construir, solo en la instancia del jugador que lo intentó.
+        private void HandleFloorBuildResult(FloorBuildNotice notice)
+        {
+            // El éxito ya lo anuncia HandleFloorsChanged a todos
+            if (notice.Success)
+            {
+                return;
+            }
+            var text = HudMessages.FloorBuild(texts, notice, out var kind);
+            _notices.Push(text, kind);
+        }
+
+        // Pisos del faro (F3-12): el faro tiene un piso nuevo (todas las instancias).
+        private void HandleFloorsChanged(int oldFloors, int newFloors)
+        {
+            if (newFloors <= oldFloors)
+            {
+                return;
+            }
+            var floors = LighthouseFloors.Instance;
+            var definition = floors != null && floors.Config != null ? floors.Config.Get(newFloors) : null;
+            _notices.Push(UiTexts.Format(texts.floorBuiltFormat, newFloors,
+                definition != null ? definition.displayName : string.Empty), NoticeKind.Good);
         }
 
         // Cofre de isla (F3-11): botín recibido, solo en la instancia del jugador que lo abrió.

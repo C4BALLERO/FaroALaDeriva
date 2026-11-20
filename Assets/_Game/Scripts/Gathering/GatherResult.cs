@@ -1,5 +1,6 @@
 using FaroALaDeriva.Items;
 using FaroALaDeriva.World.ResourceNodes;
+using UnityEngine;
 
 namespace FaroALaDeriva.Gathering
 {
@@ -44,20 +45,25 @@ namespace FaroALaDeriva.Gathering
     {
         // Herramienta equipada ahora (estado [Networked] del host). tier: 1 madera, 2 metal, 3 cristal.
         void GetEquippedTool(out ToolType tool, out int tier);
+
+        // Mejora del nivel de la herramienta equipada (F3-12): unidades extra por golpe y multiplicador de la cadencia.
+        // A mano: 0 y 1.
+        void GetEquippedToolBonus(out int bonusPerHit, out float cooldownMultiplier);
     }
 
     // Reglas puras del golpe (sin red): las usan el host y la depuración.
     public static class GatherRules
     {
         // Unidades por golpe según la herramienta. 0 = este golpe no da nada (falta herramienta).
-        public static int AmountPerHit(ResourceNodeData data, ToolType tool, int tier)
+        // bonusPerHit (nivel de la herramienta, F3-12) solo suma si la herramienta es la adecuada para el nodo.
+        public static int AmountPerHit(ResourceNodeData data, ToolType tool, int tier, int bonusPerHit = 0)
         {
             if (data == null)
             {
                 return 0;
             }
             var proper = tool != ToolType.None && tool == data.RequiredTool && tier >= data.MinToolTier;
-            return proper ? data.AmountPerHit : data.BareHandAmountPerHit;
+            return proper ? data.AmountPerHit + Mathf.Max(0, bonusPerHit) : data.BareHandAmountPerHit;
         }
 
         // Nadando solo se golpean restos flotantes y plantas de fibra (algas, F3-11), salvo que la config lo permita.

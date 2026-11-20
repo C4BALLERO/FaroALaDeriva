@@ -169,6 +169,22 @@ namespace FaroALaDeriva.UI
             }
         }
 
+        // Pisos del faro (F3-12): construir un piso. Solo llega al jugador que lo intentó.
+        public static string FloorBuild(UiTexts t, FloorBuildNotice notice, out NoticeKind kind)
+        {
+            kind = notice.Success ? NoticeKind.Good : NoticeKind.Bad;
+            switch (notice.Result)
+            {
+                case FloorBuildResult.Built: return UiTexts.Format(t.floorBuiltFormat, notice.Floor, string.Empty);
+                case FloorBuildResult.NoMaterials: return t.floorNoMaterials;
+                case FloorBuildResult.AlreadyBuilt: return t.floorAlreadyBuilt;
+                case FloorBuildResult.NotNext: return t.floorNotNext;
+                case FloorBuildResult.TooFar: return t.floorTooFar;
+                case FloorBuildResult.Soul: return t.floorSoul;
+                default: return t.floorNotReady;
+            }
+        }
+
         // Linterna (F3-08): sin aceite. Solo llega al jugador de la linterna.
         public static string LightWeapon(UiTexts t, LightWeaponNotice notice, out NoticeKind kind)
         {

@@ -65,9 +65,9 @@ Cada pulso llama a `EnemyBrain.Stun(lingerSeconds + pulseInterval)`. `Stun` no a
 ## Item y receta
 
 - **Item 152 "Linterna"** (`Assets/_Game/Data/Items/Linterna.asset`), categoría Weapon, pila 1, color latón `#8F7650` (el amarillo queda para la luz). Ver [[Items]].
-- **Receta 52** en la mesa de trabajo del piso 1, zona 1: **3 Madera + 3 Metal**. Ver [[Crafteo]].
+- **Receta 52** en la mesa de trabajo del piso 1, zona 1: **4 Madera + 3 Fibra + 2 Aceite de Luz** (F3-12). Ver [[Crafteo]].
+  - Antes pedía 3 Madera + 3 Metal. Desde la decisión [[Metal solo en la Zona 2]] usa solo recursos de la Zona 1: se puede fabricar jugando (Madera de árboles y restos, Fibra de plantas y algas, Aceite de Luz de las Chispas).
   - Sin Cristal: el Cristal es de la Zona 3 y la linterna tiene que llegar en la Zona 1.
-  - **El Metal aún no tiene nodo** (naufragios y ruinas, @mundo). Hasta entonces la linterna solo se consigue con depuración (`GiveFlashlight` o `CombatConfig.giveTestFlashlight`).
 
 ## Flujo en red
 
@@ -150,7 +150,6 @@ Con `script eval` (`FaroALaDeriva.Combat.CombatDebug.…`):
 - **@personajes:** modelo definitivo de la linterna (mismo prefab `Linterna_Visual` y mismo hijo `Tip`), ajustar `holdPosition`/`holdEuler`, y una pose de brazo extendido mientras está encendida (hoy se usa la pose de reposo).
 - **@audio:** chasquido al encender y apagar (`OnLitChanged`), zumbido mientras está encendida y sonido de eco aturdido.
 - **@ui:** icono de la linterna y barra de carga (`ChargeFraction`) en la barra rápida.
-- **@mundo:** nodo de Metal (naufragios, ruinas). Sin él la receta no se puede hacer jugando.
 - **Apuntar sin moverse:** el cono sigue el frente del cuerpo, igual que el remo. Girar el cuerpo hacia la cámara mientras está encendida tocaría `PlayerMovement` (predicción): queda para pulir el combate.
 - **Sin oclusión:** el cono no mira paredes ni la torre, igual que el haz y los golpes.
 - **Jefes:** el aturdido vale para cualquier eco. Los jefes necesitarán resistencia o inmunidad (@ia).
