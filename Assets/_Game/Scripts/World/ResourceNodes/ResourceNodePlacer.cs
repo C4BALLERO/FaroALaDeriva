@@ -14,6 +14,7 @@ namespace FaroALaDeriva.World.ResourceNodes
         public int Trees;
         public int Rocks;
         public int Debris;
+        public int Plants;
         public string Summary;
     }
 
@@ -52,6 +53,15 @@ namespace FaroALaDeriva.World.ResourceNodes
             {
                 if (island == null)
                 {
+                    continue;
+                }
+                // Isla fija (F3-11): sus nodos ya están colocados en el prefab; solo se les da NodeId en su orden
+                var fixedIsland = island.GetComponent<FixedIsland>();
+                if (fixedIsland != null)
+                {
+                    var fixedHere = RegisterFixedNodes(fixedIsland, island, result, hash, log);
+                    result.IslandNodes += fixedHere;
+                    log.Append($" [{island.Index}]{fixedHere}f");
                     continue;
                 }
                 Markers.Clear();
@@ -152,8 +162,63 @@ namespace FaroALaDeriva.World.ResourceNodes
 
             result.Hash = hash.Value;
             result.Summary = $"{result.Nodes.Count} nodos: {result.Trees} árboles, {result.Rocks} rocas, " +
-                             $"{result.Debris} restos; por isla{log}";
+                             $"{result.Plants} plantas de fibra, {result.Debris} restos; por isla{log}";
             return result;
+        }
+
+        // Nodos de una isla fija: los del prefab, en el orden de FixedIsland.ResourceNodes (variante 0, sin giro ni
+        // escala aleatorios). SlotIndex = posición en esa lista.
+        private static int RegisterFixedNodes(FixedIsland fixedIsland, ProceduralIsland island,
+            ResourceNodePlacement result, Fnv64 hash, StringBuilder log)
+        {
+            var placed = 0;
+            var nodes = fixedIsland.ResourceNodes;
+            for (var k = 0; k < nodes.Count; k++)
+            {
+                var node = nodes[k];
+                if (node == null)
+                {
+                    continue;
+                }
+                if (result.Nodes.Count >= ResourceNodeRegistry.MaxNodes)
+                {
+                    log.Append(" (límite de nodos)");
+                    break;
+                }
+                node.Initialize(result.Nodes.Count, island.Index, k);
+                // El hash antes de SetRest: el balanceo de las algas cambia el giro según la hora del agua
+                AddToHash(hash, node, 0, node.transform.eulerAngles.y, node.transform.lossyScale.y);
+                var motion = node.GetComponent<FloatingDebrisMotion>();
+                if (motion != null)
+                {
+                    motion.SetRest(node.NodeId * 0.37f);
+                }
+                result.Nodes.Add(node);
+                placed++;
+                switch (node.NodeType)
+                {
+                    case ResourceNodeType.Tree: result.Trees++; break;
+                    case ResourceNodeType.Rock: result.Rocks++; break;
+                    case ResourceNodeType.Plant: result.Plants++; break;
+                    default: result.Debris++; break;
+                }
+            }
+            return placed;
+        }
+
+        // Radio máximo de la orilla de una isla (las fijas lo dan; las procedurales, radio medio + irregularidad).
+        private static float MaxShore(ProceduralIsland island, float irregularity)
+        {
+            return island.TryGetComponent<FixedIsland>(out var fixedIsland)
+                ? fixedIsland.MaxShoreRadius
+                : island.Radius * (1f + irregularity);
+        }
+
+        private static float MinShore(ProceduralIsland island, float irregularity)
+        {
+            return island.TryGetComponent<FixedIsland>(out var fixedIsland)
+                ? fixedIsland.MinShoreRadius
+                : island.Radius * (1f - irregularity);
         }
 
         // Rechazo en un anillo alrededor del faro: lejos de las orillas y de otros restos, y alcanzable nadando.
@@ -180,12 +245,12 @@ namespace FaroALaDeriva.World.ResourceNodes
                     if (island == null) continue;
                     var center = new Vector2(island.transform.position.x, island.transform.position.z);
                     var gap = Vector2.Distance(point, center);
-                    if (gap < island.Radius * (1f + irregularity) + layout.debrisShoreClearance)
+                    if (gap < MaxShore(island, irregularity) + layout.debrisShoreClearance)
                     {
                         ok = false;
                         break;
                     }
-                    swim = Mathf.Min(swim, gap - island.Radius * (1f - irregularity));
+                    swim = Mathf.Min(swim, gap - MinShore(island, irregularity));
                 }
                 if (!ok)
                 {

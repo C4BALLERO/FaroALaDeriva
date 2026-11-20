@@ -6,6 +6,7 @@ using FaroALaDeriva.Gathering;
 using FaroALaDeriva.Inventory;
 using FaroALaDeriva.Lighthouse;
 using FaroALaDeriva.Storage;
+using FaroALaDeriva.World.Chests;
 using FaroALaDeriva.World.ResourceNodes;
 
 namespace FaroALaDeriva.UI
@@ -177,6 +178,31 @@ namespace FaroALaDeriva.UI
                 case LightWeaponNotice.NoOil: return t.flashlightNoOil;
                 case LightWeaponNotice.RanOut: return t.flashlightRanOut;
                 default: return null;
+            }
+        }
+
+        // Cofre de isla (F3-11): lo que entró en el inventario en un solo aviso. Solo llega al jugador que pulsó E.
+        public static string IslandChest(UiTexts t, IslandChestNotice notice, PlayerInventory inventory, out NoticeKind kind)
+        {
+            kind = notice.Success ? NoticeKind.Good : NoticeKind.Bad;
+            switch (notice.Result)
+            {
+                case IslandChestResult.Taken:
+                case IslandChestResult.Partial:
+                    var items = new System.Text.StringBuilder();
+                    for (var i = 0; i < notice.ItemIds.Length; i++)
+                    {
+                        if (notice.Given[i] <= 0) continue;
+                        if (items.Length > 0) items.Append(t.islandChestItemSeparator);
+                        items.Append(UiTexts.Format(t.islandChestItemFormat, notice.Given[i], ItemName(inventory, notice.ItemIds[i])));
+                    }
+                    var text = UiTexts.Format(t.islandChestLootFormat, items.ToString());
+                    return notice.Result == IslandChestResult.Partial ? text + t.islandChestLeftoverSuffix : text;
+                case IslandChestResult.Full: return t.islandChestFull;
+                case IslandChestResult.Empty: return t.islandChestEmpty;
+                case IslandChestResult.TooFar: return t.islandChestTooFar;
+                case IslandChestResult.Soul: return t.islandChestSoul;
+                default: return t.islandChestNotReady;
             }
         }
 

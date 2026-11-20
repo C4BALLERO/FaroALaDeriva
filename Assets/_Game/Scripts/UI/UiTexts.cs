@@ -184,6 +184,20 @@ namespace FaroALaDeriva.UI
         public string boatSoul = "Un Alma no puede construir";
         public string boatNotReady = "El amarre no responde";
 
+        [Header("Avisos: cofres de isla (F3-11)")]
+        [Tooltip("{0} = lista de lo que entró (islandChestItemFormat separados por islandChestItemSeparator).")]
+        public string islandChestLootFormat = "Cofre: {0}";
+        [Tooltip("{0} = unidades, {1} = item.")]
+        public string islandChestItemFormat = "+{0} {1}";
+        public string islandChestItemSeparator = ", ";
+        [Tooltip("Se añade si parte del botín no cupo y sigue en el cofre.")]
+        public string islandChestLeftoverSuffix = " · el resto sigue en el cofre";
+        public string islandChestFull = "Inventario lleno: el botín sigue en el cofre";
+        public string islandChestEmpty = "El cofre está vacío";
+        public string islandChestTooFar = "Estás demasiado lejos del cofre";
+        public string islandChestSoul = "Un Alma no puede abrir cofres";
+        public string islandChestNotReady = "El cofre no responde";
+
         // string.Format que no rompe la UI si alguien escribe mal un formato en el Inspector.
         public static string Format(string format, params object[] args)
         {

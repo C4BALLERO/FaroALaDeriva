@@ -60,10 +60,11 @@ namespace FaroALaDeriva.Gathering
             return proper ? data.AmountPerHit : data.BareHandAmountPerHit;
         }
 
-        // Nadando solo se golpean restos flotantes, salvo que la config lo permita.
+        // Nadando solo se golpean restos flotantes y plantas de fibra (algas, F3-11), salvo que la config lo permita.
         public static bool CanReachWhileSwimming(ResourceNodeView node, GatheringConfig config)
         {
-            return node.NodeType == ResourceNodeType.FloatingDebris || (config != null && config.landNodesWhileSwimming);
+            return node.NodeType == ResourceNodeType.FloatingDebris || node.NodeType == ResourceNodeType.Plant
+                   || (config != null && config.landNodesWhileSwimming);
         }
     }
 }

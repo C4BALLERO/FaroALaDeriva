@@ -11,6 +11,9 @@ tags: [faro, mundo, islas, procedural, red]
 
 Versión mínima del generador de islas de la tarea F4-01, adelantada por [[Adelantar islas y enemigos]]. Alrededor del faro aparecen de 4 a 6 islas de la Zona 1 (Aguas Tranquilas) a las que se llega nadando. Cada isla trae marcadores vacíos para recursos, cofres y aparición de enemigos. Mundo y reglas de red en el [[GDD]]; colores y presupuesto en [[style]]; agua en [[Mar]].
 
+> [!info] Islas fijas (F3-11)
+> Desde F3-11 el generador instancia primero las dos islas especiales fijas de la Zona 1 (índices 0 y 1) en sitios reservados de `IslandGenConfig.fixedIslands`, y las procedurales las esquivan (7 m entre orillas) y pueden usarlas para el alcance a nado. Sin islas fijas en la config, el resultado es el mismo que antes. Ver [[Islas fijas de la Zona 1]].
+
 ![[islas-procedurales.png]]
 
 *Semilla 45: el faro y 6 islas, vistos desde 30 m de altura (captura en edición).*
@@ -91,6 +94,6 @@ Como todas las instancias generan lo mismo, el host puede nombrar un marcador po
 - LOD y culling de islas lejanas cuando haya más islas o estén más lejos.
 - Arte definitivo: sustituir las piezas por las de un pack low-poly (variantes de prefab) si se compra uno.
 - Si el faro deriva (fases futuras), las islas tendrán que ir por zonas o regenerarse alrededor del ancla.
-- Cofres sobre los marcadores `Chest` y recolección en red sobre los nodos (F2-06). Los nodos de recurso ya se colocan: ver [[Nodos de recursos]].
+- Cofres sobre los marcadores `Chest` de las procedurales. Las islas fijas ya tienen cofres de botín (`IslandChest`, ver [[Islas fijas de la Zona 1]]): bastaría ponerlos sobre estos marcadores. Los nodos de recurso ya se colocan y se recolectan en red: ver [[Nodos de recursos]].
 
-← [[00 Inicio]] · [[GDD]] · [[style]] · [[Mar]]
+← [[00 Inicio]] · [[GDD]] · [[style]] · [[Mar]] · [[Islas fijas de la Zona 1]]

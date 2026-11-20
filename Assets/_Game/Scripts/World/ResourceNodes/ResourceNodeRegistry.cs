@@ -9,8 +9,9 @@ namespace FaroALaDeriva.World.ResourceNodes
     // este registro para encontrar el nodo de cada índice y para buscar el nodo más cercano a un jugador.
     public static class ResourceNodeRegistry
     {
-        // Capacidad para el array [Networked] de F2-06. Peor caso actual: 6 islas x 6 + 8 restos = 44.
-        public const int MaxNodes = 64;
+        // Capacidad para el array [Networked] de F2-06. Peor caso actual: 6 islas x 6 + 8 restos = 44, más los nodos
+        // de las islas fijas (F3-11: 17), que van primero. 96 deja margen para la Zona 2.
+        public const int MaxNodes = 96;
 
         private static readonly List<ResourceNodeView> Slots = new List<ResourceNodeView>();
 

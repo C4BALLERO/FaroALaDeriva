@@ -81,6 +81,11 @@ namespace FaroALaDeriva.World.Islands
         [Min(0f)] public float chestAlwaysRadius = 6f;
         public Vector2Int enemySpawnsPerIsland = new Vector2Int(2, 4);
 
+        [Header("Islas especiales fijas (F3-11)")]
+        [Tooltip("Islas fijas de la zona: se instancian siempre en el mismo sitio (índices 0..N-1) y las procedurales " +
+                 "las esquivan (separación minShoreGap) y pueden usarlas para el alcance a nado.")]
+        public FixedIslandSlot[] fixedIslands = new FixedIslandSlot[0];
+
         [Header("Materiales (Simple Lit, colores planos de style.md)")]
         public Material sand;
         public Material vegetation;
@@ -91,5 +96,15 @@ namespace FaroALaDeriva.World.Islands
         [Header("Solo editor (pruebas de red)")]
         [Tooltip("Escribe en consola la semilla y el hash de las islas generadas (para comparar host y cliente).")]
         public bool logGeneration = true;
+    }
+
+    // Sitio fijo de una isla especial: centro en el plano XZ de mundo (faro en el origen) y giro.
+    [System.Serializable]
+    public struct FixedIslandSlot
+    {
+        public FixedIsland prefab;
+        public Vector2 position;
+        [Tooltip("Giro en Y (grados).")]
+        public float yaw;
     }
 }

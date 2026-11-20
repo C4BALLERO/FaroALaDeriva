@@ -5,6 +5,7 @@ namespace FaroALaDeriva.World.ResourceNodes
     {
         Tree = 0,          // árbol de isla: madera
         Rock = 1,          // roca de isla: piedra
-        FloatingDebris = 2 // restos flotantes en el mar: madera
+        FloatingDebris = 2, // restos flotantes en el mar: madera
+        Plant = 3           // planta de fibra en tierra o alga en el agua: fibra (F3-11)
     }
 }

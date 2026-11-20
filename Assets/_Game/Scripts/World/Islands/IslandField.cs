@@ -121,6 +121,11 @@ namespace FaroALaDeriva.World.Islands
                 if (piece.TryGetComponent<MeshFilter>(out var filter) && filter.sharedMesh != null) meshes.Add(filter.sharedMesh);
                 if (piece.TryGetComponent<MeshCollider>(out var collider) && collider.sharedMesh != null) meshes.Add(collider.sharedMesh);
             }
+            // Islas fijas (F3-11): sus mallas son assets del prefab; solo se borra la combinada del static batching
+            foreach (var fixedIsland in _root.GetComponentsInChildren<FixedIsland>(true))
+            {
+                meshes.RemoveWhere(fixedIsland.IsSourceMesh);
+            }
             Destroy(_root.gameObject);
             foreach (var mesh in meshes)
             {

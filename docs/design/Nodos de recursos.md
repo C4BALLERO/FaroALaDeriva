@@ -22,11 +22,15 @@ Cada tipo es un `ResourceNodeData` en `Assets/_Game/Data/ResourceNodes/`.
 | Árbol (`Nodo_Arbol`) | Madera | 2 | 3 | 6 | Hacha (nivel 1) | 1 por golpe | 240 s | 2,5 m |
 | Roca (`Nodo_Roca`) | Piedra | 2 | 4 | 8 | Pico (nivel 1) | No | 300 s | 2,5 m |
 | Restos flotantes (`Nodo_RestosFlotantes`) | Madera | 2 | 2 | 4 | Red (nivel 1) | 1 por golpe | 180 s | 2,5 m |
+| Planta de fibra (`Nodo_Fibra`, F3-11) | Fibra | 2 | 3 | 6 | Red (nivel 1) | 1 por golpe | 240 s | 2,5 m |
 
 - **Herramienta:** `ToolType` (`None`, `Axe`, `Pickaxe`, `Net`) y el nivel mínimo (1 madera, 2 metal, 3 cristal) son datos del nodo. Las herramientas están en [[#Herramientas (F2-07)]].
 - **A mano:** es una propuesta para el arranque de la partida, porque hace falta madera para fabricar la primera hacha. Sin herramienta, el árbol y los restos dan 1 por golpe y la roca no da nada. F2-06 y F2-07 pueden cambiarlo en el asset.
 - **Regeneración:** el día dura 480 s, así que un nodo agotado vuelve en la mitad de un día o menos.
 - **Alcance:** es la distancia del jugador al punto de golpe (`PuntoGolpe`), medida en reposo.
+
+> [!info] Fibra (F3-11)
+> Nuevo tipo `ResourceNodeType.Plant` con dos prefabs: `Nodo_Fibra_Planta` (pita en tierra, puntas y hebras beige; al agotarse quedan tallos cortados) y `Nodo_Fibra_Alga` (alga flotante con `FloatingDebrisMotion`; desaparece al agotarse). Con la red de pesca da 2 por golpe; a mano o con otra herramienta, 1. Las plantas se golpean también **nadando** (`GatherRules.CanReachWhileSwimming`), así las algas se recogen en el agua. Por ahora solo están en las [[Islas fijas de la Zona 1]]; las procedurales no tienen plantas en el `ResourceNodeLayout`. Los nodos de las islas fijas vienen colocados en su prefab y toman los primeros `NodeId`; `ResourceNodeRegistry.MaxNodes` sube de 64 a 96.
 
 ## Prefabs
 
@@ -315,11 +319,11 @@ Las cantidades son del nodo (`ResourceNodeData`), no de la herramienta: la herra
 
 ## Pendiente
 
-- **Fibra:** plantas y algas (GDD §2) no entran en esta tarea. Se añaden con otro `ResourceNodeData` y otro prefab en el layout.
+- **Fibra en las islas procedurales:** el nodo existe desde F3-11 (ver arriba), pero solo en las [[Islas fijas de la Zona 1]]. Para las procedurales bastaría añadir los prefabs de planta al `ResourceNodeLayout`.
 - **Arte definitivo:** sustituir los placeholders por modelos de un pack (F0-07) como variantes de prefab.
 - **Zonas 2 y 3:** chatarra de metal en naufragios y cristal.
 - **Herramientas de metal y cristal (F3-12):** ver [[#Niveles]]. Falta decidir qué mejoran además de abrir nodos nuevos (más cantidad o golpes más rápidos).
 - **Medusas luminosas con la red** ([[GDD]] §2): cuando existan.
 - **Modelos definitivos** de hacha, pico y red (@personajes).
 
-← [[00 Inicio]] · [[GDD]] · [[Items]] · [[Islas procedurales]] · [[style]]
+← [[00 Inicio]] · [[GDD]] · [[Items]] · [[Islas procedurales]] · [[Islas fijas de la Zona 1]] · [[style]]

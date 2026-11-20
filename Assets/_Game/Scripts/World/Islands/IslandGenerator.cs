@@ -36,6 +36,9 @@ namespace FaroALaDeriva.World.Islands
         {
             public Vector2 Center;
             public float Radius;
+            // Orilla mínima y máxima desde el centro (procedurales: Radius ± irregularidad; fijas: las de su prefab).
+            public float MinShore;
+            public float MaxShore;
         }
 
         // Forma de una isla: radio por ángulo (armónicos) y perfil de alturas.
@@ -100,12 +103,40 @@ namespace FaroALaDeriva.World.Islands
                 return result;
             }
 
+            // Islas fijas (F3-11): siempre las mismas, en su sitio, con los primeros índices. No gastan aleatorios.
+            var fixedPlacements = new List<Placement>();
+            if (config.fixedIslands != null)
+            {
+                foreach (var slot in config.fixedIslands)
+                {
+                    if (slot.prefab == null)
+                    {
+                        continue;
+                    }
+                    var index = result.Islands.Count;
+                    var island = BuildFixedIsland(index, slot, parent, hash, ref result.Triangles, combineStatic);
+                    result.Islands.Add(island);
+                    var fixedIsland = island.GetComponent<FixedIsland>();
+                    fixedPlacements.Add(new Placement
+                    {
+                        Center = slot.position,
+                        Radius = fixedIsland.WaterlineRadius,
+                        MinShore = fixedIsland.MinShoreRadius,
+                        MaxShore = fixedIsland.MaxShoreRadius
+                    });
+                    summary.Append($" [{index}] fija {fixedIsland.IslandId} c=({slot.position.x:F1},{slot.position.y:F1})");
+                }
+            }
+            var fixedCount = result.Islands.Count;
+
             var rng = new IslandRandom(seed);
-            var placements = PlanPlacements(config, rng, summary);
+            var placements = PlanPlacements(config, rng, summary, fixedPlacements);
             for (var i = 0; i < placements.Count; i++)
             {
+                // El stream de cada procedural depende de su orden entre las procedurales (no del índice global)
                 var islandRng = rng.Fork(i);
-                var island = BuildIsland(i, placements[i], config, islandRng, parent, hash, ref result.Triangles);
+                var index = fixedCount + i;
+                var island = BuildIsland(index, placements[i], config, islandRng, parent, hash, ref result.Triangles);
                 result.Islands.Add(island);
                 foreach (var filter in island.GetComponentsInChildren<MeshFilter>())
                 {
@@ -115,18 +146,67 @@ namespace FaroALaDeriva.World.Islands
                 {
                     StaticBatchingUtility.Combine(island.gameObject);
                 }
-                summary.Append($" [{i}] c=({placements[i].Center.x:F1},{placements[i].Center.y:F1}) r={placements[i].Radius:F1}");
+                summary.Append($" [{index}] c=({placements[i].Center.x:F1},{placements[i].Center.y:F1}) r={placements[i].Radius:F1}");
             }
             result.Hash = hash.Value;
-            result.Summary = $"{placements.Count} islas, {result.Triangles} tris:" + summary;
+            result.Summary = $"{result.Islands.Count} islas ({fixedCount} fijas), {result.Triangles} tris:" + summary;
             return result;
+        }
+
+        // ---------- Islas fijas (F3-11) ----------
+
+        // Instancia el prefab de la isla fija en su sitio. Sus mallas son assets (no van a result.Meshes) y solo
+        // se combinan las piezas (IslandPiece): nodos de recurso y cofres se animan en local y no pueden ser estáticos.
+        private static ProceduralIsland BuildFixedIsland(int index, FixedIslandSlot slot, Transform parent, Fnv64 hash,
+            ref int triangles, bool combineStatic)
+        {
+            var fixedIsland = Object.Instantiate(slot.prefab, parent, false);
+            var root = fixedIsland.gameObject;
+            root.name = $"Isla_{index:00}_{fixedIsland.IslandId}";
+            root.transform.localPosition = new Vector3(slot.position.x, 0f, slot.position.y);
+            root.transform.localRotation = Quaternion.Euler(0f, slot.yaw, 0f);
+            var island = root.GetComponent<ProceduralIsland>();
+            island.Setup(index, fixedIsland.WaterlineRadius, fixedIsland.HillHeight);
+            island.RebindMarkers();
+            fixedIsland.CaptureSourceMeshes();
+
+            hash.Add(fixedIsland.IslandId);
+            hash.Add(root.transform.position);
+            hash.Add(slot.yaw);
+            var pieces = new List<GameObject>();
+            foreach (var piece in root.GetComponentsInChildren<IslandPiece>(true))
+            {
+                pieces.Add(piece.gameObject);
+                if (piece.TryGetComponent<MeshFilter>(out var filter) && filter.sharedMesh != null)
+                {
+                    triangles += CountTriangles(filter.sharedMesh);
+                    hash.Add((int)piece.Kind);
+                    hash.Add(piece.transform.position);
+                    hash.Add(filter.sharedMesh.vertexCount);
+                }
+            }
+            foreach (var marker in island.Markers)
+            {
+                if (marker == null) continue;
+                hash.Add((int)marker.Type);
+                hash.Add(marker.transform.position);
+            }
+            if (combineStatic && pieces.Count > 0)
+            {
+                StaticBatchingUtility.Combine(pieces.ToArray(), root);
+            }
+            return island;
         }
 
         // ---------- Colocación ----------
 
-        private static List<Placement> PlanPlacements(IslandGenConfig config, IslandRandom rng, StringBuilder log)
+        // fixedPlacements: islas fijas ya colocadas. Cuentan para la separación y para el alcance a nado, pero no
+        // para el número de islas procedurales ni se devuelven.
+        private static List<Placement> PlanPlacements(IslandGenConfig config, IslandRandom rng, StringBuilder log,
+            List<Placement> fixedPlacements)
         {
             var placements = new List<Placement>();
+            var blockers = new List<Placement>(fixedPlacements);
             var minCount = Mathf.Min(config.minIslands, config.maxIslands);
             var target = rng.Range(minCount, Mathf.Max(config.minIslands, config.maxIslands) + 1);
             var beachRun = BeachRun(config);
@@ -158,15 +238,15 @@ namespace FaroALaDeriva.World.Islands
                     var overlaps = false;
                     var reachable = SwimPath(config.rampExit, center, config.lighthouseSwimAroundRadius) - minRadius
                                     <= config.maxSwimDistance;
-                    foreach (var other in placements)
+                    foreach (var other in blockers)
                     {
                         var gap = Vector2.Distance(center, other.Center);
-                        if (gap < maxRadius + other.Radius * (1f + irregularity) + config.minShoreGap)
+                        if (gap < maxRadius + other.MaxShore + config.minShoreGap)
                         {
                             overlaps = true;
                             break;
                         }
-                        if (gap - minRadius - other.Radius * (1f - irregularity) <= config.maxSwimDistance)
+                        if (gap - minRadius - other.MinShore <= config.maxSwimDistance)
                         {
                             reachable = true; // se llega nadando desde otra isla (se recupera estamina en tierra)
                         }
@@ -175,7 +255,9 @@ namespace FaroALaDeriva.World.Islands
                     {
                         continue;
                     }
-                    placements.Add(new Placement { Center = center, Radius = radius });
+                    var placement = new Placement { Center = center, Radius = radius, MinShore = minRadius, MaxShore = maxRadius };
+                    placements.Add(placement);
+                    blockers.Add(placement);
                     placed = true;
                 }
                 if (!placed)
@@ -532,6 +614,15 @@ namespace FaroALaDeriva.World.Islands
             public void Add(float value)
             {
                 Add(Mathf.RoundToInt(value * 1000f));
+            }
+
+            // Texto (ids de islas fijas): carácter a carácter, igual en cualquier plataforma.
+            public void Add(string value)
+            {
+                foreach (var c in value ?? string.Empty)
+                {
+                    Add((int)c);
+                }
             }
 
             public void Add(Vector3 value)

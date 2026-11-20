@@ -11,6 +11,7 @@ using FaroALaDeriva.Lighthouse;
 using FaroALaDeriva.Inventory;
 using FaroALaDeriva.Player;
 using FaroALaDeriva.Storage;
+using FaroALaDeriva.World.Chests;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -257,6 +258,7 @@ namespace FaroALaDeriva.UI
             NightRetry.OnNightRetried += HandleNightRetried;
             OilLamp.OnLocalLoadResult += HandleLampResult;
             BoatDock.OnLocalBuildResult += HandleBoatBuildResult;
+            IslandChestNetState.OnLocalChestResult += HandleIslandChestResult;
             _root.RemoveFromClassList("hud-hidden");
             SetMode(WindowMode.None);
             // Si ya había algo abierto al engancharse (p. ej. tras recompilar), se refleja.
@@ -320,6 +322,7 @@ namespace FaroALaDeriva.UI
             NightRetry.OnNightRetried -= HandleNightRetried;
             OilLamp.OnLocalLoadResult -= HandleLampResult;
             BoatDock.OnLocalBuildResult -= HandleBoatBuildResult;
+            IslandChestNetState.OnLocalChestResult -= HandleIslandChestResult;
             _vitals.Unbind();
             _hotbar.Unbind();
             _prompt.Unbind();
@@ -650,6 +653,13 @@ namespace FaroALaDeriva.UI
         private void HandleBoatBuildResult(BoatBuildNotice notice)
         {
             var text = HudMessages.BoatBuild(texts, notice, out var kind);
+            _notices.Push(text, kind);
+        }
+
+        // Cofre de isla (F3-11): botín recibido, solo en la instancia del jugador que lo abrió.
+        private void HandleIslandChestResult(IslandChestNotice notice)
+        {
+            var text = HudMessages.IslandChest(texts, notice, _inventory, out var kind);
             _notices.Push(text, kind);
         }
 

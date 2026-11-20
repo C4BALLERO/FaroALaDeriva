@@ -7,7 +7,9 @@ namespace FaroALaDeriva.World.Islands
         Base,  // terreno: playa de arena + cima de vegetación
         Rock,
         Palm,
-        Bush
+        Bush,
+        Coral, // coral del arrecife (F3-11)
+        Prop   // decoración de isla fija: campamento, restos (F3-11)
     }
 
     // Pieza de layout de una isla procedural (base, roca, palmera, arbusto). Solo identifica la pieza:

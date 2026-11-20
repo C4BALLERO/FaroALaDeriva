@@ -32,6 +32,27 @@ namespace FaroALaDeriva.World.Islands
             markers.Add(marker);
         }
 
+        // Islas fijas (F3-11): los marcadores vienen del prefab; al instanciarla se les pone el índice de la isla
+        // y se renumeran en su orden de la lista.
+        public void RebindMarkers()
+        {
+            for (var i = 0; i < markers.Count; i++)
+            {
+                if (markers[i] != null)
+                {
+                    markers[i].Setup(markers[i].Type, index, i);
+                }
+            }
+        }
+
+#if UNITY_EDITOR
+        // Solo para el builder de islas fijas.
+        public void EditorSetMarkers(List<IslandMarker> list)
+        {
+            markers = list;
+        }
+#endif
+
         // Marcadores de un tipo, en orden de generación.
         public void GetMarkers(IslandMarkerType type, List<IslandMarker> results)
         {
