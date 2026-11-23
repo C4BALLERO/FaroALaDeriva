@@ -32,6 +32,8 @@ namespace FaroALaDeriva.Enemies
         // la interpolan y la colocan sobre la plataforma tal como se dibuja: pegado sin tirones (EnemyVisual).
         [Networked] public Vector3 PlatformLocalPosition { get; private set; }
         [Networked] public Quaternion PlatformLocalRotation { get; private set; }
+        // Vida máxima de esta aparición (EnemyData.maxHealth × EnemyBehaviour.MaxHealthScale: jefes según jugadores).
+        [Networked] public float HealthMax { get; private set; }
 
         // Fin del estado actual (espera en Idle, ataque, aturdido, muerte).
         [Networked] private TickTimer StateTimer { get; set; }
@@ -42,7 +44,7 @@ namespace FaroALaDeriva.Enemies
         public EnemyData Data => data;
         public bool IsDead => State == EnemyState.Dead;
         public bool IsStunned => State == EnemyState.Stunned;
-        public float MaxHealth => data != null ? data.maxHealth : 1f;
+        public float MaxHealth => HealthMax > 0f ? HealthMax : data != null ? data.maxHealth : 1f;
         public float NormalizedHealth => Health / MaxHealth;
         public EnemyBehaviour Behaviour => _behaviour;
         // El comportamiento propio mueve al eco (sin NavMesh): ver EnemyBehaviour.OwnsMovement.
@@ -100,7 +102,9 @@ namespace FaroALaDeriva.Enemies
             name = $"{data.name.Replace("_Data", string.Empty)}_{Object.Id.Raw}";
             if (HasStateAuthority)
             {
-                Health = data.maxHealth;
+                var scale = _behaviour != null ? Mathf.Max(0.01f, _behaviour.MaxHealthScale(this)) : 1f;
+                HealthMax = data.maxHealth * scale;
+                Health = HealthMax;
                 LootDropped = 0;
                 PlatformId = default;
                 PlatformLocalPosition = default;
@@ -133,11 +137,20 @@ namespace FaroALaDeriva.Enemies
             {
                 return false;
             }
+            if (_behaviour != null)
+            {
+                amount = _behaviour.ModifyDamage(this, amount, source);
+                if (!(amount > 0f)) return false;
+            }
             Health = Mathf.Max(0f, Health - amount);
-            HitCount++;
+            // Los golpes pequeños (pulsos del haz en un jefe) no animan Hit ni destello (EnemyData.hitReactMinDamage)
+            if (amount >= data.hitReactMinDamage || Health <= 0f)
+            {
+                HitCount++;
+            }
             if (EnemyDebug.LogStates)
             {
-                Debug.Log($"[Enemy] {name} recibe {amount:F1} de {source}: vida {Health:F1}/{data.maxHealth:F0}.");
+                Debug.Log($"[Enemy] {name} recibe {amount:F1} de {source}: vida {Health:F1}/{MaxHealth:F0}.");
             }
             if (Health <= 0f)
             {
@@ -169,6 +182,12 @@ namespace FaroALaDeriva.Enemies
                 return false;
             }
             if (seconds <= 0f) seconds = data.stunDuration;
+            // Resistencia al aturdido (EnemyData.stunDurationScale; 0 = inmune, p. ej. los jefes)
+            seconds *= data.stunDurationScale;
+            if (seconds <= 0.01f)
+            {
+                return false;
+            }
             if (State == EnemyState.Stunned)
             {
                 var remaining = StateTimer.RemainingTime(Runner) ?? 0f;
@@ -594,8 +613,20 @@ namespace FaroALaDeriva.Enemies
             if (_behaviour != null)
             {
                 _behaviour.OnBrainReset(this);
+                if (_behaviour.OnDied(this, source)) return; // botín propio (jefes)
             }
             GiveLoot(source);
+        }
+
+        // Zona de daño más cercana a 'from' (armas, linterna). Por defecto, la esfera del cuerpo.
+        public void GetHurtSphere(Vector3 from, out Vector3 center, out float radius)
+        {
+            if (_behaviour != null && _behaviour.TryGetHurtSphere(this, from, out center, out radius))
+            {
+                return;
+            }
+            center = transform.position + Vector3.up * (data != null ? data.bodyCenterHeight : 0.3f);
+            radius = data != null ? data.hurtboxRadius : 0.35f;
         }
 
         // Botín al inventario de quien dio el golpe final. Una sola vez: Die solo ocurre al pasar a Dead y
@@ -612,21 +643,39 @@ namespace FaroALaDeriva.Enemies
             {
                 return;
             }
-            var itemId = data.lootItem.Id;
+            LootDropped = (byte)Mathf.Min(amount, byte.MaxValue);
+            HostGiveItem(receiver, data.lootItem, amount);
+        }
+
+        // Host: mete 'amount' de 'item' en el inventario (lo que no cabe se pierde) y avisa a su dueño. Devuelve lo dado.
+        // También para el botín propio de los jefes (EnemyBehaviour.OnDied).
+        public int HostGiveItem(FaroALaDeriva.Inventory.PlayerInventory receiver, FaroALaDeriva.Items.ItemData item, int amount)
+        {
+            if (!HasStateAuthority || receiver == null || !receiver.IsReady || item == null || amount <= 0)
+            {
+                return 0;
+            }
+            var itemId = item.Id;
             var give = Mathf.Clamp(receiver.SpaceFor(itemId), 0, amount);
             if (give > 0)
             {
                 receiver.TryAdd(itemId, give, out _);
             }
             var lost = amount - give;
-            LootDropped = (byte)Mathf.Min(amount, byte.MaxValue);
             if (EnemyDebug.LogLoot)
             {
-                Debug.Log($"[Enemy][Botín] {name} abatido por {receiver.Object.InputAuthority}: +{give} {data.lootItem.DisplayName}" +
+                Debug.Log($"[Enemy][Botín] {name} -> {receiver.Object.InputAuthority}: +{give} {item.DisplayName}" +
                           $"{(lost > 0 ? $" (perdidos {lost}: inventario lleno)" : string.Empty)} (tick {Runner.Tick.Raw}).");
             }
             RPC_LootReceived(receiver.Object.InputAuthority, itemId, (byte)Mathf.Min(give, byte.MaxValue),
                 (byte)Mathf.Min(lost, byte.MaxValue));
+            return give;
+        }
+
+        // Host: unidades de botín soltadas (para VFX/audio de EnemyVisual). Jefes con botín propio.
+        public void HostSetLootDropped(int amount)
+        {
+            if (HasStateAuthority) LootDropped = (byte)Mathf.Clamp(amount, 0, byte.MaxValue);
         }
 
         // Aviso solo al jugador que recibe el botín (en el host, si es él, se ejecuta en local).

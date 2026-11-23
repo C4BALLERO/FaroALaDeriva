@@ -9,6 +9,8 @@ namespace FaroALaDeriva.Enemies
     // [Networked] de EnemyBrain (comparado en cada Render) y efectos del material de niebla (_HitFlash, _Stunned, _Dissolve).
     // El material se anima con una instancia temporal (de EnemyMaterialPool) solo mientras dura el efecto;
     // nunca con MaterialPropertyBlock (rompe el SRP Batcher). No toca la simulación.
+    // El material base se puede cambiar (SetBaseMaterial: fase 2 de la Medusa Madre, F3-14) sin que los efectos lo
+    // devuelvan al del prefab; al salir del pool se repone el del prefab.
     // Pegado a una plataforma móvil (EnemyBrain.PlatformId, p. ej. el Trepador en el faro): Speed es la velocidad
     // sobre la plataforma (también en vertical, en la pared) y el hijo visual se coloca con la pose local [Networked]
     // (EnemyBrain.PlatformLocalPosition/Rotation, interpolada) sobre la plataforma tal como se dibuja: pegado a la pared
@@ -46,6 +48,10 @@ namespace FaroALaDeriva.Enemies
         private EnemyState _seenState;
         private readonly List<Slot> _slots = new List<Slot>();
         private Material _sourceMaterial;
+        // Material base del prefab (Awake): se repone al salir del pool (SetBaseMaterial lo cambia, p. ej. fase 2 de un jefe)
+        private Material _prefabMaterial;
+        // Brillo extra pedido desde fuera (0-1, p. ej. núcleo del jefe iluminado): se suma al destello
+        private float _extraFlash;
         private Material _instance;
         private Material[] _swap;
         private Vector3 _lastPosition;
@@ -108,6 +114,42 @@ namespace FaroALaDeriva.Enemies
                 if (_sourceMaterial == null && shared.Length > 0) _sourceMaterial = shared[0];
                 _slots.Add(new Slot { Renderer = renderer, Shared = shared });
             }
+            _prefabMaterial = _sourceMaterial;
+        }
+
+        // Material base actual (el que se instancia para destello, aturdido y disolución).
+        public Material BaseMaterial => _sourceMaterial;
+
+        // Cambia el material base de todos los renderers que usan el actual (fase 2 de un jefe, F3-14). Suelta antes la
+        // instancia temporal: los efectos en curso siguen con una instancia del material nuevo y, al acabar, se restaura
+        // el nuevo (no el del prefab). Solo visual, local.
+        public void SetBaseMaterial(Material material)
+        {
+            if (material == null || material == _sourceMaterial)
+            {
+                return;
+            }
+            ReleaseMaterial();
+            var previous = _sourceMaterial;
+            for (var s = 0; s < _slots.Count; s++)
+            {
+                var slot = _slots[s];
+                var shared = (Material[])slot.Shared.Clone();
+                for (var i = 0; i < shared.Length; i++)
+                {
+                    if (shared[i] == previous) shared[i] = material;
+                }
+                slot.Shared = shared;
+                _slots[s] = slot;
+                if (slot.Renderer != null) slot.Renderer.sharedMaterials = shared;
+            }
+            _sourceMaterial = material;
+        }
+
+        // Brillo extra (0-1) que se suma al destello de golpe mientras se mantenga (lo pone otro visual cada frame).
+        public void SetExtraFlash(float amount)
+        {
+            _extraFlash = Mathf.Clamp01(amount);
         }
 
         public override void Spawned()
@@ -127,6 +169,9 @@ namespace FaroALaDeriva.Enemies
             // Si aparece ya pegado (entrar tarde), la corrección entra sin fundido
             if (_brain.PlatformId.IsValid) _platformWeight = 1f;
             ReleaseMaterial();
+            // Del pool: vuelve al material del prefab (un jefe en fase 2 lo cambia otra vez en su Render)
+            _extraFlash = 0f;
+            if (_prefabMaterial != null) SetBaseMaterial(_prefabMaterial);
             if (animator != null)
             {
                 animator.Rebind();
@@ -360,7 +405,8 @@ namespace FaroALaDeriva.Enemies
                 _dissolve = Mathf.Min(1f, _dissolve + dt / Mathf.Max(0.05f, data != null ? data.deathDuration : 0.8f));
             }
 
-            var active = _flash > 0f || _stunned || _dying;
+            var flash = _dying ? _flash : Mathf.Max(_flash, _extraFlash);
+            var active = flash > 0f || _stunned || _dying;
             if (!active)
             {
                 ReleaseMaterial();
@@ -368,7 +414,7 @@ namespace FaroALaDeriva.Enemies
             }
             if (_instance == null) AcquireMaterial();
             if (_instance == null) return;
-            _instance.SetFloat(HitFlashId, _flash);
+            _instance.SetFloat(HitFlashId, flash);
             _instance.SetFloat(StunnedId, _stunned ? 1f : 0f);
             _instance.SetFloat(DissolveId, _dissolve);
         }

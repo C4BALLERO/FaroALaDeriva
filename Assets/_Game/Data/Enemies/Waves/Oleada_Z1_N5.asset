@@ -50,10 +50,10 @@ MonoBehaviour:
       count: 1
   boss:
     enabled: 1
-    prefab: {fileID: 0}
+    prefab: {fileID: 1329899450477180554, guid: 9bb00a5d85865da4d8cd5f2a63ae9e34, type: 3}
     time: 150
     side: 0
-    distance: 0
+    distance: 13.5
   modifier:
     countMultiplier: 1
     timeScale: 1

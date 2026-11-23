@@ -145,6 +145,7 @@ namespace FaroALaDeriva.Enemies.Waves
         {
             // Órdenes de depuración llegadas por MPPM (WaveDebug.SendToClones)
             WaveDebug.PumpMppmCommands();
+            Bosses.BossDebug.PumpMppmCommands();
         }
 #endif
 
@@ -251,7 +252,7 @@ namespace FaroALaDeriva.Enemies.Waves
                     }
                 }
             }
-            // Hueco del jefe (F3-14): sin lógica propia; si hay prefab, sale como un eco más
+            // Hueco del jefe (F3-14): sale como un eco más (su lógica va en su prefab: MedusaMadreBehaviour + BossPhases)
             var boss = _wave.boss;
             if (boss != null && boss.enabled)
             {
@@ -443,6 +444,35 @@ namespace FaroALaDeriva.Enemies.Waves
         }
 
         public bool IsWaveEnemy(NetworkId id) => _waveEnemies.Contains(id);
+
+        // Host: un eco creado fuera de la cola (p. ej. Chispas que invoca un jefe) cuenta como de la oleada: se disuelve
+        // al amanecer o al vaciarla. false si no hay oleada en curso.
+        public bool HostRegisterWaveEnemy(EnemyBrain brain)
+        {
+            if (!HasStateAuthority || brain == null || brain.Object == null || _activeSerial == 0)
+            {
+                return false;
+            }
+            if (!_waveEnemies.Contains(brain.Object.Id)) _waveEnemies.Add(brain.Object.Id);
+            _peakActive = Mathf.Max(_peakActive, EnemyRegistry.Count);
+            return true;
+        }
+
+        // Depuración (host): pone el reloj de la oleada en 'seconds' (solo hacia delante). Devuelve los segundos saltados.
+        public float HostSkipTo(float seconds)
+        {
+            if (!HasStateAuthority || _activeSerial == 0) return 0f;
+            var skip = Mathf.Max(0f, seconds - ElapsedWithSkip);
+            _skipOffset += skip;
+            return skip;
+        }
+
+        // Prefab del jefe de la noche en curso (o de 'night' si se indica). Depuración.
+        public NetworkObject BossPrefabFor(int night)
+        {
+            var data = schedule != null ? schedule.GetForNight(night, out _) : null;
+            return data != null && data.boss != null && data.boss.enabled ? data.boss.prefab : null;
+        }
 
         public float NextPendingTime => _pending.Count > 0 ? _pending[0].Time : -1f;
         public float ElapsedWithSkip

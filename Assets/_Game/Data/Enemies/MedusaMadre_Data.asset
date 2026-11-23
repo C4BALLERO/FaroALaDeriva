@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 737ef799053761b479b4bb3e09b05d32, type: 3}
+  m_Name: MedusaMadre_Data
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Enemies.EnemyData
+  displayName: Medusa Madre
+  visualPrefab: {fileID: 5032244640211659595, guid: b332f453844db0542890292e5a3a7c71, type: 3}
+  maxHealth: 1200
+  bodyRadius: 4.2
+  bodyCenterHeight: 7.5
+  hurtboxRadius: 4.2
+  chaseSpeed: 1.2
+  patrolSpeed: 1.2
+  acceleration: 30
+  turnSpeed: 90
+  repathInterval: 0.25
+  patrolRadius: 4
+  patrolWait: {x: 1, y: 3}
+  detectionRadius: 0
+  loseTargetRadius: 16
+  requireLineOfSight: 0
+  eyeHeight: 0.35
+  senseInterval: 0.2
+  lostSightMemory: 3
+  unreachableGiveUp: 0.75
+  attackRange: 1
+  attackReach: 0.4
+  attackDamage: 25
+  attackImpactTime: 1
+  attackDuration: 2.2
+  attackCooldown: 2.2
+  attackCooldownJitter: 0
+  groupRingRadius: 0.9
+  groupMaxSimultaneousAttackers: 2
+  groupAttackStagger: 0.4
+  separationRadius: 0
+  separationStrength: 0
+  swimSpeed: 2
+  climbSpeed: 1.5
+  swimDepth: 0.3
+  grabDistance: 0.5
+  grabDuration: 0.35
+  wallAttackHeight: 1.8
+  wallProbeHeight: 0.5
+  wallFallbackRadius: 6.5
+  wallSpacingDegrees: 12
+  fallOnStun: 1
+  fallOutwardSpeed: 1.5
+  climbNoticeCooldown: 15
+  deckLeapDuration: 0.75
+  deckLeapApex: 3
+  deckRingApproach: 3
+  hitStaggerDuration: 0
+  stunDuration: 0
+  stunDurationScale: 0
+  hitReactMinDamage: 10
+  deathDuration: 3.2
+  lootItem: {fileID: 0}
+  lootAmount: {x: 1, y: 2}
+  hitFlashDuration: 0.2
+  animatorSpeedDamping: 0.25

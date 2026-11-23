@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43e3a007d2075f544a099f5a9b14d7b0, type: 3}
+  m_Name: MedusaMadre_Ataques
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Enemies.Bosses.MedusaMadreData
+  standDistance: 13.5
+  emergeDepth: 10
+  emergeDuration: 4
+  firstAttackDelay: 2
+  slamOffsetLeft: {x: -2.0512574, y: 1.2, z: 8.759084}
+  slamOffsetRight: {x: 2.0512574, y: 1.2, z: 8.759084}
+  bellOffset: {x: 0, y: 7.5, z: 0}
+  weakPointOffset: {x: 0, y: 5.2, z: 0}
+  summonOffset: {x: 0, y: 3.8, z: 1.2}
+  slamImpactTime: 1
+  slamDuration: 2.2
+  slamRadius: 1.1
+  slamLength: 2
+  tentacleWindow: 1.4
+  tentacleHurtRadius: 1.4
+  summonReleaseTime: 1
+  summonDuration: 2
+  summonPrefab: {fileID: 1227973741935905553, guid: d35c9326ca87c2f4897f867a55727514, type: 3}
+  maxSummonedAlive: 6
+  summonSpread: 1.6
+  rainFlightTime: 1.4
+  rainRadius: 1.4
+  rainPlayerDamage: 15
+  rainDeckRadius: {x: 3.3, y: 5.4}
+  rainHalfArc: 80
+  weakPointRadius: 1.3
+  bellRadius: 4.2
+  coreLitDps: 10
+  corePulseInterval: 0.2
+  phase1:
+    attackGap: {x: 3.5, y: 4.5}
+    driftSpeed: 1.2
+    driftDegrees: {x: 15, y: 35}
+    slamPlayerDamage: 25
+    slamIntegrityPerTentacle: 1
+    doubleSlamChance: 0
+    summonCount: 3
+    summonCooldown: 20
+    rainCount: 0
+    rainCooldown: 12
+  phase2:
+    attackGap: {x: 1.6, y: 2.4}
+    driftSpeed: 1.8
+    driftDegrees: {x: 20, y: 45}
+    slamPlayerDamage: 30
+    slamIntegrityPerTentacle: 1
+    doubleSlamChance: 0.5
+    summonCount: 4
+    summonCooldown: 24
+    rainCount: 6
+    rainCooldown: 11

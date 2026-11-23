@@ -208,8 +208,7 @@ namespace FaroALaDeriva.Combat
                 {
                     continue;
                 }
-                var radius = brain.Data != null ? brain.Data.hurtboxRadius : 0.35f;
-                var center = brain.transform.position + Vector3.up * (brain.Data != null ? brain.Data.bodyCenterHeight : 0.3f);
+                brain.GetHurtSphere(transform.position, out var center, out var radius);
                 if (!InCone(weapon, center, radius))
                 {
                     continue;

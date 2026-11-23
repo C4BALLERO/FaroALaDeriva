@@ -77,6 +77,7 @@ namespace FaroALaDeriva.Combat
             public float Distance;
             public Vector3 Center;
             public Vector3 Direction;
+            public float Radius;
         }
 
         private static readonly List<Candidate> s_candidates = new List<Candidate>(16);
@@ -233,7 +234,7 @@ namespace FaroALaDeriva.Combat
             for (var i = 0; i < count; i++)
             {
                 var c = s_candidates[i];
-                var radius = HurtRadius(c.Brain);
+                var radius = c.Radius;
                 var inBeam = LightBeamQuery.IsInBeam(c.Center);
                 var damage = weapon.damage * (inBeam ? weapon.beamDamageMultiplier : 1f);
                 var point = c.Center - c.Direction * radius;
@@ -287,7 +288,8 @@ namespace FaroALaDeriva.Combat
                 {
                     continue;
                 }
-                var center = brain.transform.position + Vector3.up * (brain.Data != null ? brain.Data.bodyCenterHeight : 0.3f);
+                // Zona de daño más cercana (cuerpo; en los jefes, p. ej. el tentáculo caído sobre la cubierta, F3-14)
+                brain.GetHurtSphere(feet, out var center, out var radius);
                 if (Mathf.Abs(center.y - chestY) > config.verticalReach)
                 {
                     continue;
@@ -295,7 +297,6 @@ namespace FaroALaDeriva.Combat
                 var to = center - feet;
                 to.y = 0f;
                 var distance = to.magnitude;
-                var radius = HurtRadius(brain);
                 if (distance - radius > range)
                 {
                     continue;
@@ -311,7 +312,7 @@ namespace FaroALaDeriva.Combat
                         continue;
                     }
                 }
-                results.Add(new Candidate { Brain = brain, Distance = distance, Center = center, Direction = direction });
+                results.Add(new Candidate { Brain = brain, Distance = distance, Center = center, Direction = direction, Radius = radius });
             }
         }
 
@@ -324,8 +325,6 @@ namespace FaroALaDeriva.Combat
             s_candidates.Clear();
             return threat;
         }
-
-        private static float HurtRadius(EnemyBrain brain) => brain.Data != null ? brain.Data.hurtboxRadius : 0.35f;
 
         private static Vector3 Flat(Vector3 v)
         {

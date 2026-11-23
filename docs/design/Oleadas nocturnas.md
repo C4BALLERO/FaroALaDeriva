@@ -54,7 +54,7 @@ Un asset por noche en `Assets/_Game/Data/Enemies/Waves/` (`Oleada_Z1_N1.asset` �
 | `zone`, `night` | Zona y número de noche de la campaña. Se busca por `night` |
 | `intro` | Aviso de la HUD al empezar: la historia de la noche |
 | `batches` | Lista de tandas (abajo) |
-| `boss` | Hueco del jefe: `enabled`, `prefab`, `time`, `side`, `distance`. Sin lógica propia: si hay prefab, sale como un eco más a su hora |
+| `boss` | Hueco del jefe: `enabled`, `prefab`, `time`, `side`, `distance`. El director lo crea como un eco más a su hora; su lógica va en su prefab (ver [[Jefe Medusa Madre]]) |
 | `modifier` | Modificador de la noche para los humores: `countMultiplier`, `timeScale` (multiplica la hora de las tandas), `tag`. Hoy todo a 1 |
 
 **Tanda (`WaveBatch`):**
@@ -96,7 +96,7 @@ Propuesta de F3-06 (el balance final es F5-11). Horas en segundos desde el inici
 | 2 | Los ecos vuelven, y son más | 15 s: 4 Ch · 70 s: 1 Tr · 110 s: 4 Ch (contrario) · 170 s: 1 Tr | 8 | 2 |
 | 3 | La Bruma rodea el faro | 15 s: 4 Ch · 55 s: 1 Tr (contrario) · 95 s: 4 Ch (todos los lados) · 145 s: 3 Ch + 1 Tr · 195 s: 1 Tr (contrario) | 11 | 3 |
 | 4 | Una marea de ecos sube del mar | 15 s: 5 Ch · 45 s: 2 Tr (todos los lados) · 85 s: 5 Ch (contrario) · 135 s: 4 Ch + 1 Tr · 185 s: 1 Tr (contrario) | 14 | 4 |
-| 5 | Algo grande se mueve bajo la Bruma | 15 s: 4 Ch · 60 s: 4 Ch + 1 Tr (contrario) · 105 s: 1 Tr · **150 s: hueco del jefe** (sin prefab) | 8 | 2 |
+| 5 | Algo grande se mueve bajo la Bruma | 15 s: 4 Ch · 60 s: 4 Ch + 1 Tr (contrario) · 105 s: 1 Tr · **150 s: [[Jefe Medusa Madre|Medusa Madre]]** (a 13,5 m) | 8 | 2 |
 
 Cada tanda sale en unos segundos (0,5 s entre eco y eco) y avisa en la HUD. La oleada más grande (noche 4) son 18 ecos; con las Chispas de las islas (8–24 por partida) el total cabe en el límite de 40 casi siempre, y si no, esperan.
 
@@ -145,7 +145,7 @@ El botín es el de siempre ([[Aceite de Luz de las Chispas]]): Chispa 1–2 (med
 
 ## Huecos para tareas futuras
 
-- **F3-14 (jefe Medusa Madre):** `Oleada_Z1_N5.boss` está activado a los 150 s, sin prefab. Con prefab, el director lo crea como un eco más (cuenta para el límite, se disuelve al amanecer si sigue vivo). La lógica del jefe (`BossPhases`) y su aviso son de F3-14.
+- **F3-14 (jefe Medusa Madre):** hecho. `Oleada_Z1_N5.boss` = `MedusaMadre.prefab` a los 150 s y 13,5 m. El director la crea como un eco más (cuenta para el límite, se disuelve al amanecer si sigue viva) y sus Chispas invocadas cuentan como de la oleada (`HostRegisterWaveEnemy`). Fases, ataques, avisos y botín: ver [[Jefe Medusa Madre]].
 - **F5-06 (humores de la noche):** `WaveData.modifier` (`countMultiplier`, `timeScale`, `tag`). El sorteo y sus efectos son de F5-06; el formato ya los aplica.
 - **F5-09 (Modo Vigilia):** noches infinitas con `loopDefinedNights` + `growthPerNight` (10 % por noche tras la última definida, hasta ×3). Con zonas 2–3 definidas hasta la 15, la 16 repetirá la 1 a ×1,1, la 17 la 2 a ×1,2… Si Vigilia necesita otra curva, se cambia en `WaveSchedule.GetForNight` sin tocar el formato.
 - **F3-09 (derrota):** si la noche se repite (`HostSetPhase(Dawn)` y vuelta a Noche), la oleada sale de nuevo entera: el director detecta cada inicio de noche por `PhaseSerial`. Al pasar de Noche a otra fase, los ecos de la oleada se disuelven.

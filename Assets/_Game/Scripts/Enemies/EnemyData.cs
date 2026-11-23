@@ -124,6 +124,12 @@ namespace FaroALaDeriva.Enemies
         [Min(0f)] public float hitStaggerDuration = 0.15f;
         [Tooltip("Aturdido por defecto si Stun() no indica duración.")]
         [Min(0f)] public float stunDuration = 2f;
+        [Tooltip("Resistencia al aturdido (haz, linterna, armas): multiplica cada aturdido. 1 = normal, 0,5 = la mitad, " +
+                 "0 = inmune (jefes, F3-14).")]
+        [Range(0f, 1f)] public float stunDurationScale = 1f;
+        [Tooltip("Daño mínimo de un golpe para animar Hit y el destello (0 = siempre). Los jefes no reaccionan a los " +
+                 "pulsos pequeños del haz.")]
+        [Min(0f)] public float hitReactMinDamage = 0f;
         [Tooltip("Desde la muerte hasta el Despawn (lo que dura la animación y la disolución).")]
         [Min(0f)] public float deathDuration = 0.8f;
 

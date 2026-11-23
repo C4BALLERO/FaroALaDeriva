@@ -227,6 +227,23 @@ Están en `ArtSource/Characters/MedusaMadre/`, fuera de `Assets/`, así que Unit
 
 Jefe de la noche 5 de la Zona 1. Aparece junto al faro, golpea la cubierta con sus tentáculos de ataque y suelta Chispas. A mitad de combate pasa a una segunda fase más agresiva. Es un eco: odia la luz y recibe ×2 dentro del haz. Al derrotarla suelta Perlas de Bruma ([[GDD]], "Recolección"). La lógica y las dos fases son de F3-14.
 
+## Comportamiento en juego (F3-14)
+
+Detalle completo, valores y pruebas en [[Jefe Medusa Madre]]. En corto:
+
+- **Aparece** en la noche 5 a los 150 s, a **13,5 m** del centro del faro (los `SlamTarget` caen a unos 5,2 m del centro, sobre la cubierta). Sube desde −10 m en 4 s; mientras sube no ataca ni recibe daño. Aviso "La Medusa Madre emerge de la Bruma" y barra de vida.
+- **Vida:** 1.200 con 1–2 jugadores (+35 % por cada jugador más). **Fase 2 al 50 %**: `PhaseChange` (2,6 s, invulnerable), `Phase2 = true` y `Eco_MedusaMadre_Fase2.mat` en los 12 renderers.
+- **Golpe de tentáculos** (clip `Attack`): marcas en la cubierta desde el inicio, impacto a 1,0 s en dos cápsulas desde `SlamTarget_{L,R}` 2 m hacia el centro (1,1 m de radio). 25 de daño (30 en la fase 2) y 1 de integridad por tentáculo. Los tentáculos quedan 1,4 s sobre la cubierta: es la única ventana para las armas. En la fase 2 puede encadenar un golpe doble.
+- **Invocar** (clip `Summon`, suelta a 1,0 s): 3 Chispas (4 en la fase 2) desde delante de `SummonOrigin`; asaltan la cubierta como las de la oleada.
+- **Lluvia de niebla** (fase 2, clip `Summon`): 6 proyectiles desde `SummonOrigin` a puntos marcados de la cubierta (uno sobre cada guardafaros), 15 de daño, caen 1,4 s después de soltarlos.
+- **Debilidad:** la luz. El **núcleo** (`WeakPoint`) arde 10/s mientras lo toca la linterna o el haz. Las armas no llegan al núcleo. **Inmune al aturdido.**
+- **Muerte:** `Die` y disolución en 3,2 s. Si la derrotan, cada jugador recibe 3 de Aceite de Luz y 1 Perla de Bruma. Al amanecer se hunde sin botín.
+- **Red:** todo lo decide el host; fase, ataque en curso y marcas son estado de red (`BossPhases`). Quien entra tarde ve la fase 2 con su material sin la animación de cambio.
+- **Material de la fase 2 y `EnemyVisual`:** resuelto con `EnemyVisual.SetBaseMaterial` (el material base cambia y los destellos ya no lo devuelven al de la fase 1).
+- **Pendiente:** clip de emerger y uno propio para la lluvia (hoy reutiliza `Summon`); que los tentáculos del clip `Attack` se queden sobre la cubierta hasta 2,4 s (el clip dura 2,2 s).
+
+![[medusa-fase2.png]]
+
 ## Capturas
 
 Tira de tres paneles: **de día** desde la cubierta, detrás de un [[Guardafaro]]; **de noche** (luna `#8FA8CC`, ambiente `#2C3E5C`, niebla lineal `#33445C` de 15 a 90 m) con un foco `#FFD34D` de intensidad 6 que hace de haz sobre la campana; y la **prueba de silueta** a 20 m. Escena temporal con un faro de prueba (cubierta de 6,5 m de radio a 1,2 m y torre de 2,6 m) y la Medusa a 16 m.
@@ -245,4 +262,4 @@ Fase 2 (material `Eco_MedusaMadre_Fase2` y capa Fase2): de día en reposo; de no
 - Decisión: [[Adelantar islas y enemigos]]
 - Combate: [[Haz de luz]] · [[Combate]] · [[Estado del faro]] · [[Oleadas nocturnas]]
 - Personajes: [[Chispa Gris]] (la invoca) · [[Trepador]] · [[Vela]] · [[Guardafaro]]
-- Tareas: [[PROGRESS]]. F3-13 (esta ficha y el prefab visual), F3-14 (IA del jefe y sus dos fases)
+- Tareas: [[PROGRESS]]. F3-13 (esta ficha y el prefab visual), F3-14 (IA del jefe y sus dos fases: [[Jefe Medusa Madre]])
