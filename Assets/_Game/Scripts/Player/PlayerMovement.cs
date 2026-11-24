@@ -57,7 +57,8 @@ namespace FaroALaDeriva.Player
         private PlayerIdentity _identity;
         private PlayerStamina _stamina;
         private PlayerLife _life;
-        private IPlayerSeat _seat;
+        // F3-10 bote, F4-02 timón: el primero que dé pose manda.
+        private IPlayerSeat[] _seats = new IPlayerSeat[0];
         private ChangeDetector _changes;
         private PropertyReader<int> _jumpCountReader;
 
@@ -69,7 +70,7 @@ namespace FaroALaDeriva.Player
             _identity = GetComponent<PlayerIdentity>();
             _stamina = GetComponent<PlayerStamina>();
             _life = GetComponent<PlayerLife>();
-            _seat = GetComponent<IPlayerSeat>();
+            _seats = GetComponents<IPlayerSeat>();
         }
 
         public override void Spawned()
@@ -90,8 +91,8 @@ namespace FaroALaDeriva.Player
 
         public override void FixedUpdateNetwork()
         {
-            // F3-10: sentado (bote): ni camina ni nada; va pegado al asiento.
-            if (_seat != null && _seat.TryGetSeatPose(out var seatPose))
+            // F3-10: sentado (bote) o al timón (F4-02): ni camina ni nada; va pegado al asiento.
+            if (TryGetSeatPose(out var seatPose))
             {
                 Sit(seatPose);
                 return;
@@ -154,6 +155,19 @@ namespace FaroALaDeriva.Player
         }
 
         // ---------- Asiento (F3-10) ----------
+
+        private bool TryGetSeatPose(out Pose pose)
+        {
+            for (var i = 0; i < _seats.Length; i++)
+            {
+                if (_seats[i] != null && _seats[i].TryGetSeatPose(out pose))
+                {
+                    return true;
+                }
+            }
+            pose = default;
+            return false;
+        }
 
         // Pegado al asiento en la pose de este tick. Sin velocidad propia (anima en reposo) y apoyado; la
         // estamina se recupera como en tierra. Los botones se consumen para que al bajar no salte un flanco viejo.

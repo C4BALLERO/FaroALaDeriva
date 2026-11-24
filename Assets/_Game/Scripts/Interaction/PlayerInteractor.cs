@@ -34,7 +34,8 @@ namespace FaroALaDeriva.Interaction
         public Vector3 ReachOrigin => transform.position + Vector3.up * (config != null ? config.reachHeight : 1f);
 
         private PlayerLife _life;
-        private IInteractionLock _lock;
+        // F3-10 bote, F4-02 timón: el primer bloqueo activo manda.
+        private IInteractionLock[] _locks = new IInteractionLock[0];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Local = null;
@@ -42,7 +43,7 @@ namespace FaroALaDeriva.Interaction
         private void Awake()
         {
             _life = GetComponent<PlayerLife>();
-            _lock = GetComponent<IInteractionLock>();
+            _locks = GetComponents<IInteractionLock>();
         }
 
         public override void Spawned()
@@ -106,7 +107,7 @@ namespace FaroALaDeriva.Interaction
                 return null;
             }
             // F3-10: con un bloqueo activo (sentado en un bote) la acción va siempre a ese objeto.
-            var locked = _lock != null ? _lock.LockedTarget : null;
+            var locked = LockedTarget();
             if (locked != null)
             {
                 return locked.CanInteract(this) ? locked : null;
@@ -147,6 +148,19 @@ namespace FaroALaDeriva.Interaction
                 bestDistance = distance;
             }
             return best;
+        }
+
+        private IInteractable LockedTarget()
+        {
+            for (var i = 0; i < _locks.Length; i++)
+            {
+                var target = _locks[i] != null ? _locks[i].LockedTarget : null;
+                if (target != null)
+                {
+                    return target;
+                }
+            }
+            return null;
         }
 
         // Distancia del pecho del jugador a un interactuable (sin comprobar el frente). Para validar en el host.

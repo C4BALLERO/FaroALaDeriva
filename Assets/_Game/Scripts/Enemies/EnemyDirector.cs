@@ -127,14 +127,14 @@ namespace FaroALaDeriva.Enemies
             return spawned != null ? spawned.GetComponent<EnemyBrain>() : null;
         }
 
-        // Centro del faro en el mundo (su ancla, sin el balanceo).
+        // Centro del faro en el mundo (su ancla, sin el balanceo). F4-02: el faro navega; es el ancla del tick actual.
         public static Vector3 LighthouseCenter
         {
             get
             {
                 var state = LighthouseState.Instance;
                 var floater = state != null ? state.GetComponent<LighthouseFloat>() : null;
-                return floater != null ? floater.AnchorPosition : Vector3.zero;
+                return floater != null ? floater.CurrentAnchor : Vector3.zero;
             }
         }
 

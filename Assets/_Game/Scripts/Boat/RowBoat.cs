@@ -169,9 +169,44 @@ namespace FaroALaDeriva.Boat
                 oars = Vector2.ClampMagnitude(input.Move, 1f);
             }
             Oars = oars;
+            FollowMooring(Runner.DeltaTime);
             Simulate(oars.y, oars.x, Runner.DeltaTime);
             ApplyPose(Planar, Yaw, TickTime(Runner.Tick));
         }
+
+        // F4-02: bote vacío junto al amarre = atado. Hereda el desplazamiento del amarre entre el tick anterior y este
+        // (el faro navega) y vuelve despacio a su sitio exacto. Determinista: estado del bote + pose del faro por tick.
+        // Con alguien dentro o lejos del amarre no se ata (el faro se va sin él).
+        private void FollowMooring(float dt)
+        {
+            var dock = BoatDock.Instance;
+            if (!IsMooredAt(dock, Planar, Runner.Tick - 1, out var before))
+            {
+                return;
+            }
+            var after = dock.MooringPoseAtTick(Runner.Tick);
+            var carry = after.position - before.position;
+            var target = new Vector2(after.position.x, after.position.z);
+            Planar = Vector2.MoveTowards(Planar + new Vector2(carry.x, carry.z), target, config.mooringPullSpeed * dt);
+            Yaw = Mathf.MoveTowardsAngle(Yaw, after.rotation.eulerAngles.y, config.mooringTurnSpeed * dt);
+        }
+
+        // ¿Bote vacío a menos de mooringFollowRadius del amarre en ese tick?
+        private bool IsMooredAt(BoatDock dock, Vector2 planar, int tick, out Pose mooring)
+        {
+            mooring = default;
+            if (config == null || config.mooringFollowRadius <= 0f || IsOccupied || dock == null || !dock.IsReady)
+            {
+                return false;
+            }
+            mooring = dock.MooringPoseAtTick(tick);
+            var dx = planar.x - mooring.position.x;
+            var dz = planar.y - mooring.position.z;
+            return dx * dx + dz * dz <= config.mooringFollowRadius * config.mooringFollowRadius;
+        }
+
+        // Bote atado (vacío y junto al amarre)? Para UI y depuración.
+        public bool IsMoored => IsReady && Runner != null && IsMooredAt(BoatDock.Instance, Planar, Runner.Tick, out _);
 
         // Remo + choque de un tick. thrust/steer en -1..1.
         private void Simulate(float thrust, float steer, float dt)
@@ -565,6 +600,17 @@ namespace FaroALaDeriva.Boat
                 var fromTick = (int)interpolator.From.Tick;
                 var toTick = (int)interpolator.To.Tick;
                 var time = (fromTick + (toTick - fromTick) * (double)interpolator.Alpha) * Runner.DeltaTime;
+                // F4-02: atado y dibujado en el tiempo remoto mientras el faro se dibuja en el local: se adelanta lo que
+                // el faro se mueve entre los dos instantes (si no, se queda unos cm detrás del amarre al navegar).
+                var dock = BoatDock.Instance;
+                if (!Object.IsInSimulation && dock != null && dock.Floater != null
+                    && IsMooredAt(dock, planar, Runner.Tick, out _))
+                {
+                    var local = Runner.LocalRenderTime;
+                    var shift = dock.Floater.AnchorAt(local) - dock.Floater.AnchorAt(time);
+                    planar += new Vector2(shift.x, shift.z);
+                    time = local;
+                }
                 ApplyPose(planar, yaw, time);
             }
             else
@@ -585,7 +631,7 @@ namespace FaroALaDeriva.Boat
             var passenger = GetOccupant(BoatSeat.Passenger);
             var p = transform.position;
             return $"{name}#{Object.Id.Raw} plano=({Planar.x:0.00}, {Planar.y:0.00}) y={p.y:0.000} rumbo={Mathf.Repeat(Yaw, 360f):0.0}° " +
-                   $"vel={ForwardSpeed:0.00} m/s giro={YawRate:0.0}°/s remos={Oars} golpes={BumpCount} " +
+                   $"vel={ForwardSpeed:0.00} m/s giro={YawRate:0.0}°/s remos={Oars} golpes={BumpCount} atado={IsMoored} " +
                    $"remero={(rower != null ? rower.Object.InputAuthority.ToString() : "-")} " +
                    $"pasajero={(passenger != null ? passenger.Object.InputAuthority.ToString() : "-")} " +
                    $"inputAuth={Object.InputAuthority} simulado={Object.IsInSimulation}";

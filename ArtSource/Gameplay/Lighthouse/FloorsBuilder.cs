@@ -1,6 +1,9 @@
-// Faro a la Deriva - F3-12. Constructor del piso 2 del faro (Taller) sin rehacer el faro.
+// Faro a la Deriva - F3-12 (piso 2, Taller) y F4-02 (piso 3, Timón). Constructor de los pisos del faro sin rehacer el faro.
 // Genera o actualiza en su sitio (conserva GUIDs):
-//   Assets/_Game/Data/Lighthouse/LighthouseFloorsConfig.asset (se conserva si existe: coste y textos)
+//   Assets/_Game/Data/Lighthouse/LighthouseFloorsConfig.asset (se conserva si existe: coste y textos; añade el piso 3 si
+//     falta)
+//   Assets/_Game/Data/Lighthouse/LighthouseNavigationConfig.asset (F4-02; se conserva si existe)
+//   Assets/_Game/Art/Lighthouse/Placeholder/M_Marcador_Rumbo.mat (columna de luz del destino) y Mesh_Piso3_*.asset
 //   Assets/_Game/Data/Recipes/Receta_HachaMetal/PicoMetal/RedMetal/EspadaFaro.asset (Taller, piso 2, zona 2) y
 //     las añade a RecipeDatabase sin quitar las demás. Corrige Receta_Linterna si aún lleva Metal (decisión
 //     "Metal solo en la Zona 2": 4 Madera + 3 Fibra + 2 Aceite de Luz).
@@ -13,11 +16,18 @@
 //       MesaDeTrabajo con CraftingStation Workshop, piso 2) a 135°.
 //     - Piso1_Base/Obra_Piso2: punto de construcción (FloorBuildSite, E) al pie de la escalera.
 //     - LighthouseFloors en la raíz (estado [Networked] de los pisos; se hornea en el NetworkObject al guardar).
+//     - F4-02: Piso3_Timon (APAGADO): escalera helicoidal pegada a la columna del piso 2 (de 175° en la galería a 345°),
+//       cubierta del piso 3 a 8,4 m con hueco sobre la escalera, barandillas y barrera invisible, columna con tejado y
+//       AnclaLinterna (10,7 m) y el timón (LighthouseHelm + HelmWheelVisual) a 90°. Sustituye al tejado y la franja del
+//       piso 2 (LighthouseFloorLevel.replaces). Piso2_Taller/Obra_Piso3: punto de construcción en la galería.
+//     - LighthouseNavigation en la raíz del faro (rumbo [Networked]) y MarcadorRumbo (CourseMarker) en la raíz de la escena.
+//   Assets/_Game/Prefabs/Player/Player.prefab: añade PlayerHelmsman si falta (después de PlayerBuilder, volver a ejecutar
+//     BoatBuilder y este) y reconstruye la tabla de prefabs de Fusion.
 //   Assets/_Game/Data/Enemies/LighthouseDeckLayout.asset: obstáculos "Escalera_*" (minFloor 2) para los ecos de cubierta.
 // No toca nada más del faro (cubierta, torre, mesa del piso 1, cofre, lámpara, linterna, amarre).
 // Orden: ItemsBuilder -> ToolsBuilder -> este -> CombatBuilder (enlaza EspadaFaro_Visual).
 // Tras LighthouseBuilder (rehace el faro): CraftingBuilder -> StorageBuilder -> LighthouseStateBuilder -> LampBuilder ->
-// BeamBuilder -> DefeatBuilder -> BoatBuilder -> este. BeamBuilder rehace Linterna_Haz: LighthouseFloors la vuelve a
+// BeamBuilder -> DefeatBuilder -> BoatBuilder -> este. Tras PlayerBuilder: BoatBuilder -> este. BeamBuilder rehace Linterna_Haz: LighthouseFloors la vuelve a
 // encontrar sola (primera LightBeam de los hijos), pero conviene volver a ejecutar este.
 // Idempotente. Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Gameplay/Lighthouse/FloorsBuilder.cs" --entry "FloorsBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
@@ -54,6 +64,10 @@ public static class FloorsBuilder
     const string MesaPrefabPath = "Assets/_Game/Prefabs/Lighthouse/MesaDeTrabajo.prefab";
     const string MarPath = "Assets/_Game/Scenes/Mar.unity";
     const string BootstrapPath = "Assets/_Game/Scenes/Bootstrap.unity";
+    const string NavConfigPath = DataDir + "/LighthouseNavigationConfig.asset";
+    const string PlayerPrefabPath = "Assets/_Game/Prefabs/Player/Player.prefab";
+    const string MarkerMaterialName = "M_Marcador_Rumbo";
+    const string MarkerHex = "#FFC86B"; // luz cálida del faro (style.md)
 
     const string FaroName = "Faro_Placeholder";
     const string Floor1Name = "Piso1_Base";
@@ -64,6 +78,10 @@ public static class FloorsBuilder
     const string AnchorName = "AnclaLinterna";
     const string LanternName = "Linterna_Haz";
     const string ObstaclePrefix = "Escalera_";
+    const string Floor3Name = "Piso3_Timon";
+    const string Site3Name = "Obra_Piso3";
+    const string HelmName = "Timon";
+    const string MarkerName = "MarcadorRumbo";
 
     const int Sides = 8;
     const int BarrierLayer = 2; // Ignore Raycast: los jugadores chocan, la cámara y los rayos por defecto no
@@ -95,6 +113,24 @@ public static class FloorsBuilder
 
     // Coste inicial del piso 2 (GDD §2: Piedra para los pisos del faro). Se conserva si el asset ya existe.
     static readonly (string item, int amount)[] Floor2Cost = { ("Piedra", 20), ("Madera", 15), ("Fibra", 10) };
+
+    // ---- Piso 3 (F4-02). Ver docs/design/Pisos del faro.md y Navegación del faro.md ----
+    // Coste: Zona 1, sin Metal (decisión "Metal solo en la Zona 2"), algo más caro que el piso 2.
+    static readonly (string item, int amount)[] Floor3Cost = { ("Piedra", 30), ("Madera", 20), ("Fibra", 15) };
+    const int HelmFloor = 3;
+    // Escalera helicoidal pegada a la columna del piso 2 (apotema 1,6 a 2,6), sobre el tejado del piso 1: de 175° (galería,
+    // 5,1 m) a 345° (cubierta del piso 3, 8,4 m). Pendiente unos 34° en el borde interior + 3° de balanceo < 45°.
+    // Evita la mesa del Taller (135°) y la salida de la escalera del piso 2 (345°, apotema 2,6 a 3,8).
+    const float Stair3Start = 175f, Stair3End = 345f, Stair3Inner = ColumnApothem, Stair3Outer = 2.6f, Stair3RailStart = 190f;
+    const float Floor3Level = 8.4f, Deck3Thickness = 0.3f, Deck3Apothem = 3.6f;
+    // Hueco de la cubierta del piso 3 sobre la escalera: desde ~6,0 m de escalera (2,1 m libres bajo la cubierta) hasta lo alto.
+    const float Hole3Start = 222f;
+    // Columna del piso 3 (soporta la linterna) y su tejado: AnclaLinterna a 10,7 m.
+    const float Pillar3Apothem = 1.0f, Pillar3Height = 2.0f, Trim3Apothem = 1.1f, Roof3Apothem = 1.3f;
+    // Timón a 90°: pedestal a 2,95 m del eje, timonel a 2,1 m mirando hacia fuera (a la rueda).
+    const float HelmBearing = 90f, HelmRadius = 2.95f, HelmStandRadius = 2.1f, WheelHeight = 1.15f, WheelRadius = 0.45f;
+    // Obra del piso 3 en la galería, junto al pie de la escalera (por fuera del paso).
+    const float Site3Bearing = 163f, Site3Radius = 3.55f;
 
     struct RecipeDef
     {
@@ -136,13 +172,19 @@ public static class FloorsBuilder
         EnsureFolder(WeaponPrefabDir);
 
         var config = BuildConfig(log);
+        BuildNavigationConfig(log);
         BuildRecipes(log);
         BuildSwordVisual(log);
         BuildMeshes(log);
+        BuildFloor3Meshes(log);
+        BuildMarkerMaterial(log);
         AssetDatabase.SaveAssets();
+        AddHelmsmanToPlayer(log);
         PlaceInMar(log);
         UpdateDeckLayout(log);
         AssetDatabase.SaveAssets();
+        var rebuilt = EditorApplication.ExecuteMenuItem("Tools/Fusion/Rebuild Prefab Table");
+        log.AppendLine(rebuilt ? "tabla de prefabs de Fusion reconstruida" : "AVISO: no se pudo ejecutar Tools/Fusion/Rebuild Prefab Table");
 
         EditorSceneManager.OpenScene(BootstrapPath, OpenSceneMode.Single);
         log.AppendLine("Bootstrap abierta de nuevo");
@@ -154,25 +196,93 @@ public static class FloorsBuilder
     static LighthouseFloorsConfig BuildConfig(System.Text.StringBuilder log)
     {
         var config = AssetDatabase.LoadAssetAtPath<LighthouseFloorsConfig>(ConfigPath);
-        if (config != null && config.Get(TallerFloor) != null)
-        {
-            log.AppendLine("LighthouseFloorsConfig conservado");
-            return config;
-        }
         var created = config == null;
         if (created) config = ScriptableObject.CreateInstance<LighthouseFloorsConfig>();
-        var definition = new LighthouseFloorDefinition { floor = TallerFloor, displayName = "Taller" };
-        foreach (var (item, amount) in Floor2Cost)
+        AddFloorIfMissing(config, TallerFloor, "Taller", Floor2Cost, log);
+        AddFloorIfMissing(config, HelmFloor, "Timón", Floor3Cost, log);
+        config.floors.Sort((a, b) => a.floor.CompareTo(b.floor));
+        if (created) AssetDatabase.CreateAsset(config, ConfigPath);
+        EditorUtility.SetDirty(config);
+        return config;
+    }
+
+    static void AddFloorIfMissing(LighthouseFloorsConfig config, int floor, string displayName,
+        (string item, int amount)[] cost, System.Text.StringBuilder log)
+    {
+        var existing = config.Get(floor);
+        if (existing != null)
+        {
+            log.AppendLine($"LighthouseFloorsConfig: piso {floor} conservado = " +
+                           string.Join(" + ", existing.cost.Select(c => $"{c.amount} {(c.item != null ? c.item.DisplayName : "?")}")));
+            return;
+        }
+        var definition = new LighthouseFloorDefinition { floor = floor, displayName = displayName };
+        foreach (var (item, amount) in cost)
         {
             var data = LoadItem(item, log);
             if (data != null) definition.cost.Add(new RecipeIngredient(data, amount));
         }
         config.floors.Add(definition);
-        if (created) AssetDatabase.CreateAsset(config, ConfigPath);
-        EditorUtility.SetDirty(config);
-        log.AppendLine($"LighthouseFloorsConfig: piso {TallerFloor} = " +
+        log.AppendLine($"LighthouseFloorsConfig: piso {floor} ({displayName}) = " +
                        string.Join(" + ", definition.cost.Select(c => $"{c.amount} {c.item.DisplayName}")));
+    }
+
+    static LighthouseNavigationConfig BuildNavigationConfig(System.Text.StringBuilder log)
+    {
+        var config = AssetDatabase.LoadAssetAtPath<LighthouseNavigationConfig>(NavConfigPath);
+        if (config != null)
+        {
+            log.AppendLine("LighthouseNavigationConfig conservado");
+            return config;
+        }
+        config = ScriptableObject.CreateInstance<LighthouseNavigationConfig>();
+        AssetDatabase.CreateAsset(config, NavConfigPath);
+        log.AppendLine($"LighthouseNavigationConfig creado: crucero {config.cruiseSpeed} m/s, aceleración {config.acceleration} m/s²");
         return config;
+    }
+
+    static void BuildMarkerMaterial(System.Text.StringBuilder log)
+    {
+        var path = ArtDir + "/" + MarkerMaterialName + ".mat";
+        var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+        var shader = Shader.Find("Universal Render Pipeline/Unlit");
+        if (material == null)
+        {
+            material = new Material(shader) { name = MarkerMaterialName };
+            AssetDatabase.CreateAsset(material, path);
+        }
+        else if (shader != null)
+        {
+            material.shader = shader;
+        }
+        ColorUtility.TryParseHtmlString(MarkerHex, out var color);
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+        material.color = color;
+        EditorUtility.SetDirty(material);
+        log.AppendLine(path + " listo");
+    }
+
+    // Añade PlayerHelmsman al prefab del jugador (PlayerBuilder rehace el prefab entero).
+    static void AddHelmsmanToPlayer(System.Text.StringBuilder log)
+    {
+        var playerRoot = PrefabUtility.LoadPrefabContents(PlayerPrefabPath);
+        try
+        {
+            if (playerRoot.GetComponent<PlayerHelmsman>() == null)
+            {
+                playerRoot.AddComponent<PlayerHelmsman>();
+                PrefabUtility.SaveAsPrefabAsset(playerRoot, PlayerPrefabPath);
+                log.AppendLine("PlayerHelmsman añadido a Player.prefab");
+            }
+            else
+            {
+                log.AppendLine("Player.prefab ya tenía PlayerHelmsman");
+            }
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(playerRoot);
+        }
     }
 
     static void BuildRecipes(System.Text.StringBuilder log)
@@ -317,6 +427,35 @@ public static class FloorsBuilder
         log.AppendLine($"Mallas del piso 2: escalera {RampStart}-{RampEnd} grados ({DeckTop}-{Floor2Level} m, " +
                        $"{RampInner}-{RampOuter} m), galería {g0}-{g1 - 360f} grados hasta {GalleryApothem} m");
     }
+
+    // Piso 3 (F4-02): escalera, cubierta con hueco, barandillas, barrera y columna con tejado.
+    static void BuildFloor3Meshes(System.Text.StringBuilder log)
+    {
+        // Escalera: cuña maciza desde la galería hasta la rampa (sin cara interior: va pegada a la columna)
+        SaveMesh(Sector("Mesh_Piso3_Escalera", Stair3Inner, Stair3Outer, Stair3Start, Stair3End, b => Floor2Level, Stair3Top, false));
+        // Barandilla por fuera de la escalera (de lo alto de la galería a lo alto: también borde del hueco arriba)
+        SaveMesh(Sector("Mesh_Piso3_EscaleraBarandilla", Stair3Outer - RampRailThickness, Stair3Outer, Stair3RailStart,
+            Stair3End, Stair3Top, b => Stair3Top(b) + RailHeight, true));
+        // Cubierta: centro sobre la columna, anillo interior salvo el hueco y anillo exterior entero
+        var bottom = Floor3Level - Deck3Thickness;
+        SaveMesh(Prism("Mesh_Piso3_Centro", Stair3Inner, bottom, Floor3Level));
+        SaveMesh(Sector("Mesh_Piso3_AnilloInterior", Stair3Inner, Stair3Outer, Stair3End, Hole3Start + 360f,
+            b => bottom, b => Floor3Level, false));
+        SaveMesh(Sector("Mesh_Piso3_AnilloExterior", Stair3Outer, Deck3Apothem, 0f, 360f, b => bottom, b => Floor3Level, false));
+        SaveMesh(Sector("Mesh_Piso3_Barandilla", Deck3Apothem - RailThickness, Deck3Apothem, 0f, 360f,
+            b => Floor3Level, b => Floor3Level + RailHeight, true));
+        SaveMesh(Sector("Mesh_Piso3_Barrera", Deck3Apothem - BarrierThickness, Deck3Apothem, 0f, 360f,
+            b => Floor3Level, b => Floor3Level + BarrierHeight, true));
+        SaveMesh(Prism("Mesh_Piso3_Columna", Pillar3Apothem, 0f, Pillar3Height));
+        SaveMesh(Prism("Mesh_Piso3_Franja", Trim3Apothem, 0f, TrimHeight));
+        SaveMesh(Prism("Mesh_Piso3_Tejado", Roof3Apothem, 0f, Roof2Thickness));
+        log.AppendLine($"Mallas del piso 3: escalera {Stair3Start}-{Stair3End} grados ({Floor2Level}-{Floor3Level} m, " +
+                       $"{Stair3Inner}-{Stair3Outer} m), cubierta hasta {Deck3Apothem} m con hueco {Hole3Start}-{Stair3End} grados");
+    }
+
+    // Altura de la escalera del piso 3 en un rumbo (lineal de Stair3Start a Stair3End).
+    static float Stair3Top(float bearing) =>
+        Mathf.Lerp(Floor2Level, Floor3Level, Mathf.InverseLerp(Stair3Start, Stair3End, bearing));
 
     // Altura de la rampa en un rumbo (lineal de RampStart a RampEnd).
     static float RampTop(float bearing) =>
@@ -482,6 +621,18 @@ public static class FloorsBuilder
             Object.DestroyImmediate(old2.gameObject);
             log.AppendLine(Floor2Name + " anterior borrado");
         }
+        var old3 = faro.transform.Find(Floor3Name);
+        if (old3 != null)
+        {
+            Object.DestroyImmediate(old3.gameObject);
+            log.AppendLine(Floor3Name + " anterior borrado");
+        }
+        var oldMarker = scene.GetRootGameObjects().FirstOrDefault(r => r.name == MarkerName);
+        if (oldMarker != null)
+        {
+            Object.DestroyImmediate(oldMarker);
+            log.AppendLine(MarkerName + " anterior borrado");
+        }
         var oldSite = floor1.Find(SiteName);
         if (oldSite != null)
         {
@@ -525,7 +676,7 @@ public static class FloorsBuilder
         tower.SetParent(root.transform, false);
         var column = MeshObject("Columna", tower, M("Mesh_Piso2_Columna"), stone, Vector3.up * Floor2Level);
         AddMeshCollider(column, M("Mesh_Piso2_Columna"), true);
-        MeshObject("Franja", tower, M("Mesh_Piso2_Franja"), accent, Vector3.up * (Floor2Level + ColumnHeight - TrimHeight));
+        var trim2 = MeshObject("Franja", tower, M("Mesh_Piso2_Franja"), accent, Vector3.up * (Floor2Level + ColumnHeight - TrimHeight));
         var roof = MeshObject("Tejado", tower, M("Mesh_Piso2_Tejado"), stone, Vector3.up * (Floor2Level + ColumnHeight));
         AddMeshCollider(roof, M("Mesh_Piso2_Tejado"), true);
         var anchor = new GameObject(AnchorName).transform;
@@ -555,7 +706,14 @@ public static class FloorsBuilder
             var p = mesa.transform.localPosition;
             log.AppendLine($"{TallerName}: {station.StationType}, piso {station.Floor}, local ({p.x:F2},{p.y:F2},{p.z:F2})");
         }
+        // F4-02: obra del piso 3 en la galería (solo se ve con el piso 2 y sin el 3)
+        var site3 = BuildSite(Site3Name, root.transform, Site3Bearing, Site3Radius, Floor2Level, true, config, HelmFloor,
+            stone, wood, accent);
         root.SetActive(false);
+
+        // ---- Piso 3: Timón (F4-02, apagado hasta que se construya) ----
+        var navConfig = AssetDatabase.LoadAssetAtPath<LighthouseNavigationConfig>(NavConfigPath);
+        var floor3 = BuildFloor3(faro.transform, navConfig, stone, wood, accent, M, out var anchor3, log);
 
         // ---- Punto de construcción al pie de la escalera (piso 1) ----
         var site = new GameObject(SiteName);
@@ -597,8 +755,28 @@ public static class FloorsBuilder
             lanternAnchor = anchor,
             buildSite = site
         };
-        floors.EditorSetup(config, new[] { level }, beam != null ? beam.transform : null);
+        var level3 = new LighthouseFloorLevel
+        {
+            floor = HelmFloor,
+            root = floor3,
+            lanternAnchor = anchor3,
+            buildSite = site3,
+            // La cubierta del piso 3 sustituye al tejado y la franja del piso 2 (estorbarían en lo alto de la escalera)
+            replaces = new List<GameObject> { roof, trim2 }
+        };
+        floors.EditorSetup(config, new[] { level, level3 }, beam != null ? beam.transform : null);
         EditorUtility.SetDirty(floors);
+
+        // ---- Navegación (F4-02): rumbo en red en la raíz del faro y marcador del destino en la escena ----
+        var navigation = faro.GetComponent<LighthouseNavigation>();
+        if (navigation == null)
+        {
+            navigation = faro.AddComponent<LighthouseNavigation>();
+            log.AppendLine("LighthouseNavigation añadido a " + FaroName);
+        }
+        navigation.EditorSetup(navConfig);
+        EditorUtility.SetDirty(navigation);
+        BuildMarker(scene, navConfig, log);
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
@@ -608,6 +786,10 @@ public static class FloorsBuilder
                     && networkObject.NetworkedBehaviours.Any(b => b is LighthouseFloors);
         log.AppendLine(baked ? "LighthouseFloors horneado en el NetworkObject de " + FaroName
                              : "AVISO: LighthouseFloors no aparece en NetworkObject.NetworkedBehaviours de " + FaroName);
+        var bakedNav = networkObject != null && networkObject.NetworkedBehaviours != null
+                       && networkObject.NetworkedBehaviours.Any(b => b is LighthouseNavigation);
+        log.AppendLine(bakedNav ? "LighthouseNavigation horneado en el NetworkObject de " + FaroName
+                                : "AVISO: LighthouseNavigation no aparece en NetworkObject.NetworkedBehaviours de " + FaroName);
     }
 
     // Obstáculos de la escalera para los ecos de cubierta (solo con el piso 2 construido).
@@ -633,6 +815,153 @@ public static class FloorsBuilder
         }
         EditorUtility.SetDirty(layout);
         log.AppendLine($"LighthouseDeckLayout: {layout.obstacles.Count(o => o.name.StartsWith(ObstaclePrefix))} obstáculos de escalera (piso 2)");
+    }
+
+    // ---------- Piso 3: Timón (F4-02) ----------
+
+    // Punto de construcción: montón de piedras y tablones. inward = el lado de E mira hacia el eje del faro.
+    static GameObject BuildSite(string name, Transform parent, float bearing, float radius, float level, bool inward,
+        LighthouseFloorsConfig config, int targetFloor, Material stone, Material wood, Material accent)
+    {
+        var site = new GameObject(name);
+        site.transform.SetParent(parent, false);
+        var siteDir = Quaternion.Euler(0f, bearing, 0f);
+        site.transform.localPosition = siteDir * Vector3.forward * radius + Vector3.up * level;
+        site.transform.localRotation = inward ? Quaternion.Euler(0f, bearing + 180f, 0f) : siteDir;
+        var visual = new GameObject("Visual").transform;
+        visual.SetParent(site.transform, false);
+        Box("Bloque_0", visual, new Vector3(-0.2f, 0.15f, 0f), new Vector3(0.45f, 0.3f, 0.4f), stone, false);
+        Box("Bloque_1", visual, new Vector3(0.25f, 0.13f, 0.05f), new Vector3(0.4f, 0.26f, 0.36f), stone, false);
+        Box("Bloque_2", visual, new Vector3(0f, 0.42f, 0f), new Vector3(0.4f, 0.24f, 0.36f), stone, false);
+        var plank0 = Box("Tablon_0", visual, new Vector3(0.05f, 0.58f, -0.05f), new Vector3(1.1f, 0.05f, 0.18f), wood, false);
+        plank0.transform.localRotation = Quaternion.Euler(0f, 12f, 0f);
+        var plank1 = Box("Tablon_1", visual, new Vector3(-0.05f, 0.63f, 0.08f), new Vector3(1.0f, 0.05f, 0.16f), wood, false);
+        plank1.transform.localRotation = Quaternion.Euler(0f, -8f, 0f);
+        Box("Cuerda", visual, new Vector3(0.05f, 0.6f, 0f), new Vector3(0.05f, 0.14f, 0.42f), accent, false);
+        var point = new GameObject("PuntoInteraccion").transform;
+        point.SetParent(site.transform, false);
+        point.localPosition = new Vector3(0f, SiteInteractHeight, SiteInteractOut);
+        site.AddComponent<FloorBuildSite>().EditorSetup(config, targetFloor, point);
+        return site;
+    }
+
+    static GameObject BuildFloor3(Transform faro, LighthouseNavigationConfig navConfig, Material stone, Material wood,
+        Material accent, Func<string, Mesh> M, out Transform anchor, System.Text.StringBuilder log)
+    {
+        var root = new GameObject(Floor3Name);
+        root.transform.SetParent(faro, false);
+
+        Solid("Escalera", root.transform, M("Mesh_Piso3_Escalera"), stone, false);
+        Solid("Escalera_Barandilla", root.transform, M("Mesh_Piso3_EscaleraBarandilla"), wood, false);
+        Solid("Cubierta_Centro", root.transform, M("Mesh_Piso3_Centro"), wood, false);
+        Solid("Cubierta_AnilloInterior", root.transform, M("Mesh_Piso3_AnilloInterior"), wood, false);
+        Solid("Cubierta_AnilloExterior", root.transform, M("Mesh_Piso3_AnilloExterior"), wood, false);
+        Solid("Cubierta_Barandilla", root.transform, M("Mesh_Piso3_Barandilla"), wood, false);
+        var barrier = Solid("Cubierta_Barrera", root.transform, M("Mesh_Piso3_Barrera"), null, false);
+        barrier.layer = BarrierLayer;
+        // Borde del hueco en la cubierta (lado del anillo interior, rumbo decreciente)
+        RadialRailAt("Hueco_Barandilla", root.transform, Hole3Start, Stair3Inner, Stair3Outer, -1f, Floor3Level,
+            RailHeight, RailThickness, wood);
+
+        // Puntales bajo la cubierta, fuera de la escalera (solo visual)
+        var struts = new GameObject("Puntales").transform;
+        struts.SetParent(root.transform, false);
+        foreach (var bearing in new[] { 22.5f, 67.5f, 112.5f, 157.5f })
+        {
+            var a = P(bearing, ColumnApothem, Floor3Level - Deck3Thickness - 1f);
+            var b = P(bearing, Deck3Apothem - 0.25f, Floor3Level - Deck3Thickness);
+            var strut = Box($"Puntal_{bearing:0}", struts, (a + b) * 0.5f, new Vector3(0.14f, 0.14f, (b - a).magnitude), wood, false);
+            strut.transform.localRotation = Quaternion.LookRotation(b - a);
+        }
+
+        // Columna con tejado: soporta la linterna del haz
+        var tower = new GameObject("Torre_Piso3").transform;
+        tower.SetParent(root.transform, false);
+        var column = MeshObject("Columna", tower, M("Mesh_Piso3_Columna"), stone, Vector3.up * Floor3Level);
+        AddMeshCollider(column, M("Mesh_Piso3_Columna"), true);
+        MeshObject("Franja", tower, M("Mesh_Piso3_Franja"), accent, Vector3.up * (Floor3Level + Pillar3Height - TrimHeight));
+        var roof = MeshObject("Tejado", tower, M("Mesh_Piso3_Tejado"), stone, Vector3.up * (Floor3Level + Pillar3Height));
+        AddMeshCollider(roof, M("Mesh_Piso3_Tejado"), true);
+        anchor = new GameObject(AnchorName).transform;
+        anchor.SetParent(tower, false);
+        anchor.localPosition = Vector3.up * (Floor3Level + Pillar3Height + Roof2Thickness);
+
+        // Timón: pedestal con la rueda mirando al eje; el timonel de pie entre la columna y la rueda, mirando hacia fuera
+        var helm = new GameObject(HelmName);
+        helm.transform.SetParent(root.transform, false);
+        var outward = Quaternion.Euler(0f, HelmBearing, 0f);
+        helm.transform.localPosition = outward * Vector3.forward * HelmRadius + Vector3.up * Floor3Level;
+        helm.transform.localRotation = Quaternion.Euler(0f, HelmBearing + 180f, 0f); // +Z hacia el eje (hacia el timonel)
+        Box("Pedestal", helm.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.28f, 1f, 0.28f), wood, true);
+        Box("Pedestal_Base", helm.transform, new Vector3(0f, 0.06f, 0f), new Vector3(0.5f, 0.12f, 0.5f), stone, false);
+        var wheel = new GameObject("Rueda").transform;
+        wheel.SetParent(helm.transform, false);
+        wheel.localPosition = new Vector3(0f, WheelHeight, 0.2f);
+        Box("Eje", wheel, Vector3.zero, new Vector3(0.12f, 0.12f, 0.2f), accent, false);
+        for (var i = 0; i < 8; i++)
+        {
+            var angle = i * 45f;
+            var rad = angle * Mathf.Deg2Rad;
+            var dir = new Vector3(Mathf.Sin(rad), Mathf.Cos(rad), 0f);
+            var rimLength = 2f * WheelRadius * Mathf.Tan(22.5f * Mathf.Deg2Rad) + 0.05f;
+            var rimCenter = Quaternion.Euler(0f, 0f, -22.5f) * dir * (WheelRadius * Mathf.Cos(22.5f * Mathf.Deg2Rad));
+            var rim = Box($"Aro_{i}", wheel, rimCenter, new Vector3(rimLength, 0.06f, 0.06f), wood, false);
+            rim.transform.localRotation = Quaternion.Euler(0f, 0f, -(angle + 22.5f));
+            if (i % 2 == 0)
+            {
+                var spoke = Box($"Radio_{i}", wheel, dir * (WheelRadius * 0.5f), new Vector3(0.04f, WheelRadius, 0.04f), wood, false);
+                spoke.transform.localRotation = Quaternion.Euler(0f, 0f, -angle);
+            }
+            var handle = Box($"Mango_{i}", wheel, dir * (WheelRadius + 0.09f), new Vector3(0.05f, 0.16f, 0.05f), accent, false);
+            handle.transform.localRotation = Quaternion.Euler(0f, 0f, -angle);
+        }
+        var interactPoint = new GameObject("PuntoInteraccion").transform;
+        interactPoint.SetParent(wheel, false);
+        var stand = new GameObject("PuntoTimonel").transform;
+        stand.SetParent(root.transform, false);
+        stand.localPosition = outward * Vector3.forward * HelmStandRadius + Vector3.up * Floor3Level;
+        stand.localRotation = outward; // mirando a la rueda (hacia fuera)
+        helm.AddComponent<LighthouseHelm>().EditorSetup(navConfig, stand, interactPoint);
+        helm.AddComponent<HelmWheelVisual>().EditorSetup(navConfig, wheel);
+
+        root.SetActive(false);
+        var hp = helm.transform.localPosition;
+        log.AppendLine($"{Floor3Name}: cubierta a {Floor3Level} m, linterna a {anchor.localPosition.y:F1} m, " +
+                       $"timón local ({hp.x:F2},{hp.y:F2},{hp.z:F2})");
+        return root;
+    }
+
+    // Columna de luz del destino (CourseMarker) en la raíz de la escena: las islas no se mueven con el faro.
+    static void BuildMarker(UnityEngine.SceneManagement.Scene scene, LighthouseNavigationConfig navConfig,
+        System.Text.StringBuilder log)
+    {
+        var material = AssetDatabase.LoadAssetAtPath<Material>(ArtDir + "/" + MarkerMaterialName + ".mat");
+        var marker = new GameObject(MarkerName);
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(marker, scene);
+        var column = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        column.name = "Columna";
+        Object.DestroyImmediate(column.GetComponent<Collider>());
+        column.transform.SetParent(marker.transform, false);
+        var renderer = column.GetComponent<MeshRenderer>();
+        renderer.sharedMaterial = material;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
+        marker.AddComponent<CourseMarker>().EditorSetup(navConfig, column.transform);
+        log.AppendLine(MarkerName + " creado en la raíz de Mar");
+    }
+
+    // Barandilla recta a lo largo del rumbo 'bearing' a la altura 'level' (como RadialRail).
+    static GameObject RadialRailAt(string name, Transform parent, float bearing, float aIn, float aOut, float side,
+        float level, float height, float thickness, Material material)
+    {
+        var a = P(bearing, aIn, 0f);
+        var b = P(bearing, aOut, 0f);
+        var rad = bearing * Mathf.Deg2Rad;
+        var tangent = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
+        var center = (a + b) * 0.5f + tangent * (side * thickness * 0.5f) + Vector3.up * (level + height * 0.5f);
+        var go = Box(name, parent, center, new Vector3(thickness, height, (b - a).magnitude), material, true);
+        go.transform.localRotation = Quaternion.Euler(0f, bearing, 0f);
+        return go;
     }
 
     // ---------- Utilidades ----------

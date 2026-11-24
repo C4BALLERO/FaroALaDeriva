@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd741fdde29d5aa4aa16ec2ab9f0c0e2, type: 3}
+  m_Name: LighthouseNavigationConfig
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Lighthouse.LighthouseNavigationConfig
+  cruiseSpeed: 1.5
+  acceleration: 0.25
+  startDelaySeconds: 2
+  haltDelaySeconds: 0.5
+  anchorMargin: 1
+  approachAngleStep: 15
+  approachMaxAngle: 120
+  pathTolerance: 0.5
+  alreadyThereDistance: 1.5
+  sailAtDawn: 1
+  sailAtDay: 1
+  haltWhenNotAllowed: 1
+  proceduralNames:
+  - Islote de la Garza
+  - Cayo Sereno
+  - Isla de los Cocos
+  - "Pe\xF1\xF3n Gris"
+  - Cayo de la Tortuga
+  - Islote Ventoso
+  - Isla del Junco
+  - Cayo Brillante
+  proceduralNameFormat: Islote {0}
+  helmRange: 2.2
+  helmRangeTolerance: 0.75
+  stickThreshold: 0.6
+  wheelDegreesPerStep: 45
+  wheelTurnSpeed: 240
+  wheelSailingSpin: 20
+  promptTake: "Tomar el tim\xF3n \xB7 {0}"
+  promptHolding: "Soltar tim\xF3n \xB7 Elegida: {0} ({1:0} m, ~{2:0} s) \xB7 A/D
+    cambiar \xB7 W zarpar \xB7 S ancla \xB7 {3}"
+  promptBusy: "Tim\xF3n ocupado \xB7 {0}"
+  statusIdle: Anclado
+  statusSailing: Rumbo a {0} (~{1:0} s)
+  statusArrived: Anclado junto a {0}
+  statusHalted: Ancla echada
+  statusNight: De noche no se navega
+  markerHeight: 40
+  markerWidth: 0.6
+  markerPreviewScale: 0.5
+  logCourse: 1

@@ -17,14 +17,17 @@ namespace FaroALaDeriva.Lighthouse
     {
         [SerializeField] private LighthouseFloatConfig config;
 
-        // Punto y rumbo de reposo del faro (la deriva de fases futuras moverá el ancla desde el host).
+        // Punto y rumbo de reposo del faro al empezar la partida. F4-02: con LighthouseNavigation el punto de reposo en
+        // el plano es función del tick (AnchorAt); de AnchorPosition solo se usa la altura (Y) y el rumbo.
         [Networked] public Vector3 AnchorPosition { get; private set; }
         [Networked] public float AnchorYaw { get; private set; }
 
         private Rigidbody _body;
+        private LighthouseNavigation _navigation;
 
         private void Awake()
         {
+            _navigation = GetComponent<LighthouseNavigation>();
             _body = GetComponent<Rigidbody>();
             _body.isKinematic = true;
             _body.useGravity = false;
@@ -68,7 +71,7 @@ namespace FaroALaDeriva.Lighthouse
         // Pose del faro en un instante de red (s desde el tick 0).
         public Pose EvaluatePose(double time)
         {
-            var anchor = AnchorPosition;
+            var anchor = AnchorAt(time);
             if (config == null)
             {
                 return new Pose(anchor, Quaternion.Euler(0f, AnchorYaw, 0f));
@@ -87,6 +90,27 @@ namespace FaroALaDeriva.Lighthouse
             };
             return SeaFloat.Evaluate(anchor, AnchorYaw, hull, time);
         }
+
+        // Punto de reposo (sin oleaje) en un instante de red: el ancla de la partida o, navegando, el punto del viaje
+        // en ese instante (LighthouseNavigation.PlanarAt, determinista).
+        public Vector3 AnchorAt(double time)
+        {
+            var anchor = AnchorPosition;
+            if (_navigation != null && _navigation.IsReady)
+            {
+                var planar = _navigation.PlanarAt(time);
+                anchor.x = planar.x;
+                anchor.z = planar.y;
+            }
+            return anchor;
+        }
+
+        public Vector3 AnchorAtTick(int tick) => AnchorAt(TickTime(tick));
+
+        // Centro del faro (sin oleaje) en el tick actual. Para el director de ecos, oleadas, etc.
+        public Vector3 CurrentAnchor => Runner != null && Object != null && Object.IsValid
+            ? AnchorAtTick(Runner.Tick)
+            : AnchorPosition;
 
         // Pose del faro en un tick de simulación (la misma en host y clientes).
         public Pose EvaluatePoseAtTick(int tick)
@@ -132,7 +156,7 @@ namespace FaroALaDeriva.Lighthouse
             var peer = Runner.IsServer ? "Host" : "Client";
             Debug.Log($"[Faro][{peer}] tick={Runner.Tick.Raw} pos={pose.position.ToString("F4")} " +
                       $"pitch={NormalizeAngle(euler.x):F3} roll={NormalizeAngle(euler.z):F3} " +
-                      $"seaH={SeaWaves.Height(AnchorPosition.x, AnchorPosition.z, TickTime(Runner.Tick)):F4}");
+                      $"seaH={SeaWaves.Height(pose.position.x, pose.position.z, TickTime(Runner.Tick)):F4}");
         }
 
         private static float NormalizeAngle(float angle)

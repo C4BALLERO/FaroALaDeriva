@@ -1,14 +1,14 @@
 ---
 tipo: diseño
 fecha: 2026-11-20
-tarea: F3-12
+tarea: F3-12, F4-02
 estado: vigente
-tags: [faro, pisos, taller, crafteo, herramientas, armas, red, datos]
+tags: [faro, pisos, taller, timon, crafteo, herramientas, armas, red, datos]
 ---
 
 # Pisos del faro
 
-El faro crece hacia arriba: cada piso cuesta recursos y desbloquea una función ([[GDD]] §4 "Pisos"). Esta nota cubre el **piso 2, Taller** (tarea F3-12): se construye ya en la Zona 1 y trae la mesa del Taller con las herramientas y armas de metal, que quedan bloqueadas hasta la Zona 2 según la decisión [[Metal solo en la Zona 2]]. Estado de la tarea en [[PROGRESS]].
+El faro crece hacia arriba: cada piso cuesta recursos y desbloquea una función ([[GDD]] §4 "Pisos"). Esta nota cubre el **piso 2, Taller** (tarea F3-12) y el **piso 3, Timón** (F4-02, más abajo): se construye ya en la Zona 1 y trae la mesa del Taller con las herramientas y armas de metal, que quedan bloqueadas hasta la Zona 2 según la decisión [[Metal solo en la Zona 2]]. Estado de la tarea en [[PROGRESS]].
 
 ![[faro-piso2.png]]
 
@@ -17,7 +17,7 @@ El faro crece hacia arriba: cada piso cuesta recursos y desbloquea una función 
 - **Coste:** **20 Piedra + 15 Madera + 10 Fibra**. Todo de la Zona 1: piedra de las rocas (con pico), madera de árboles y restos, fibra de plantas y algas ([[Nodos de recursos]], [[Islas fijas de la Zona 1]]). Piedra como base porque el GDD la reserva para los pisos del faro. Con un pico de madera, 20 de piedra son unas 4 rocas.
 - **Quién paga:** solo quien pulsa E, de su inventario. El grupo junta el material en el [[Cofre compartido]] y uno lo saca.
 - **Qué desbloquea:** la mesa del Taller (recetas de piso 2) y una galería alta. El haz sube al nuevo tejado.
-- Los datos están en `Assets/_Game/Data/Lighthouse/LighthouseFloorsConfig.asset` (lista de pisos con nombre y coste, máx. 4 ingredientes). Los pisos 3 y 4 se añadirán ahí en F4.
+- Los datos están en `Assets/_Game/Data/Lighthouse/LighthouseFloorsConfig.asset` (lista de pisos con nombre y coste, máx. 4 ingredientes). El piso 3 (Timón) se añadió en F4-02; el 4 llegará después.
 
 ## Forma (placeholder)
 
@@ -39,6 +39,33 @@ Todo es hijo de `Faro_Placeholder` y se balancea con él. Medidas en el espacio 
 - Puntales de madera bajo la galería en las esquinas que no caen sobre la escalera (solo visual).
 
 ![[faro-piso2-escalera.png]]
+
+## Piso 3: Timón (F4-02)
+
+Se añadió en la tarea F4-02. La navegación (rumbo, viaje, qué sigue al faro, noche y red) está en [[Navegación del faro]].
+
+![[faro-piso3-timon.png]]
+
+- **Coste:** **30 Piedra + 20 Madera + 15 Fibra**. Todo de la Zona 1 y **sin Metal** ([[Metal solo en la Zona 2]]): se puede construir ya en la Zona 1. Es la mitad más caro que el piso 2 (unas 6 rocas con pico de madera).
+- **Quién paga:** quien pulsa E en la obra del piso 3, en la galería del piso 2.
+- **Qué desbloquea:** el timón (elegir hacia qué isla navega el faro) y una cubierta alta. El haz sube al nuevo tejado (**10,7 m**).
+- Datos en `LighthouseFloorsConfig.asset` (piso 3 "Timón"). `FloorsBuilder` lo añade si falta y conserva el coste si ya existe.
+
+| Pieza | Medidas | Notas |
+| --- | --- | --- |
+| Escalera | Helicoidal pegada a la columna del piso 2 (apotema 1,6 a 2,6), de 175° (galería, 5,1 m) a 345° (8,4 m) | Cuña maciza de piedra. Pendiente unos 34° en el borde interior + 3° de balanceo, por debajo de 45°. Barandilla por fuera en todo el tramo |
+| Cubierta | Octógono de apotema 3,6, suelo a 8,4 m (0,3 m de grosor) | Hueco sobre la escalera de 222° a 345° (apotema 1,6 a 2,6): 2,1 m libres sobre la escalera donde empieza |
+| Barandillas | 1 m, madera, con collider | Borde de la cubierta y borde del hueco (222°) |
+| Barrera invisible | 2 m, capa Ignore Raycast | Borde de la cubierta |
+| Columna y tejado | Columna de apotema 1,0 de 8,4 a 10,4 m con franja; tejado de apotema 1,3 hasta 10,7 m | `AnclaLinterna` a 10,7 m |
+| Timón | Pedestal y rueda a 90°, a 2,95 m del eje; timonel de pie a 2,1 m, mirando a la rueda | `LighthouseHelm` + `HelmWheelVisual`. E toma o suelta el timón |
+| Obra (punto de construcción) | En la galería a 163°, 3,55 m, junto al pie de la escalera | Hija de `Piso2_Taller`. E desde dentro (lado del eje) |
+| Puntales | Bajo la cubierta a 22,5°, 67,5°, 112,5° y 157,5° | Solo visual |
+
+- La escalera evita la mesa del Taller (135°) y la salida de la escalera del piso 2 (345°, apotema 2,6 a 3,8). Bajo la cubierta del piso 3 quedan 3 m libres sobre la galería.
+- Con el piso 3, el **tejado y la franja del piso 2 se apagan** (`LighthouseFloorLevel.replaces`): estorbarían en lo alto de la escalera. La cubierta del piso 3 tapa la columna.
+- Ecos: el piso 3 no cambia `LighthouseDeckLayout`. Los ecos de cubierta y los Trepadores no suben a la galería ni al piso 3.
+- **Probado** sin red y en MPPM: construir con E, subir con `NavigationDebug.Climb3` (input de red real) de 5,15 a 8,45 m, tomar el timón y navegar. Ver [[Navegación del faro]].
 
 ## Red
 
@@ -164,7 +191,7 @@ Para probar las recetas de metal: `CraftingDebug.SetUnlocked(-1, 2)` (zona 2) e 
 - **@ui:** iconos de los items nuevos. El panel de crafteo ya muestra las recetas bloqueadas ("Bloqueada: piso 2, zona 2").
 - **@mundo (F4-05):** la fuente de Metal (naufragios, ruinas) en las islas de la Zona 2 y nodos con `MinToolTier` 2.
 - **@audio:** sonido de obra al construir (`OnFloorsChanged`).
-- **F4:** pisos 3 y 4 (añadir a `LighthouseFloorsConfig` y otro `LighthouseFloorLevel` con su obra), paso de zona real (sustituye `DayNightCycle.Zone` en el desbloqueo). **F4-09:** trampas en la mesa del Taller. **F4-13:** cargar `Floors` con `HostSetFloors`.
+- **F4:** piso 4 (añadir a `LighthouseFloorsConfig` y otro `LighthouseFloorLevel` con su obra, como el 3), paso de zona real (sustituye `DayNightCycle.Zone` en el desbloqueo). **F4-09:** trampas en la mesa del Taller. **F4-13:** cargar `Floors` con `HostSetFloors`.
 - No se probó con 3–4 jugadores ni la subida con teclado real (solo con `DebugSetMove`, que va por el mismo input de red).
 
-← [[PROGRESS]] · [[Estado del faro]] · [[Crafteo]] · [[GDD]]
+← [[PROGRESS]] · [[Estado del faro]] · [[Navegación del faro]] · [[Crafteo]] · [[GDD]]

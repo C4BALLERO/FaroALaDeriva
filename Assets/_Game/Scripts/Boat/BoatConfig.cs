@@ -89,6 +89,15 @@ namespace FaroALaDeriva.Boat
         [Tooltip("Alcance (m) desde el pecho al punto del amarre en la cubierta.")]
         [Min(0.5f)] public float dockInteractRange = 2.5f;
 
+        [Header("Amarrado al faro navegando (F4-02)")]
+        [Tooltip("Un bote vacío a menos de esto (m, en el plano) del punto de amarre va atado: sigue al faro cuando navega. " +
+                 "Con alguien dentro o más lejos, no (se queda donde está). 0 = nunca.")]
+        [Min(0f)] public float mooringFollowRadius = 4f;
+        [Tooltip("Velocidad (m/s) con la que un bote atado vuelve a su sitio exacto junto al casco.")]
+        [Min(0f)] public float mooringPullSpeed = 0.6f;
+        [Tooltip("Giro (°/s) con el que un bote atado se pone paralelo al casco.")]
+        [Min(0f)] public float mooringTurnSpeed = 15f;
+
         [Header("Textos del aviso [E]")]
         public string promptBoardRower = "Subir al bote (remar)";
         public string promptBoardPassenger = "Subir al bote";

@@ -22,6 +22,15 @@ MonoBehaviour:
       amount: 15
     - item: {fileID: 11400000, guid: 721dfe8a513f80843b62a2165f2731af, type: 2}
       amount: 10
+  - floor: 3
+    displayName: "Tim\xF3n"
+    cost:
+    - item: {fileID: 11400000, guid: 042570fe6f35d444eae01235cb58fa41, type: 2}
+      amount: 30
+    - item: {fileID: 11400000, guid: 949b01038c8e0ac4cbaa7c53949c51da, type: 2}
+      amount: 20
+    - item: {fileID: 11400000, guid: 721dfe8a513f80843b62a2165f2731af, type: 2}
+      amount: 15
   interactRange: 2.5
   hostRangeTolerance: 0.75
   promptFormat: 'Construir piso {1}: {0} ({2})'

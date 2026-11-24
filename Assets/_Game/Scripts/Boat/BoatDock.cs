@@ -14,6 +14,7 @@ namespace FaroALaDeriva.Boat
     //   (Madera), solo si no hay ya un bote junto al amarre. Con el máximo de botes en el mar, el más lejano sin
     //   nadie dentro se pierde (se lo lleva la corriente). No es una receta de la mesa: el bote no es un item.
     // La pose del amarre es hija del faro: se calcula con la pose del faro en el tick (LighthouseFloat).
+    // F4-02: un bote vacío junto al amarre va atado y sigue al faro cuando navega (RowBoat.FollowMooring).
     [RequireComponent(typeof(LighthouseFloat))]
     public class BoatDock : NetworkBehaviour, IInteractable
     {
@@ -36,6 +37,7 @@ namespace FaroALaDeriva.Boat
 
         public bool IsReady => Object != null && Object.IsValid;
         public BoatConfig Config => config;
+        public LighthouseFloat Floater => _floater;
 
         private LighthouseFloat _floater;
         private Pose _mooringLocal;

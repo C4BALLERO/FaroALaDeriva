@@ -23,9 +23,13 @@ namespace FaroALaDeriva.Lighthouse
 
         [Tooltip("Punto de construcción de este piso (FloorBuildSite). Solo se ve mientras falta y existe el de debajo.")]
         public GameObject buildSite;
+
+        [Tooltip("Piezas de los pisos de debajo que este piso sustituye (p. ej. el tejado del piso 2 bajo la cubierta del " +
+                 "piso 3): se apagan cuando este piso existe.")]
+        public List<GameObject> replaces = new List<GameObject>();
     }
 
-    // Pisos del faro en red (F3-12; GDD §4 "Pisos": el faro crece hacia arriba, cada piso cuesta recursos y
+    // Pisos del faro en red (F3-12, piso 3 Timón en F4-02; GDD §4 "Pisos": el faro crece hacia arriba, cada piso cuesta recursos y
     // desbloquea una función; §Multijugador: "Faro: combustible, integridad, pisos" con autoridad del host).
     // Vive en Faro_Placeholder, dentro de su NetworkObject de escena (como LighthouseState): quien entra tarde recibe
     // Floors con el resto del faro y Spawned le enciende los pisos que ya existen.
@@ -301,6 +305,16 @@ namespace FaroALaDeriva.Lighthouse
                 if (level.root != null && level.root.activeSelf != built)
                 {
                     level.root.SetActive(built);
+                }
+                if (level.replaces != null)
+                {
+                    foreach (var replaced in level.replaces)
+                    {
+                        if (replaced != null && replaced.activeSelf == built)
+                        {
+                            replaced.SetActive(!built);
+                        }
+                    }
                 }
                 var siteVisible = level.floor == floors + 1;
                 if (level.buildSite != null && level.buildSite.activeSelf != siteVisible)

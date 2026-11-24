@@ -156,6 +156,7 @@ Asset: `Assets/_Game/Data/Lighthouse/LighthouseConfig.asset` (`LighthouseConfig`
 - **F4-13 (guardado):** guardar `Fuel` e `Integrity`. Al cargar, usar `HostSetFuel` y `HostSetIntegrity`. `Lit` sale solo del combustible.
 - **Reparar al atardecer:** `HostRepair(amount)` ya existe. El coste y la interacción son de una tarea futura.
 - **F3-12 (pisos, hecho):** los pisos van en un componente aparte del mismo NetworkObject, `LighthouseFloors` (`[Networked] Floors`), no en `LighthouseState`. Ver [[Pisos del faro]]. La [[Derrota]] no quita pisos; `DawnSnapshot` guarda `Floors` para F4-13.
+- **F4-02 (timón y navegación, hecho):** el faro navega entre islas desde el piso 3. El punto de reposo ya no es fijo: `LighthouseFloat.AnchorAt(t)` lo toma del viaje de `LighthouseNavigation` (función del tick) y `CurrentAnchor` da el del tick actual. `AnchorPosition` solo aporta la altura y el rumbo. `DawnSnapshot` guarda también `LighthousePosition`. Ver [[Navegación del faro]].
 
 **De dónde sale hoy el Aceite de Luz:** de las **Chispas Grises**. Al matar una con un arma, quien da el golpe final recibe **1–2 unidades** directamente en el inventario (ver [[Chispa Gris]], sección Botín). Decisión: [[Aceite de Luz de las Chispas]]. Las medusas luminosas y los cristales del GDD llegarán con sus zonas. Para pruebas sigue valiendo meterlo a mano (`InventoryDebug.Give(5, n)` o `StorageDebug.Fill(5, n)`).
 
