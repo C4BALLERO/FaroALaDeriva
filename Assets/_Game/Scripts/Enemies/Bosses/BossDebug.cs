@@ -46,7 +46,7 @@ namespace FaroALaDeriva.Enemies.Bosses
                 var visual = boss.GetComponent<EnemyVisual>();
                 var medusaVisual = boss.GetComponent<MedusaMadreVisual>();
                 var animator = boss.GetComponentInChildren<Animator>();
-                var renderer = boss.GetComponentInChildren<MeshRenderer>();
+                var renderer = boss.GetComponentInChildren<Renderer>(); // SkinnedMeshRenderer desde el modelo de Blender
                 sb.AppendLine($"  material base {(visual != null && visual.BaseMaterial != null ? visual.BaseMaterial.name : "-")}, " +
                               $"renderer {(renderer != null && renderer.sharedMaterial != null ? renderer.sharedMaterial.name : "-")}, " +
                               $"Animator Phase2={(animator != null && animator.GetBool("Phase2"))}, " +

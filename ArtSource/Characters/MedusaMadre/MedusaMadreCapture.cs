@@ -17,7 +17,7 @@ public static class MedusaMadreCapture
     const string Out = "docs/adjuntos/";
     const string Medusa = "Assets/_Game/Prefabs/Enemies/MedusaMadre_Visual.prefab";
     const string Guardafaro = "Assets/_Game/Prefabs/Characters/Guardafaro_Visual_P1_Rojo.prefab";
-    const string Anim = "Assets/_Game/Art/Characters/MedusaMadre/Animations/MedusaMadre_";
+    const string Fbx = "Assets/_Game/Art/Characters/MedusaMadre/MedusaMadre.fbx"; // clips del modelo de Blender (2026-11-24)
     const string Mat2 = "Assets/_Game/Art/Characters/MedusaMadre/Materials/Eco_MedusaMadre_Fase2.mat";
     const int W = 640, H = 900;
     static readonly Vector3 MedusaPos = new Vector3(0, 0, 16f); // a 16 m del centro del faro, mirando hacia el
@@ -69,12 +69,19 @@ public static class MedusaMadreCapture
             Object.DestroyImmediate(go);
     }
 
+    static AnimationClip Clip(string id)
+    {
+        foreach (var o in AssetDatabase.LoadAllAssetsAtPath(Fbx))
+            if (o is AnimationClip c && c.name == "MedusaMadre_" + id) return c;
+        throw new System.Exception("falta el clip MedusaMadre_" + id);
+    }
+
     static GameObject SpawnMedusa(bool phase2, string clip, float t)
     {
         var inst = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Medusa));
         inst.transform.SetPositionAndRotation(MedusaPos, Quaternion.Euler(0, 180f, 0));
-        AssetDatabase.LoadAssetAtPath<AnimationClip>(Anim + clip + ".anim").SampleAnimation(inst, t);
-        AssetDatabase.LoadAssetAtPath<AnimationClip>(Anim + (phase2 ? "Fase2" : "Fase1") + ".anim").SampleAnimation(inst, 0.4f);
+        Clip(clip).SampleAnimation(inst, t);
+        Clip(phase2 ? "Fase2" : "Fase1").SampleAnimation(inst, 0.4f);
         if (phase2)
         {
             var m2 = AssetDatabase.LoadAssetAtPath<Material>(Mat2);

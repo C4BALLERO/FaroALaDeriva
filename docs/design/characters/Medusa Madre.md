@@ -3,7 +3,7 @@ tipo: personaje
 categoria: jefe
 zona: 1
 estado: en-unity
-modelo: placeholder
+modelo: blender
 fecha: 2026-11-20
 tags: [personaje, jefe, eco, medusa-madre]
 ---
@@ -12,16 +12,18 @@ tags: [personaje, jefe, eco, medusa-madre]
 
 > Primer jefe del juego: una medusa gigante hecha de niebla que emerge junto al faro en la **noche 5 de la Zona 1, Aguas Tranquilas** (ver [[GDD]], "Zonas"). Golpea la cubierta con dos tentáculos de ataque, suelta [[Chispa Gris|Chispas]] desde debajo de la campana y, a mitad de combate, se enfurece: le crece una corona de púas y su luz pasa de violeta a magenta.
 
-> [!warning] Modelo placeholder
-> El modelo actual está hecho con mallas low-poly generadas por código (cúpula, elipsoides, conos y tubos), porque aún no hay packs del Asset Store (F0-07) y el proyecto no hace modelado propio. Ver [[Adelantar islas y enemigos]]. Cuando llegue el modelo definitivo se conservan el prefab, el Animator, los parámetros, los puntos hijos y los materiales: solo se cambia el hijo `Model`.
+> [!info] Modelo propio en Blender
+> Desde el 2026-11-24 el modelo, el rig y los clips salen de scripts de Blender ([[Modelos propios en Blender]]). Sustituye al placeholder por código sin cambiar el prefab, el Animator, los parámetros, los materiales ni los puntos que usa la IA. Cómo se rehace: **Origen del modelo**.
+
+![[medusa-madre-unity.png]]
 
 ## Silueta
 
 **Cúpula + líneas verticales** ([[style]] §3.2 y §3.3). Se reconoce a cualquier distancia por tres rasgos:
 
-- **Campana en cúpula** de 8 m de diámetro, con 8 nervios luminosos que bajan de la cima al borde y 16 lóbulos colgantes que se deshilachan.
+- **Campana en cúpula** de 8 m de diámetro, con 8 nervios luminosos que bajan de la cima al borde y 16 lóbulos colgantes que se deshilachan (los cinco delanteros son cortos para no tapar el núcleo).
 - **Cortina de tentáculos**: 16 tentáculos finos cuelgan del borde hasta el agua y siguen por debajo; 4 brazos orales ondulados bajan por el centro.
-- **Dos tentáculos de ataque** gruesos, con púas en la punta, que cuelgan del borde delantero. Al atacar se levantan por encima de la campana: esa pose (dos líneas oblicuas sobre la cúpula) avisa del golpe.
+- **Dos tentáculos de ataque** gruesos, con una maza de garfios en la punta, que cuelgan del borde delantero. Al atacar se levantan por encima de la campana: esa pose (dos líneas oblicuas sobre la cúpula) avisa del golpe.
 
 Su núcleo violeta asoma **bajo la campana**: desde la cubierta, que queda por debajo del borde, se ve el núcleo, el hueco iluminado de la subumbrela y los brazos orales.
 
@@ -34,19 +36,22 @@ No debe confundirse con nada: es el único ser con forma de cúpula y el más gr
 ## Tamaño
 
 - **Campana:** 8 m de diámetro (8,5 m con los lóbulos). La cima está a **10,6 m** sobre el agua y el borde a unos **5,2 m**.
-- **Tentáculos finos:** del borde hasta **−3,4 m** (bajo el agua). **Tentáculos de ataque:** hasta −4,6 m en reposo (10 m de largo en tres tramos).
-- **Alto total:** 15,3 m de la cima a la punta de los tentáculos de ataque. Visibles sobre el agua: 10,6 m.
+- **Tentáculos finos:** del borde hasta **−3,4 m** (bajo el agua). **Tentáculos de ataque:** hasta −4,1 m en reposo (8,7 m de largo en cuatro tramos).
+- **Alto total:** 14,7 m de la cima a la punta de los tentáculos de ataque; la cima queda a 10,6 m sobre el agua (11,4 m con la corona de la fase 2).
 - **Pivote a nivel del mar** (y = 0), 1 unidad = 1 m, Y arriba, mira hacia **+Z** (hacia el faro).
-- **Triángulos:** **4.920** en 12 renderers (límite duro de los jefes en [[style]] §2.1: 15.000; LOD1: 6.000). El placeholder ya cabe en el presupuesto de LOD1, así que no lleva LOD Group; el modelo definitivo sí lo necesitará.
+- **Triángulos:** **10.036** (LOD0) y **3.432** (LOD1). Límites de los jefes en [[style]] §2.1: 15.000 y 6.000. LOD Group: LOD1 por debajo del 25 % de la pantalla; se oculta al 1 %.
+- **Huesos:** **70** (límite 75), como mucho 4 por vértice.
 
-| Renderer | Tris | Qué es |
-| --- | --- | --- |
-| `Bell` | 1.984 | Cúpula exterior, subumbrela, anillo del borde, 8 nervios y 16 lóbulos |
-| `Spikes` | 192 | Corona de la fase 2 (escala 0 en la fase 1) |
-| `Core` | 312 | Núcleo (punto débil) y 4 gónadas |
-| `OralArms` | 560 | 4 brazos orales |
-| `Tentacles_A` / `Tentacles_B` | 768 + 768 | 16 tentáculos finos, en dos grupos alternos |
-| `TentacleL` / `TentacleR` (con `Mid` y `Tip`) | 168 + 168 | Tentáculos de ataque en tres tramos |
+| Parte | LOD0 | LOD1 | Qué es |
+| --- | --- | --- | --- |
+| Campana | 2.304 | 704 | Cúpula de ocho gajos, subumbrela y grosor del borde |
+| Nervios | 352 | 192 | 8 crestas luminosas de la cima al borde |
+| Lóbulos | 576 | 256 | 16 láminas de doble cara |
+| Núcleo | 664 | 192 | Núcleo, tallo y 4 gónadas |
+| Brazos orales | 1.144 | 280 | 4 brazos retorcidos de sección estrellada |
+| Tentáculos finos | 2.656 | 864 | 16 |
+| Tentáculos de ataque | 1.908 | 656 | 2, con 12 garfios cada uno (6 en el LOD1) |
+| Corona | 432 | 288 | 24 púas en dos anillos (escala 0 en la fase 1) |
 
 ## Paleta
 
@@ -65,9 +70,10 @@ Las dos intensidades están dentro del escalón 3 de la jerarquía de brillo (1,
 
 Los dos son del shader compartido `FaroALaDeriva/Eco Niebla` (`Assets/_Game/Art/Characters/Ecos/Eco_Niebla.shader`), **sin cambios en el shader**: los demás ecos no se tocan. Los valores comunes vienen de la plantilla `Eco_Niebla_Base.mat`. El shader está descrito en la ficha de [[Chispa Gris]].
 
-- `Assets/_Game/Art/Characters/MedusaMadre/Materials/Eco_MedusaMadre.mat`: fase 1. Es el único material que lleva el prefab (los 12 renderers lo comparten).
+- `Assets/_Game/Art/Characters/MedusaMadre/Materials/Eco_MedusaMadre.mat`: fase 1. Es el único material que lleva el prefab (los dos LOD lo comparten).
 - `Assets/_Game/Art/Characters/MedusaMadre/Materials/Eco_MedusaMadre_Fase2.mat`: fase 2. Lo pone F3-14 cambiando el material de los renderers (como el `Bebedor_Lleno` de [[style]] §1.5). Con este son 2 materiales, el máximo de los jefes.
-- **Color de vértice:** R = núcleo (el núcleo a 1; gónadas 0,8; nervios 0,55; subumbrela 0,3; arranque de los brazos orales 0,3; puntas de las púas 0,5). G = deshilachado (lóbulos, puntas de los tentáculos y de los brazos).
+- **Color de vértice:** R = núcleo (el núcleo a 1; gónadas 0,8; nervios 0,55; puntas de las púas y de los garfios 0,5; tallo 0,45; subumbrela y arranque de los brazos orales 0,3; maza 0,12). G = deshilachado (lóbulos, puntas de los tentáculos y de los brazos). Se exporta como color lineal.
+- **Normales suaves dentro de cada pieza** (como el placeholder): el shader desplaza cada vértice por su normal (`_WobbleAmount`) y con normales por cara se abren rendijas.
 
 | Parámetro | Fase 1 | Fase 2 | Para qué |
 | --- | --- | --- | --- |
@@ -87,27 +93,24 @@ Sin luces propias: el violeta lo dan el material y el bloom. No suma al límite 
 `Assets/_Game/Prefabs/Enemies/MedusaMadre_Visual.prefab`. Jerarquía (las rutas importan: los clips animan estos nombres):
 
 ```
-MedusaMadre_Visual            (Animator, sin root motion)
-└─ Model
-   ├─ SlamTarget_L / _R       (marcas fijas: donde golpean los tentáculos de ataque)
-   └─ Root                    (flota, se inclina, se hunde al morir)
-      ├─ Bell                 (campana; pivote en el centro de la cúpula, a 6 m: late con su escala)
-      │  ├─ Spikes            (corona de la fase 2; escala 0 en la fase 1)
-      │  └─ BeamTarget
-      ├─ Core                 (núcleo y gónadas; pivote a 5 m)
+MedusaMadre_Visual                 (Animator, sin Avatar ni root motion)
+└─ Model                           (armature del FBX desempaquetada + LOD Group; girada 90° en X por el eje del FBX)
+   ├─ MedusaMadre_LOD0 / _LOD1     (SkinnedMeshRenderer)
+   ├─ SlamTarget_L / _R            (marcas fijas: donde golpean los tentáculos de ataque)
+   └─ Root                         (flota, se inclina, se hunde al morir)
+      ├─ Bell                      (campana: late con su escala)
+      │  ├─ BeamTarget
+      │  ├─ Spikes                 (corona de la fase 2; escala 0 en la fase 1)
+      │  └─ Bell_Rim_0..7          (borde: se contrae en cada latido)
+      │     └─ Tentacle_00..15 → _1   (16 tentáculos finos, dos por hueso del borde)
+      ├─ Core                      (núcleo)
       │  ├─ WeakPoint
       │  └─ SummonOrigin
-      ├─ OralArms             (4 brazos orales; pivote a 5 m)
-      ├─ Tentacles_A          (8 tentáculos finos; pivote a 5,15 m)
-      ├─ Tentacles_B          (los otros 8, se mecen a destiempo)
-      ├─ TentacleL            (tramo 1 del tentáculo de ataque izquierdo; pivote en el borde delantero)
-      │  └─ Mid               (tramo 2, a 3,6 m)
-      │     └─ Tip            (tramo 3 con púas, a 3,4 m)
-      │        └─ Hitbox_TentacleL
-      └─ TentacleR            (igual, a la derecha)
+      ├─ OralArms → OralArm_0..3 → _1 → _2
+      └─ TentacleL / TentacleR → _1 → _2 → _Tip → Hitbox_Tentacle{L,R}
 ```
 
-- Solo es visual: sin `NetworkObject`, colliders ni scripts. Componentes: `Animator`, `MeshFilter`, `MeshRenderer`, `Transform`. El prefab de red de F3-14 lo anida (como "Visual") y escribe los parámetros del Animator.
+- Solo es visual: sin `NetworkObject`, colliders ni scripts. Componentes: `Animator`, `LODGroup`, `SkinnedMeshRenderer`, `Transform`. El prefab de red de F3-14 lo anida (como "Visual") y escribe los parámetros del Animator.
 - `Animator`: Culling Mode "Cull Update Transforms" y `Apply Root Motion` desactivado ([[style]] §2.3). Los renderers no proyectan ni reciben sombras.
 
 ### Puntos hijos para @ia
@@ -119,8 +122,8 @@ Posiciones en reposo, en metros, en el espacio del prefab (pivote a nivel del ma
 | `BeamTarget` | `Model/Root/Bell/BeamTarget` | (0; 7,5; 0) | Centro de la campana: a dónde apuntan el haz, la linterna y el arpón; ancla de la barra de vida del jefe |
 | `WeakPoint` | `Model/Root/Core/WeakPoint` | (0; 5,2; 0) | Centro del núcleo: **punto débil**. Se ve desde la cubierta, bajo el borde de la campana |
 | `SummonOrigin` | `Model/Root/Core/SummonOrigin` | (0; 3,8; 1,2) | Origen de las [[Chispa Gris\|Chispas]] invocadas y de cualquier proyectil (sale entre los brazos orales, hacia delante) |
-| `Hitbox_TentacleL` / `_R` | `Model/Root/Tentacle{L,R}/Mid/Tip/Hitbox_Tentacle{L,R}` | (±1,6; −3,1; 3,9) en reposo | Centro del tramo con púas. **Sigue la animación**: sirve para VFX, sonido y depuración, no para la lógica |
-| `SlamTarget_L` / `_R` | `Model/SlamTarget_{L,R}` | (±2,05; 1,2; 8,76) | **Fijos.** Donde cada tentáculo de ataque cruza la altura de la cubierta (1,2 m sobre el mar) en el impacto del clip (1,0 s). Los calcula el builder sobre el clip `Attack` |
+| `Hitbox_TentacleL` / `_R` | `Model/Root/Tentacle{L,R}/…_1/…_2/…_Tip/Hitbox_Tentacle{L,R}` | (±1,46; −3,12; 3,29) en reposo | Centro del tramo con púas. **Sigue la animación**: sirve para VFX, sonido y depuración, no para la lógica |
+| `SlamTarget_L` / `_R` | `Model/SlamTarget_{L,R}` | (±2,05; 1,2; 8,76) | **Fijos.** Donde cada tentáculo de ataque cruza la altura de la cubierta (1,2 m sobre el mar) en el impacto del clip (1,0 s). El clip `Attack` está hecho para caer ahí: error medido en Play a 1,0 s, 0,01–0,03 m |
 
 ## Animaciones
 
@@ -146,12 +149,13 @@ Animator Controller: `Assets/_Game/Art/Characters/MedusaMadre/Animations/MedusaM
 | --- | --- | --- | --- |
 | Idle (por defecto) | `MedusaMadre_Idle` (4 s, bucle) | `Speed < 0,1` | Move, Attack, Summon, Hit, Stunned, PhaseChange, Die |
 | Move | Blend tree 1D por `Speed`: `MedusaMadre_Move` a 0,5 m/s (timeScale 0,5) y a 3 m/s (timeScale 1,4) | `Speed > 0,0999` | Idle y los mismos que Idle |
-| Attack | `MedusaMadre_Attack` (2,2 s; **impacto a 1,0 s**) | trigger `Attack` desde Idle o Move | Idle, Move o Stunned al 90 %; Hit, Stunned, PhaseChange o Die en cualquier momento |
+| Attack | `MedusaMadre_Attack` (3,0 s; **impacto a 1,0 s**, sobre la cubierta hasta **2,4 s**) | trigger `Attack` desde Idle o Move | Idle, Move o Stunned al 90 %; Hit, Stunned, PhaseChange o Die en cualquier momento |
 | Summon | `MedusaMadre_Summon` (2,0 s; **suelta a 1,0 s**) | trigger `Summon` desde Idle o Move | Igual que Attack |
 | Hit | `MedusaMadre_Hit` (0,6 s) | trigger `Hit` desde Idle, Move, Attack, Summon o Stunned | Idle, Move o Stunned al 90 %; PhaseChange o Die |
 | Stunned | `MedusaMadre_Stunned` (2,4 s, bucle) | `Stunned = true` desde Idle, Move, Attack o Summon (y al terminar Attack, Summon, Hit o PhaseChange) | Idle con `Stunned = false`; Hit, PhaseChange o Die |
 | PhaseChange | `MedusaMadre_PhaseChange` (2,6 s) | trigger `PhaseChange` desde cualquier estado vivo | Idle, Move o Stunned al 90 %; Die. **No la interrumpe un `Hit`** |
 | Die | `MedusaMadre_Die` (3,2 s) | trigger `Die` desde cualquier estado | Ninguna |
+| Emerge | `MedusaMadre_Emerge` (4,0 s) | Solo con `Animator.Play("Emerge")`: **nadie lo llama todavía** | Idle al 95 %; Die |
 
 Prioridad en cada estado: Die > PhaseChange > Hit > Stunned > Attack/Summon > deriva. Aturdida, `Attack` y `Summon` no hacen nada (el trigger queda cargado: haz `ResetTrigger`).
 
@@ -167,17 +171,19 @@ La simulación de `MedusaMadreVerify` recorre todas las transiciones y pasa: Idl
 **Lista**
 
 - [x] Idle: flota subiendo y bajando 35 cm; la campana se contrae una vez cada 4 s y los tentáculos se mecen a destiempo.
-- [x] Moverse (`Speed`): deriva inclinada hacia delante, late más rápido y los tentáculos quedan atrás.
-- [x] Atacar (`Attack`): levanta los dos tentáculos de ataque por encima de la campana (0,8 s) y los descarga hacia delante (impacto a 1,0 s); la campana se echa hacia delante.
+- [x] Moverse (`Speed`): deriva apenas inclinada (3°, para no tapar el núcleo), late más rápido y los tentáculos quedan atrás.
+- [x] Atacar (`Attack`): enrosca los dos tentáculos junto a la campana, los levanta por encima (0,8 s) y los descarga hacia delante (impacto a 1,0 s); se quedan sobre la cubierta retorciéndose hasta 2,4 s, se despegan hacia arriba y se recogen.
 - [x] Invocar o lanzar (`Summon`): se encoge, se echa atrás y escupe hacia delante con los brazos orales (a 1,0 s).
 - [x] Recibir golpe (`Hit`): sacudida hacia atrás y la campana se aplasta.
 - [x] Aturdida (`Stunned`): se hunde 0,8 m, se tambalea y los tentáculos cuelgan flojos.
 - [x] Cambio a fase 2 (`PhaseChange` + `Phase2`): se encoge, sube 1,6 m y se abre de golpe con los tentáculos en abanico; crece la corona de púas.
 - [x] Morir (`Die`): se infla, se desploma y se hunde 4,5 m inclinándose; la disolución la hace el material.
 - [ ] Barrido lateral con un tentáculo (segundo ataque). Si F3-14 lo quiere, se añade como trigger `Sweep` en una vuelta de @personajes.
-- [ ] Emerger del agua al aparecer. Por ahora la IA puede subir la raíz desde −10 m mientras suena el aviso.
+- [x] Emerger (`Emerge`, 4 s): sube con la campana cerrada y los tentáculos recogidos y se abre al final. Clip y estado hechos; falta que la IA lo llame. No mueve la raíz (la sube `MedusaMadreBehaviour`).
 
-Son clips por transform sobre las piezas del placeholder. Con el modelo definitivo se sustituyen por clips con rig Generic, con los mismos estados y parámetros.
+Son tomas del FBX (30 fps, rig Generic **sin Avatar**; rutas `Model/Root/...`). Máscaras `MedusaMadre_Base.mask` (todo menos `Spikes` y `Core`) y `MedusaMadre_Fase.mask` (solo esos dos), para que la capa Fase2 no pise a la base.
+
+**Nada atraviesa la cubierta:** en los nueve clips de la capa base, los tentáculos de ataque quedan 1 m o más por encima de la cubierta o fuera de ella, salvo en el golpe (1,0–2,4 s). Excepción conocida: si `Hit`, `PhaseChange` o `Die` cortan el golpe, la mezcla los recoge en línea recta y atraviesan el borde un instante.
 
 ## Notas para @ia (F3-14)
 
@@ -185,11 +191,11 @@ Valores orientativos de la parte visual. La lógica decide; la animación solo a
 
 - **Dónde ponerla:** raíz sobre el nivel del mar (y = 0; puede seguir las olas), mirando al faro con su +Z. Distancia recomendada entre el centro de la Medusa y el del faro: **unos 14 m**. Así el borde de la campana (4,2 m de radio) queda a unos 3 m del borde de la cubierta, y los `SlamTarget` caen a unos 5,2 m del centro del faro, sobre la cubierta (entre la torre, a 2,6 m, y el borde, a 6,5 m). Entre 13 y 15 m caen entre 4,2 y 6,2 m.
 - **Hurtboxes sugeridas:** esfera de unos **4,2 m** de radio en `BeamTarget` para la campana y esfera de **1,3 m** en `WeakPoint` para el núcleo. Los tentáculos no necesitan colisión.
-- **Ataque de tentáculos:** el clip avisa durante 0,8 s (los tentáculos suben por encima de la campana) y **golpea a 1,0 s**. Aplica el daño en ese momento con un temporizador propio en `FixedUpdateNetwork()`, en dos zonas de impacto fijas alrededor de `SlamTarget_L` y `SlamTarget_R` (por ejemplo cápsulas de 1 m de radio, de 2 m de largo hacia el faro). Cadencia mínima: lo que dura el clip, 2,2 s.
+- **Ataque de tentáculos:** el clip avisa durante 0,8 s (los tentáculos suben por encima de la campana) y **golpea a 1,0 s**. Aplica el daño en ese momento con un temporizador propio en `FixedUpdateNetwork()`, en dos zonas de impacto fijas alrededor de `SlamTarget_L` y `SlamTarget_R` (por ejemplo cápsulas de 1 m de radio, de 2 m de largo hacia el faro). Cadencia mínima: lo que dura el clip, 3,0 s.
 - **Invocar o lanzar:** suelta a **1,0 s**. Las Chispas o el proyectil salen de `SummonOrigin` (3,8 m de alto, delante del núcleo). Las Chispas pueden caer al agua y nadar hacia el faro como las de las oleadas.
 - **Al recibir daño:** trigger `Hit` y `_HitFlash` de 1 a 0 en unos 0,2 s.
 - **Aturdida** (haz con `stunOnHit`, linterna): `Stunned = true` y `_Stunned` a 1; al terminar, los dos a 0. El clip la hunde 0,8 m; las hurtboxes no tienen que seguirlo.
-- **Fase 2:** en el umbral de vida que decida F3-14, dispara `PhaseChange`, pon `Phase2 = true` y cambia el material de **los 12 renderers** a `Eco_MedusaMadre_Fase2.mat` (los dos materiales tienen las mismas propiedades). `Phase2` debe ser estado de red: quien entra tarde pone el bool y el material sin disparar `PhaseChange`.
+- **Fase 2:** en el umbral de vida que decida F3-14, dispara `PhaseChange`, pon `Phase2 = true` y cambia el material de **todos los renderers** (los dos LOD) a `Eco_MedusaMadre_Fase2.mat` (los dos materiales tienen las mismas propiedades). `Phase2` debe ser estado de red: quien entra tarde pone el bool y el material sin disparar `PhaseChange`.
   > [!important] `EnemyVisual` y el cambio de material
   > `EnemyVisual` guarda los `sharedMaterials` de cada renderer en `Awake` y los **restaura** al terminar cada destello, aturdido o muerte. Si F3-14 cambia el material desde fuera, el primer golpe lo devolvería al violeta. Hace falta que `EnemyVisual` acepte un cambio de material base (soltar la instancia temporal, cambiar los `sharedMaterials` guardados y el material de origen) o un visual propio del jefe.
 - **Al morir:** trigger `Die` y `_Dissolve` de 0 a 1 en **3,2 s** (lo que dura el clip: en su `EnemyData`, `deathDuration` = 3,2). El clip la hunde 4,5 m. Después, `Runner.Despawn`.
@@ -200,28 +206,25 @@ Valores orientativos de la parte visual. La lógica decide; la animación solo a
 
 ## Origen del modelo
 
-- **Ahora:** placeholder generado por código. Las mallas están guardadas como assets en `Assets/_Game/Art/Characters/MedusaMadre/Meshes/`. No usa nada de `Art/ThirdParty/`.
-- **Asset Store (F0-07):** una medusa low-poly **animada con rig Generic** (huesos en la campana y en los tentáculos), de 15.000 tris o menos. Buscar "low poly jellyfish", "stylized jellyfish animated" o packs de criaturas marinas low-poly. El color lo da el material de niebla, así que la textura del pack no importa. Lo importante: que la campana sea una cúpula clara y que se puedan separar (o añadir) dos tentáculos gruesos de ataque.
-- **O prompt para generador 3D con IA** (añadir al prompt base de [[style]] §4.2):
+Modelo propio hecho con scripts de Blender 5.3 ([[Modelos propios en Blender]]). No usa nada de `Art/ThirdParty/`.
 
-  > low-poly stylized giant jellyfish boss made of dark smoke, large dome-shaped bell 8 m wide with eight raised ribs from top to rim and a scalloped fringe of hanging lobes, a glowing round core under the bell, four wavy oral arms in the center, sixteen thin long tentacles hanging straight down from the rim, two much thicker front tentacles ending in barbed tips, about 15 m tall, single flat dark color
+**Cómo se regenera** (desde la raíz del repositorio)
 
-  Al adaptarlo ([[style]] §4.2): reducir a 15.000 tris o menos, quitar la textura, marcar el núcleo y los nervios en el canal R del color de vértice y las puntas en el canal G, y asignar `Eco_MedusaMadre.mat`. El original va en `ArtSource/Characters/MedusaMadre/` con su `prompt.txt`.
+1. Modelo, rig y clips (unos 20 s):
+   `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python ArtSource/Blender/MedusaMadre/build_medusa_madre.py`
+   Escribe `ArtSource/Blender/MedusaMadre/MedusaMadre.blend` (3 MB) y `Assets/_Game/Art/Characters/MedusaMadre/MedusaMadre.fbx` (5,1 MB), los dos en Git LFS.
+2. Unity: `ArtSource/Characters/MedusaMadre/MedusaMadreBlenderSetup.cs` (importador, máscaras, clips del controller y prefab; se puede repetir). Obligatorio si cambia la duración de un clip o un hueso.
+3. Comprobación: `MedusaMadreVerify.cs`, en la misma carpeta. Si cambia algún punto, `BossBuilder.cs` lo copia a `MedusaMadreData`.
+4. Render de la ficha: `render_medusa_madre.py` sobre el `.blend`.
 
-**Cambiar el placeholder por el modelo definitivo**
+| Script | Qué tiene |
+| --- | --- |
+| `mm_rig.py` | Medidas, puntos, postura del golpe y esqueleto |
+| `mm_geometry.py` | Geometría paramétrica (LOD0 y LOD1), colores de vértice y pesos |
+| `mm_anim.py` | Los 11 clips |
+| `mm_util.py` | Conversión de ejes (se modela en coordenadas de Unity) |
 
-1. En `MedusaMadre_Visual`, reemplazar el hijo `Model` por el modelo nuevo, con los mismos puntos hijos (`BeamTarget`, `WeakPoint`, `SummonOrigin`, `Hitbox_Tentacle{L,R}`, `SlamTarget_{L,R}`).
-2. Sustituir los clips del controller por los nuevos, con los mismos estados, capas y parámetros. La corona de púas puede seguir siendo un renderer aparte que escala la capa Fase2.
-3. Añadir un LOD Group (LOD1 de 6.000 tris o menos que conserve la cúpula y los tentáculos de ataque).
-4. Repetir las capturas y la prueba de silueta.
-
-**Scripts del placeholder**
-
-Están en `ArtSource/Characters/MedusaMadre/`, fuera de `Assets/`, así que Unity no los compila. Se ejecutan contra el Editor abierto con `unity command "script run" --file <script> --entry <Clase>.Run`; la cabecera de cada archivo trae el comando completo.
-
-- `MedusaMadreBuilder.cs`: genera o actualiza en su sitio las mallas, los dos materiales, los clips, el controller (con la capa Fase2) y el prefab. Conserva los GUID y los fileID. Su sección "Común a los ecos" es copia idéntica de la de `ChispaGrisBuilder.cs` y `TrepadorBuilder.cs`.
-- `MedusaMadreVerify.cs`: comprueba la Medusa y [[Vela]] (parámetros, capas, prefab, triángulos, materiales, luces, puntos hijos) y simula sus Animator.
-- `MedusaMadreCapture.cs`: rehace las dos capturas en una escena temporal sin guardar.
+**Placeholder retirado.** `MedusaMadreBuilder.cs` no hace nada si existe el FBX; para rehacerlo a propósito hay que poner `MedusaMadreBuilder.ForcePlaceholder = true`. Sus mallas (`Meshes/*.asset`) y clips (`Animations/*.anim`) siguen en el proyecto, sin uso.
 
 ## Comportamiento (resumen)
 
@@ -232,19 +235,29 @@ Jefe de la noche 5 de la Zona 1. Aparece junto al faro, golpea la cubierta con s
 Detalle completo, valores y pruebas en [[Jefe Medusa Madre]]. En corto:
 
 - **Aparece** en la noche 5 a los 150 s, a **13,5 m** del centro del faro (los `SlamTarget` caen a unos 5,2 m del centro, sobre la cubierta). Sube desde −10 m en 4 s; mientras sube no ataca ni recibe daño. Aviso "La Medusa Madre emerge de la Bruma" y barra de vida.
-- **Vida:** 1.200 con 1–2 jugadores (+35 % por cada jugador más). **Fase 2 al 50 %**: `PhaseChange` (2,6 s, invulnerable), `Phase2 = true` y `Eco_MedusaMadre_Fase2.mat` en los 12 renderers.
-- **Golpe de tentáculos** (clip `Attack`): marcas en la cubierta desde el inicio, impacto a 1,0 s en dos cápsulas desde `SlamTarget_{L,R}` 2 m hacia el centro (1,1 m de radio). 25 de daño (30 en la fase 2) y 1 de integridad por tentáculo. Los tentáculos quedan 1,4 s sobre la cubierta: es la única ventana para las armas. En la fase 2 puede encadenar un golpe doble.
+- **Vida:** 1.200 con 1–2 jugadores (+35 % por cada jugador más). **Fase 2 al 50 %**: `PhaseChange` (2,6 s, invulnerable), `Phase2 = true` y `Eco_MedusaMadre_Fase2.mat` en todos los renderers.
+- **Golpe de tentáculos** (clip `Attack`, 3,0 s): marcas en la cubierta desde el inicio, impacto a 1,0 s en dos cápsulas desde `SlamTarget_{L,R}` 2 m hacia el centro (1,1 m de radio). 25 de daño (30 en la fase 2) y 1 de integridad por tentáculo. Los tentáculos quedan 1,4 s sobre la cubierta: es la única ventana para las armas. En la fase 2 puede encadenar un golpe doble.
 - **Invocar** (clip `Summon`, suelta a 1,0 s): 3 Chispas (4 en la fase 2) desde delante de `SummonOrigin`; asaltan la cubierta como las de la oleada.
 - **Lluvia de niebla** (fase 2, clip `Summon`): 6 proyectiles desde `SummonOrigin` a puntos marcados de la cubierta (uno sobre cada guardafaros), 15 de daño, caen 1,4 s después de soltarlos.
 - **Debilidad:** la luz. El **núcleo** (`WeakPoint`) arde 10/s mientras lo toca la linterna o el haz. Las armas no llegan al núcleo. **Inmune al aturdido.**
 - **Muerte:** `Die` y disolución en 3,2 s. Si la derrotan, cada jugador recibe 3 de Aceite de Luz y 1 Perla de Bruma. Al amanecer se hunde sin botín.
 - **Red:** todo lo decide el host; fase, ataque en curso y marcas son estado de red (`BossPhases`). Quien entra tarde ve la fase 2 con su material sin la animación de cambio.
 - **Material de la fase 2 y `EnemyVisual`:** resuelto con `EnemyVisual.SetBaseMaterial` (el material base cambia y los destellos ya no lo devuelven al de la fase 1).
-- **Pendiente:** clip de emerger y uno propio para la lluvia (hoy reutiliza `Summon`); que los tentáculos del clip `Attack` se queden sobre la cubierta hasta 2,4 s (el clip dura 2,2 s).
+- **Hecho con el modelo de Blender:** los tentáculos se quedan sobre la cubierta hasta 2,4 s y existe el clip `Emerge`. **Pendiente:** que la IA llame a `Emerge`; un clip propio para la lluvia (hoy reutiliza `Summon`).
 
 ![[medusa-fase2.png]]
 
 ## Capturas
+
+**Modelo de Blender.** Render de Blender (reposo en la fase 1; ataque en alto y golpe en la fase 2). El material es de vista previa, no el shader del juego:
+
+![[medusa-madre-blender.png]]
+
+En el juego, de noche desde la cubierta: fase 1 al principio de esta ficha y fase 2 aquí (tomada con la inclinación anterior de `Move`, 12°):
+
+![[medusa-madre-unity-fase2.png]]
+
+**Placeholder (antes del 2026-11-24).** Las capturas que siguen son del modelo anterior. `MedusaMadreCapture.cs` ya usa los clips nuevos, pero las tiras no se han rehecho: la captura de día y la prueba de silueta a 20 m están pendientes.
 
 Tira de tres paneles: **de día** desde la cubierta, detrás de un [[Guardafaro]]; **de noche** (luna `#8FA8CC`, ambiente `#2C3E5C`, niebla lineal `#33445C` de 15 a 90 m) con un foco `#FFD34D` de intensidad 6 que hace de haz sobre la campana; y la **prueba de silueta** a 20 m. Escena temporal con un faro de prueba (cubierta de 6,5 m de radio a 1,2 m y torre de 2,6 m) y la Medusa a 16 m.
 
@@ -259,7 +272,7 @@ Fase 2 (material `Eco_MedusaMadre_Fase2` y capa Fase2): de día en reposo; de no
 ## Relacionado
 
 - Guía visual: [[style]] (§1.5 niebla y ecos, §1.9 jerarquía de brillo, §2 presupuesto y materiales, §3 siluetas)
-- Decisión: [[Adelantar islas y enemigos]]
+- Decisiones: [[Modelos propios en Blender]] · [[Adelantar islas y enemigos]]
 - Combate: [[Haz de luz]] · [[Combate]] · [[Estado del faro]] · [[Oleadas nocturnas]]
 - Personajes: [[Chispa Gris]] (la invoca) · [[Trepador]] · [[Vela]] · [[Guardafaro]]
 - Tareas: [[PROGRESS]]. F3-13 (esta ficha y el prefab visual), F3-14 (IA del jefe y sus dos fases: [[Jefe Medusa Madre]])

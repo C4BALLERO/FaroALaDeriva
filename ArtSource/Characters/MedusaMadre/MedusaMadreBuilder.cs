@@ -9,7 +9,8 @@
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Characters/MedusaMadre/MedusaMadreBuilder.cs" --entry "MedusaMadreBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
 // Despues: MedusaMadreVerify.cs y MedusaMadreCapture.cs (misma carpeta), y revisar la consola.
 // La seccion "Comun a los ecos" es una copia identica de la de ChispaGrisBuilder.cs y TrepadorBuilder.cs.
-// Cuando llegue el modelo definitivo este script deja de usarse: se reemplaza el hijo Model a mano.
+// RETIRADO: desde el modelo de Blender (MedusaMadre.fbx) Run() no hace nada salvo con ForcePlaceholder = true.
+// El modelo nuevo: ArtSource/Blender/MedusaMadre/build_medusa_madre.py + MedusaMadreBlenderSetup.cs.
 
 using System.Collections.Generic;
 using System.IO;
@@ -48,8 +49,17 @@ public static class MedusaMadreBuilder
     public const float AttackImpact = 1.0f, AttackLength = 2.2f, SummonRelease = 1.0f, SummonLength = 2.0f,
         PhaseLength = 2.6f, DieLength = 3.2f;
 
+    // Modelo de Blender (2026-11-24): si existe, este constructor del placeholder no hace nada para no pisarlo
+    // (prefab, clips y controller los mantiene ArtSource/Characters/MedusaMadre/MedusaMadreBlenderSetup.cs).
+    // Para volver al placeholder a proposito: MedusaMadreBuilder.ForcePlaceholder = true antes de Run().
+    const string BlenderFbx = "Assets/_Game/Art/Characters/MedusaMadre/MedusaMadre.fbx";
+    public static bool ForcePlaceholder;
+
     public static string Run()
     {
+        if (!ForcePlaceholder && File.Exists(BlenderFbx))
+            return "SKIP: existe " + BlenderFbx + " (modelo de Blender). Usa MedusaMadreBlenderSetup.Run, o pon " +
+                   "MedusaMadreBuilder.ForcePlaceholder = true para rehacer el placeholder (pisa prefab y controller).";
         foreach (var d in new[] { EcosDir, ArtRoot, MeshDir, MatDir, AnimDir, PrefabDir })
             EnsureFolder(d);
         var log = new System.Text.StringBuilder();
