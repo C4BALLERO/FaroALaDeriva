@@ -47,6 +47,7 @@ Crea los assets de texto y config si faltan (si existen, los conserva), el `Pane
 | Encima de la barra | **Aviso de interacción**: tecla `E` en una tecla de latón + "Mesa de trabajo" o "Cofre compartido". Con una ventana abierta no se dibuja. |
 | Abajo a la derecha | **Avisos breves** que se apilan hacia arriba (máx. 5) y se desvanecen a los 2,6 s. Borde verde si es bueno y rojizo si es malo. Si llega el mismo aviso seguido, solo se renueva. |
 | Centro, a un 28 % de la altura | **Alma:** "Reapareces en N s". Las barras se atenúan y aparece "Alma" bajo ellas. |
+| Sobre Vela, o fijo a la izquierda | **Bocadillo de Vela** (F3-15): tutorial de la primera partida y, más adelante, sus avisos de zona y humores. Ver [[Tutorial de Vela]]. |
 
 **Avisos:**
 
@@ -163,6 +164,8 @@ La tecla de daño de depuración (`PlayerConfig.editorDebugDamageKey`) sigue act
 **No probado:** una build (UI Toolkit y el tema por defecto se incluyen en el build, pero no se compiló ninguna) y el mando (solo está la tecla Select).
 
 ## Notas para tareas siguientes
+
+- **F3-15 (hecho):** tutorial de [[Vela]] con bocadillo en la HUD (`velaBubble`), teclas F (seguir) y F1 (saltar), y gancho `GameHud.Instance.Vela.Say(...)` para zonas y humores. Todo en [[Tutorial de Vela]].
 
 - **F2-11 / F2-13 (indicador del faro, arriba al centro):** añadir un bloque en `Hud.uxml` dentro de `hudRoot`, con su clase en `Hud.uss`. Las variables `--…` de la paleta ya están en `.hud-root`; el combustible usa `#FFD34D` (banda reservada, solo combustible y alertas del faro) y la integridad `#C9D6DC`. Los textos van en `UiTexts` y una clase `HudLighthouse` sigue el patrón de `HudVitals` (se suscribe en `Bind`, se suelta en `Unbind`). Para "Combustible bajo" basta `GameHud.Notices.Push(texto, NoticeKind.Bad)`; las alertas del faro pueden necesitar su propio estilo amarillo.
 - **F2-13 (hecho):** combustible, integridad, eventos y avisos mínimos ("Combustible bajo", "El faro se ha apagado", "El faro vuelve a brillar", "El faro se derrumba") en [[Estado del faro]]. El indicador con barras sigue siendo F6-01.

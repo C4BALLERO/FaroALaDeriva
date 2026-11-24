@@ -208,6 +208,46 @@ namespace FaroALaDeriva.UI
         public string islandChestSoul = "Un Alma no puede abrir cofres";
         public string islandChestNotReady = "El cofre no responde";
 
+        [Header("Vela: tutorial (F3-15)")]
+        public string velaName = "Vela";
+        [Tooltip("Contador del tutorial en el bocadillo. {0} = paso, {1} = total.")]
+        public string velaStepFormat = "Tutorial {0}/{1}";
+        public string velaContinueKey = "F";
+        public string velaContinueLabel = "Seguir";
+        public string velaSkipKey = "F1";
+        public string velaSkipLabel = "Saltar tutorial";
+        [Tooltip("Tras pulsar una vez la tecla de saltar. {0} = tecla.")]
+        public string velaSkipConfirmFormat = "¿Saltamos el tutorial? Pulsa {0} otra vez.";
+        public string velaSkipped = "¡Vale! Te dejo explorar. Estaré en la lámpara.";
+        [Tooltip("Paso 1: saludo. Una línea por pulsación de la tecla de seguir.")]
+        public string[] velaGreetingLines =
+        {
+            "¡Hola, guardafaro! Soy Vela, la lucecita que vive en esta lámpara.",
+            "Este faro va a la deriva por la Bruma. Si su luz se apaga, la Bruma nos traga. Te enseño lo básico."
+        };
+        [Header("Vela: pasos del tutorial")]
+        public string velaMoveLook = "Primero, estira las piernas: muévete con WASD y mira alrededor con el ratón.";
+        public string velaMoveLookDone = "¡Eso es! Ya te mueves como un viejo lobo de mar.";
+        public string velaIsland = "¿Ves esa isla? Ve nadando o en bote: pulsa E junto al amarre para subir.";
+        public string velaIslandDone = "¡Tierra firme! Las islas guardan todo lo que el faro necesita.";
+        public string velaSwimTip = "Nadar gasta estamina. Si se acaba, el mar te devuelve al faro.";
+        public string velaBoatTip = "Rema con W y S, gira con A y D. Pulsa E para bajar.";
+        public string velaGather = "Golpea árboles y arbustos con el clic izquierdo para sacar madera y fibra.";
+        public string velaGatherDone = "¡Buena recogida! Todo va a tu mochila.";
+        public string velaInventory = "Pulsa Tab o I para abrir la mochila.";
+        public string velaInventoryDone = "Ahí lo llevas todo. Tab o Esc la cierran.";
+        public string velaCraft = "Vuelve al faro y usa la mesa de trabajo con E. Con madera y fibra sale tu primera herramienta.";
+        public string velaCraftDone = "¡Tu primera herramienta! Ya eres guardafaro de verdad.";
+        public string velaLamp = "Esta lámpara es el corazón del faro. Trae Aceite de Luz y cárgalo aquí con E. Sale de medusas, cristales y ecos.";
+        public string velaLampDone = "¡Qué calorcito! Con aceite, la luz aguanta la noche.";
+        public string velaNightWarning = "Se pone el sol… De noche suben los ecos. Defiende el faro: el haz los quema, el remo golpea y la linterna los aturde.";
+        public string velaSurvive = "¡Ya vienen! Aguanta hasta el amanecer y que la luz no se apague.";
+        public string velaNightLost = "Uf, esta vez ganó la Bruma… Volvemos al amanecer. ¡Otra vez!";
+        public string velaSurviveDone = "¡Amanece! Has sobrevivido a tu primera noche.";
+        [Tooltip("Pasos de día hechos antes del atardecer: aviso suelto mientras se espera la noche.")]
+        public string velaFreeDay = "Aprovecha el día: junta materiales antes de que anochezca.";
+        public string velaFinished = "Ya sabes lo básico. Estaré en la lámpara. ¡Buena guardia!";
+
         // string.Format que no rompe la UI si alguien escribe mal un formato en el Inspector.
         public static string Format(string format, params object[] args)
         {

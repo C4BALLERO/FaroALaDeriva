@@ -22,3 +22,4 @@ MonoBehaviour:
   dragThreshold: 6
   pendingTimeout: 1.2
   resultSeconds: 4
+  velaTutorial: {fileID: 11400000, guid: a0270be2475629749acd25cbf1c89c0f, type: 2}

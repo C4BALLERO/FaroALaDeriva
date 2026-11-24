@@ -88,3 +88,88 @@ MonoBehaviour:
   lighthouseOut: El faro se ha apagado
   lighthouseRelit: El faro vuelve a brillar
   lighthouseCollapse: El faro se derrumba
+  brumaFlood: La Bruma inunda el faro
+  brumaRetreat: La Bruma se retira del faro
+  nightLostFormat: "Se pierde la noche {0}\u2026"
+  nightRetryFormat: Se repite la noche {0} desde el amanecer
+  climberFormat: Un Trepador sube por el lado {0}
+  sideNorth: norte
+  sideEast: este
+  sideSouth: sur
+  sideWest: oeste
+  waveStartDefault: La Bruma se acerca
+  waveBatchFormat: Ecos por el lado {0}
+  waveAllAround: Ecos por todos los lados
+  waveEnd: La Bruma se retira con el alba
+  lampLoadedFormat: +{0} combustible ({1} Aceite de Luz)
+  lampNoOil: No tienes Aceite de Luz
+  lampFull: "El dep\xF3sito est\xE1 lleno"
+  lampTooFar: "Est\xE1s demasiado lejos de la l\xE1mpara"
+  lampSoul: "Un Alma no puede cargar la l\xE1mpara"
+  lampNotReady: "La l\xE1mpara no responde"
+  flashlightNoOil: La linterna necesita Aceite de Luz
+  flashlightRanOut: "La linterna se apag\xF3: no queda Aceite de Luz"
+  boatBuilt: Bote nuevo atado al faro
+  boatBuiltReplacedNote: "Bote nuevo atado al faro (la corriente se llev\xF3 el m\xE1s
+    lejano)"
+  boatNoMaterials: Te falta material para el bote
+  boatBlocked: Ya hay un bote atado al faro
+  boatAllInUse: "Todos los botes est\xE1n en uso"
+  boatTooFar: "Est\xE1s demasiado lejos del amarre"
+  boatSoul: Un Alma no puede construir
+  boatNotReady: El amarre no responde
+  floorBuiltFormat: 'El faro crece: piso {0} {1}'
+  floorNoMaterials: Te falta material para el piso
+  floorAlreadyBuilt: "Ese piso ya est\xE1 construido"
+  floorNotNext: Primero hay que construir el piso de abajo
+  floorTooFar: "Est\xE1s demasiado lejos de la obra"
+  floorSoul: Un Alma no puede construir
+  floorNotReady: La obra no responde
+  islandChestLootFormat: 'Cofre: {0}'
+  islandChestItemFormat: +{0} {1}
+  islandChestItemSeparator: ', '
+  islandChestLeftoverSuffix: " \xB7 el resto sigue en el cofre"
+  islandChestFull: "Inventario lleno: el bot\xEDn sigue en el cofre"
+  islandChestEmpty: "El cofre est\xE1 vac\xEDo"
+  islandChestTooFar: "Est\xE1s demasiado lejos del cofre"
+  islandChestSoul: Un Alma no puede abrir cofres
+  islandChestNotReady: El cofre no responde
+  velaName: Vela
+  velaStepFormat: Tutorial {0}/{1}
+  velaContinueKey: F
+  velaContinueLabel: Seguir
+  velaSkipKey: F1
+  velaSkipLabel: Saltar tutorial
+  velaSkipConfirmFormat: "\xBFSaltamos el tutorial? Pulsa {0} otra vez."
+  velaSkipped: "\xA1Vale! Te dejo explorar. Estar\xE9 en la l\xE1mpara."
+  velaGreetingLines:
+  - "\xA1Hola, guardafaro! Soy Vela, la lucecita que vive en esta l\xE1mpara."
+  - "Este faro va a la deriva por la Bruma. Si su luz se apaga, la Bruma nos traga.
+    Te ense\xF1o lo b\xE1sico."
+  velaMoveLook: "Primero, estira las piernas: mu\xE9vete con WASD y mira alrededor
+    con el rat\xF3n."
+  velaMoveLookDone: "\xA1Eso es! Ya te mueves como un viejo lobo de mar."
+  velaIsland: "\xBFVes esa isla? Ve nadando o en bote: pulsa E junto al amarre para
+    subir."
+  velaIslandDone: "\xA1Tierra firme! Las islas guardan todo lo que el faro necesita."
+  velaSwimTip: Nadar gasta estamina. Si se acaba, el mar te devuelve al faro.
+  velaBoatTip: Rema con W y S, gira con A y D. Pulsa E para bajar.
+  velaGather: "Golpea \xE1rboles y arbustos con el clic izquierdo para sacar madera
+    y fibra."
+  velaGatherDone: "\xA1Buena recogida! Todo va a tu mochila."
+  velaInventory: Pulsa Tab o I para abrir la mochila.
+  velaInventoryDone: "Ah\xED lo llevas todo. Tab o Esc la cierran."
+  velaCraft: Vuelve al faro y usa la mesa de trabajo con E. Con madera y fibra sale
+    tu primera herramienta.
+  velaCraftDone: "\xA1Tu primera herramienta! Ya eres guardafaro de verdad."
+  velaLamp: "Esta l\xE1mpara es el coraz\xF3n del faro. Trae Aceite de Luz y c\xE1rgalo
+    aqu\xED con E. Sale de medusas, cristales y ecos."
+  velaLampDone: "\xA1Qu\xE9 calorcito! Con aceite, la luz aguanta la noche."
+  velaNightWarning: "Se pone el sol\u2026 De noche suben los ecos. Defiende el faro:
+    el haz los quema, el remo golpea y la linterna los aturde."
+  velaSurvive: "\xA1Ya vienen! Aguanta hasta el amanecer y que la luz no se apague."
+  velaNightLost: "Uf, esta vez gan\xF3 la Bruma\u2026 Volvemos al amanecer. \xA1Otra
+    vez!"
+  velaSurviveDone: "\xA1Amanece! Has sobrevivido a tu primera noche."
+  velaFreeDay: "Aprovecha el d\xEDa: junta materiales antes de que anochezca."
+  velaFinished: "Ya sabes lo b\xE1sico. Estar\xE9 en la l\xE1mpara. \xA1Buena guardia!"

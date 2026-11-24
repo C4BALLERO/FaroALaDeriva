@@ -47,6 +47,9 @@ namespace FaroALaDeriva.UI
         public HudPrompt Prompt => _prompt;
         public InventoryWindow Inventory => _inventoryWindow;
         public ChestWindow ChestView => _chestWindow;
+        // Tutorial de Vela (F3-15) y gancho para que Vela hable (zonas, humores). null sin VelaTutorialConfig.
+        public VelaTutorial Vela => _vela;
+        public HudConfig Config => config;
         public VisualElement Root => _root;
 
         private UIDocument _document;
@@ -60,6 +63,7 @@ namespace FaroALaDeriva.UI
         private DragGhost _ghost;
         private InventoryWindow _inventoryWindow;
         private ChestWindow _chestWindow;
+        private VelaTutorial _vela;
         private bool _built;
         private bool _cursorRequested;
         private bool _openedByStation;
@@ -148,6 +152,7 @@ namespace FaroALaDeriva.UI
             _ghost = new DragGhost(_root);
             _inventoryWindow = new InventoryWindow(_root, texts, config, _ghost, _tooltip, CloseWindows);
             _chestWindow = new ChestWindow(_root, texts, config, _ghost, _tooltip, CloseWindows);
+            _vela = config.velaTutorial != null ? new VelaTutorial(_root, texts, config.velaTutorial) : null;
             _built = true;
             _root.EnableInClassList("hud-hidden", true);
         }
@@ -197,6 +202,7 @@ namespace FaroALaDeriva.UI
             {
                 _chestWindow.Tick();
             }
+            _vela?.Tick();
         }
 
         private void Bind(PlayerInventory inventory)
@@ -263,6 +269,7 @@ namespace FaroALaDeriva.UI
             IslandChestNetState.OnLocalChestResult += HandleIslandChestResult;
             _root.RemoveFromClassList("hud-hidden");
             SetMode(WindowMode.None);
+            _vela?.Bind(inventory);
             // Si ya había algo abierto al engancharse (p. ej. tras recompilar), se refleja.
             if (_crafting != null && _crafting.OpenStation != null)
             {
@@ -327,6 +334,7 @@ namespace FaroALaDeriva.UI
             LighthouseFloors.OnLocalBuildResult -= HandleFloorBuildResult;
             LighthouseFloors.OnFloorsChanged -= HandleFloorsChanged;
             IslandChestNetState.OnLocalChestResult -= HandleIslandChestResult;
+            _vela?.Unbind();
             _vitals.Unbind();
             _hotbar.Unbind();
             _prompt.Unbind();

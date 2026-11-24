@@ -37,6 +37,28 @@
 
         <ui:VisualElement name="notices" class="notices" picking-mode="Ignore" />
 
+        <ui:VisualElement name="velaBubble" class="vela-bubble vela-bubble--hidden" picking-mode="Ignore">
+            <ui:VisualElement class="panel vela-box" picking-mode="Ignore">
+                <ui:VisualElement class="vela-header" picking-mode="Ignore">
+                    <ui:VisualElement class="vela-dot" picking-mode="Ignore" />
+                    <ui:Label name="velaName" class="vela-name" picking-mode="Ignore" />
+                    <ui:Label name="velaStep" class="vela-step" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="velaText" class="vela-text" picking-mode="Ignore" />
+                <ui:VisualElement class="vela-footer" picking-mode="Ignore">
+                    <ui:VisualElement name="velaContinue" class="vela-key-row" picking-mode="Ignore">
+                        <ui:Label name="velaContinueKey" class="keycap keycap--small" picking-mode="Ignore" />
+                        <ui:Label name="velaContinueLabel" class="vela-key-label" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="velaSkip" class="vela-key-row" picking-mode="Ignore">
+                        <ui:Label name="velaSkipKey" class="keycap keycap--small" picking-mode="Ignore" />
+                        <ui:Label name="velaSkipLabel" class="vela-key-label" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="velaTail" class="vela-tail" picking-mode="Ignore" />
+        </ui:VisualElement>
+
         <ui:VisualElement name="windowLayer" class="window-layer hud-hidden">
 
             <ui:VisualElement name="inventoryWindow" class="panel window hud-hidden">

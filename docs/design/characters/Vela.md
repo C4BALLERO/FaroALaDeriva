@@ -142,6 +142,9 @@ Prioridad: Scared > Point/Happy > Talk > vuelo. Volando y con `Talking = true`, 
 
 ## Notas para @ui (F3-15)
 
+> [!info] Hecho en F3-15
+> El tutorial, el bocadillo y cómo se mueve Vela están en [[Tutorial de Vela]]. Durante el tutorial acompaña al jugador (la lámpara queda dentro de la base y no se ve desde la cubierta); fuera de él, flota sobre el farolillo.
+
 - **Es un prefab local**, sin red: el tutorial es de cada jugador, así que cada cliente instancia su propia Vela. Si algún día tuviera que verse igual para todos, el prefab de red la anida como hace `EnemyVisual` con los ecos.
 - **Dónde vive:** junto a la lámpara. Con la lámpara de aceite actual (`LamparaAceite`, ver [[Estado del faro]]), su farolillo está en (−0,13; 1,23; −0,08) desde el pivote de la lámpara; Vela queda bien flotando unos 0,3 m por encima. En la captura está en (−0,05; 1,55; 0,05) desde la lámpara.
 - **Moverla:** desde el código, moviendo la raíz del prefab (sin root motion) y escribiendo `Speed` en m/s; gira la raíz para que su +Z mire a donde va o a lo que explica. Velocidad cómoda: 2–4 m/s (el blend tree cubre de 0,5 a 5 m/s). Al llegar, `Speed = 0`.
@@ -184,4 +187,4 @@ Tira de tres paneles: **de día** sobre el farolillo de la lámpara de aceite, h
 - Guía visual: [[style]] (§1.4 luz del faro, §1.9 jerarquía de brillo, §2.1 presupuesto, §2.2 límite de luces, §3.3 silueta)
 - Faro: [[Estado del faro]] (lámpara de aceite) · [[Haz de luz]] · [[Luz y niebla]]
 - Personajes: [[Guardafaro]] · [[Medusa Madre]] · [[Chispa Gris]] · [[Trepador]]
-- Tareas: [[PROGRESS]]. F3-13 (esta ficha y el prefab visual), F3-15 (tutorial con Vela)
+- Tareas: [[PROGRESS]]. F3-13 (esta ficha y el prefab visual), F3-15 (tutorial con Vela: [[Tutorial de Vela]])

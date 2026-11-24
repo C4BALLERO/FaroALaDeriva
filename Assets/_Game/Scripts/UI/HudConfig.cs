@@ -34,5 +34,9 @@ namespace FaroALaDeriva.UI
         [Min(0.1f)] public float pendingTimeout = 1.2f;
         [Tooltip("Segundos que se ve el último resultado (crafteo, cofre) dentro de la ventana.")]
         [Min(0.5f)] public float resultSeconds = 4f;
+
+        [Header("Vela (F3-15)")]
+        [Tooltip("Tutorial de Vela y su presencia en la lámpara. Vacío: sin Vela.")]
+        public VelaTutorialConfig velaTutorial;
     }
 }
