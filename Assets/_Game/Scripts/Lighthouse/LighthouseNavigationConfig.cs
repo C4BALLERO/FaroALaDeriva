@@ -24,7 +24,7 @@ namespace FaroALaDeriva.Lighthouse
                  "sumergida del generador) que el faro no invade al navegar ni al anclar. 9 = cubierta (7 m) + 2 m de " +
                  "balanceo: el casco (1,8 m de calado) queda sobre agua de más de 2,6 m. La punta de la rampa (11,6 m, " +
                  "lado SE) puede rozar la arena bajo el agua. El generador usa 14 (lighthouseClearRadius) solo para " +
-                 "colocar las islas alrededor del faro al empezar; con 14 casi ninguna isla tiene sitio para anclar.")]
+                 "colocar las islas alrededor del faro al empezar; con 14 se solapan las zonas libres de islas vecinas y salen más destinos Blocked.")]
         [Min(1f)] public float hullClearRadius = 9f;
         [Tooltip("Margen (m) que se suma a la distancia de seguridad al anclar junto a la isla de destino.")]
         [Min(0f)] public float anchorMargin = 1f;

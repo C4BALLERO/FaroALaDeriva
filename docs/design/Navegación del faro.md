@@ -49,8 +49,8 @@ Con la semilla de las pruebas, los viajes reales son de 6 a 30 m (10–25 s): la
 - **Distancia:** centro del faro a centro de la isla = orilla más lejana + playa sumergida del generador (5,8 m) + `hullClearRadius` (**9 m**) + `anchorMargin` (1 m).
   - 9 m = cubierta (7 m de radio) + 2 m de balanceo. El casco (1,8 m de calado) queda sobre agua de más de 2,6 m.
   - La punta de la rampa (11,6 m, lado SE) puede rozar la arena bajo el agua si la rampa mira a la isla. Solo se ve bajo el agua.
-  - Desde la cubierta hay unos 10–18 m de nado hasta la orilla (máximo de nado: 30 m). El bote también sirve.
-  - El generador usa 14 m (`lighthouseClearRadius`) para colocar las islas al empezar. Con 14 m casi ninguna isla tenía sitio para anclar (las zonas libres se pisan), por eso la navegación usa su propio valor.
+  - Por cálculo, desde la cubierta hay unos 10–18 m de nado hasta la orilla (máximo de nado: 30 m). **No se probó** bajar a nado ni en bote tras anclar, ni el contacto del casco con el fondo.
+  - El generador usa 14 m (`lighthouseClearRadius`) para colocar las islas al empezar. Con 14 m, en la semilla de la primera prueba, 1 de 7 islas era inalcanzable desde el origen y 24 de 36 parejas tenían paso (33 de 36 con 11,6 m; todas con 9 m). El valor 9 se eligió con esa única semilla: en la segunda también salió un `Blocked`. Falta medirlo con muchas semillas.
 - **Lado:** el más directo desde donde está el faro. Si ese punto queda dentro de la zona libre de otra isla, o el camino recto pasa por ella, prueba otros lados cada 15° hasta ±120°. Si no hay ninguno, responde **Blocked** y el faro no se mueve.
 - **Ya está allí:** si el punto de anclaje está a menos de 1,5 m, responde **AlreadyThere**.
 
@@ -91,7 +91,7 @@ Con la semilla de las pruebas, los viajes reales son de 6 a 30 m (10–25 s): la
 | Haz, `Linterna_Haz`, lámpara, mesas, cofre | Hijos del faro | Siguen |
 | `BrumaFlood` | Radio desde `transform.position` del faro | Sigue |
 | `LighthouseDeckLayout` | Rumbos locales del faro | Sin cambios (el faro no gira) |
-| Trepador, ecos de cubierta, Medusa Madre | Pose local `PlatformLocalPosition` sobre `EvaluatePoseAtTick` | Siguen (además no se navega de noche) |
+| Trepador, ecos de cubierta, Medusa Madre | Pose local `PlatformLocalPosition` sobre `EvaluatePoseAtTick` | Por código siguen (no se navega de noche). Probadas solo las Chispas de cubierta, con el faro anclado en otro sitio |
 | Oleadas y ecos del mar | `EnemyDirector.LighthouseCenter` = ancla del tick actual | Lados y distancias relativos al faro movido. Probado: las Chispas salen a 23–25 m del faro y suben a la cubierta |
 | Bote amarrado **vacío** | A menos de 4 m del amarre va atado: hereda el desplazamiento del amarre cada tick y vuelve despacio a su sitio (`RowBoat.FollowMooring`, `BoatConfig.mooringFollowRadius`). En los clientes se dibuja adelantado lo que el faro se movió entre el tiempo remoto y el local | Sigue al faro |
 | Bote con gente o lejos del amarre | No se ata | Se queda donde está; el faro se va sin él |
@@ -134,7 +134,7 @@ Con la semilla de las pruebas, los viajes reales son de 6 a 30 m (10–25 s): la
 
 ## Pruebas (2026-11-23)
 
-Escenario MPPM `DosJugadores` arrancado una vez: primero sin conexión (`StartOfflineTest`) y después, en la misma sesión de Play, `LeaveGame` + `CreateGame` con el clon unido solo.
+Escenario MPPM `DosJugadores` arrancado **dos veces** (con `stop_scenario` y una recompilación en medio), con el comando `editor.playmode start_scenario`. Sesión 1: sin conexión, con `hullClearRadius` aún en 14 m. Sesión 2: sin conexión y después `LeaveGame` + `CreateGame` con el clon unido solo. Tras parar la sesión 2 Unity quedó cerrado (causa sin investigar).
 
 **Sin conexión:**
 
@@ -145,14 +145,14 @@ Escenario MPPM `DosJugadores` arrancado una vez: primero sin conexión (`StartOf
 - Cambio de isla navegando: `Queued`. Frena sin saltos (el viaje se acorta de 12,2 a 11,8 m) y sale hacia la nueva.
 - Atardecer con rumbo fijado: `Halted` y "De noche no se navega". Un rumbo nuevo responde `NotDaytime`.
 - Noche tras viajar: oleada normal. Las Chispas salen a 23–25 m del faro movido y suben a su cubierta.
-- Con la primera semilla y 14 m de radio libre, varias islas salían `Blocked`. Por eso `hullClearRadius` = 9 m.
+- Con la primera semilla y 14 m de radio libre, Peñón Gris salía `Blocked`. Por eso `hullClearRadius` = 9 m.
 
 **En red (anfitrión + clon):**
 
 - El clon toma el timón con E y elige isla con A/D. El host ve la misma isla elegida y el mismo estado; el clon ve los mismos destinos.
 - El clon zarpa con W. Los dos viajan de pie (el host en la cubierta; el clon en el timón y después en la cubierta del piso 3) con la posición local constante.
-- El bote atado sigue al faro en las dos instancias.
-- **Entrada tardía:** el clon sale y vuelve a entrar con el faro navegando a 1,5 m/s. Recibe el mismo viaje (tick de salida, origen y destino), aparece en la cubierta sobre el faro (`plataforma=faro`) y ve el bote en su amarre.
+- El bote atado sigue al faro en el host (parado tras el viaje, coincide con el amarre). En el clon solo se leyó el estado de red en marcha, a unos 0,5 m del amarre predicho (compatible con el retraso de red a 1,5 m/s): **la posición dibujada no se midió**.
+- **Entrada tardía:** el clon sale y vuelve a entrar con el faro navegando a 1,5 m/s. Recibe el mismo viaje (tick de salida, origen y destino), y aparece en la cubierta sobre el faro (`plataforma=faro`). El bote: ver el punto anterior.
 - El clon echa el ancla con S mientras acelera: frena y queda `Halted`. Un destino tapado por otra isla responde `Blocked` y el aviso llega al clon.
 - Noche con oleada normal tras viajar: 3 Chispas en la cubierta.
 - Sin errores en el host ni en el clon. Solo los avisos conocidos de "input buffer was full" del clon al unirse.
@@ -165,6 +165,6 @@ Escenario MPPM `DosJugadores` arrancado una vez: primero sin conexión (`StartOf
 - **@personajes:** modelo del timón, de la escalera y de la cubierta del piso 3 (hoy cubos y prismas).
 - **F4-13:** guardar el viaje y cargar la posición con `HostPlaceAt`.
 - **Rutas con rodeo:** el camino es una recta. Si otra isla tapa todos los lados (±120°), el destino sale `Blocked` y hay que ir antes a una isla intermedia.
-- No probado: 3–4 jugadores, teclado y ratón reales (solo `DebugSetMove` por el input de red), un nadador junto al faro mientras pasa, un eco de isla persiguiendo a alguien hasta el faro en marcha.
+- No probado: Trepador y Medusa Madre con el faro desplazado, cómo ve cada instancia al compañero durante el viaje (se midió solo el jugador propio), el marcador en el clon, un viaje de 40–60 m (los tiempos son calculados), 3–4 jugadores, teclado y ratón reales (solo `DebugSetMove` por el input de red), un nadador junto al faro mientras pasa, un eco de isla persiguiendo a alguien hasta el faro en marcha.
 
 ← [[PROGRESS]] · [[Estado del faro]] · [[Pisos del faro]] · [[GDD]]
