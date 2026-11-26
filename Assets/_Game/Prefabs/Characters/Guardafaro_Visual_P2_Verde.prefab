@@ -8,11 +8,7 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 296617738651257652, guid: 520ca0c37bcfc4842819e6f5f1a67bda, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: e333f9539ae1ae74ab8f3a3bed5b9dd0, type: 2}
-    - target: {fileID: 855454005109611301, guid: 520ca0c37bcfc4842819e6f5f1a67bda, type: 3}
+    - target: {fileID: 4112627429847806869, guid: 520ca0c37bcfc4842819e6f5f1a67bda, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: e333f9539ae1ae74ab8f3a3bed5b9dd0, type: 2}
@@ -56,19 +52,7 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4749230427175999140, guid: 520ca0c37bcfc4842819e6f5f1a67bda, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: e333f9539ae1ae74ab8f3a3bed5b9dd0, type: 2}
-    - target: {fileID: 6470738208209750024, guid: 520ca0c37bcfc4842819e6f5f1a67bda, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: e333f9539ae1ae74ab8f3a3bed5b9dd0, type: 2}
-    - target: {fileID: 8312517230830972846, guid: 520ca0c37bcfc4842819e6f5f1a67bda, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: e333f9539ae1ae74ab8f3a3bed5b9dd0, type: 2}
-    - target: {fileID: 8369984574272455820, guid: 520ca0c37bcfc4842819e6f5f1a67bda, type: 3}
+    - target: {fileID: 5848095941085489560, guid: 520ca0c37bcfc4842819e6f5f1a67bda, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: e333f9539ae1ae74ab8f3a3bed5b9dd0, type: 2}
@@ -76,10 +60,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Guardafaro_Visual_P2_Verde
       objectReference: {fileID: 0}
-    - target: {fileID: 8484980862107290211, guid: 520ca0c37bcfc4842819e6f5f1a67bda, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: e333f9539ae1ae74ab8f3a3bed5b9dd0, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

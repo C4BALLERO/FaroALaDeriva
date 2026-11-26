@@ -3,8 +3,10 @@ tipo: personaje
 categoria: jugador
 zona: todas
 estado: en-unity
-modelo: placeholder
+modelo: blender
+tris: 3330
 fecha: 2026-11-04
+actualizado: 2026-11-26
 tags: [personaje, jugador, guardafaro]
 ---
 
@@ -12,25 +14,27 @@ tags: [personaje, jugador, guardafaro]
 
 > Los jugadores: los últimos cuidadores del faro a la deriva. Un solo modelo con 4 variantes de color de abrigo y sombrero, todos con la misma jugabilidad (ver [[GDD]], "Personajes" y "Jugador").
 
-> [!warning] Modelo placeholder
-> El modelo actual está hecho con mallas low-poly generadas por código (troncos de cono, cajas y esferas facetadas), porque aún no hay packs del Asset Store (F0-07) y el proyecto no hace modelado propio. Ver [[Adelantar F1 sin Fusion]]. El prefab, el Animator, los parámetros y los materiales por variante se conservan cuando llegue el modelo definitivo; solo se cambia el hijo `Model`.
+> [!info] Modelo propio en Blender
+> Desde el 2026-11-26 el modelo, el rig y los clips salen de scripts de Blender ([[Modelos propios en Blender]]). Sustituye al placeholder por código sin cambiar los prefabs (mismos GUID), el Animator, sus parámetros, los materiales ni el `Hand_R_Socket` que usan las armas. Cómo se rehace: **Origen del modelo**.
+
+![[guardafaro-blender.png]]
 
 ## Silueta
 
 Vertical, de proporciones humanas y bordes limpios. Se reconoce de lejos por dos rasgos:
 
-- **Abrigo largo en trapecio**: estrecho en los hombros y abierto hasta las rodillas.
-- **Sombrero de ala ancha y redonda**: es su rasgo único ([[style]] §3.3). El ala está exagerada un 25 % (0,76 m de diámetro) para que sobreviva a la distancia y al LOD1.
+- **Abrigo largo en trapecio**: estrecho en los hombros y abierto hasta las rodillas, con abertura delantera que se abre hacia el bajo.
+- **Sombrero de ala ancha y redonda**: es su rasgo único ([[style]] §3.3). El ala está exagerada un 25 % (0,76 m de diámetro) para que sobreviva a la distancia y al LOD1. El borde del ala sube un poco a los lados.
 
-No debe confundirse con el [[Capitán de Niebla]], que también lleva sombrero y abrigo: el Capitán mide el doble, su tricornio es anguloso, no tiene piernas y sus bordes se deshilachan. El guardafaro siempre tiene piernas visibles bajo el abrigo y un sombrero redondo.
+No debe confundirse con el [[Capitán de Niebla]], que también lleva sombrero y abrigo: el Capitán mide el doble, su tricornio es anguloso, no tiene piernas y sus bordes se deshilachan. El guardafaro siempre tiene piernas y botas visibles bajo el abrigo y un sombrero redondo.
 
-**Prueba de silueta** (§3.1): material negro sin luz, fondo `#33445C`, cámara a 20 m, 1080p, FOV vertical 60°. El personaje mide unos 85–90 px; el ala del sombrero y la forma del abrigo se leen de frente y de perfil, también en pose de carrera.
+**Prueba de silueta** (§3.1): material negro sin luz, fondo `#33445C`, cámara a 20 m, 1080p, FOV vertical 60°. Medido en Unity: el personaje mide **90 px** de alto. De izquierda a derecha: quieto de frente, quieto de perfil, corriendo de perfil y cayendo de frente. El ala del sombrero, el trapecio del abrigo y las piernas se leen en las cuatro (recorte de la imagen de 1920×1080):
 
 ![[guardafaro-silueta.png]]
 
 ## Tamaño
 
-- Altura: **1,8 m** hasta la coronilla; **1,92 m** con el sombrero puesto.
+- Altura: **1,8 m** hasta la coronilla; **1,92 m** con el sombrero puesto (medido en la malla: 0,00 a 1,92 m).
 - Ancho: 0,8 m en el bajo del abrigo; ala del sombrero de 0,76 m.
 - Pivote a los pies, 1 unidad = 1 m, Y arriba, mira hacia +Z.
 
@@ -49,53 +53,90 @@ Comunes a los cuatro:
 
 | Uso | Color (hex) |
 | --- | --- |
-| Pantalón | `#3B3F47` |
-| Botas, cinturón y cinta del sombrero | `#4A3528` |
-| Hebilla de latón | `#8F7650` |
-| Piel (solo del placeholder; con el pack se deja la suya) | `#C68E6A` |
+| Pantalón, suelas, ojos | `#3B3F47` |
+| Botas, cinturón, cinta del sombrero, pelo, cejas y boca | `#4A3528` |
+| Hebilla, botones e insignia de latón | `#8F7650` |
+| Piel | `#C68E6A` |
 | Brillo / núcleo | Ninguno. Solo su linterna, cuando la use (color del faro, `#FFD34D`) |
+
+El cuello alto, las solapas, los puños vueltos, los bolsillos, la trabilla trasera y el forro del faldón usan la celda del **sombrero**: son el tono oscuro del mismo color, así que cada variante sigue cambiando solo dos celdas.
 
 Ningún guardafaro usa amarillo, cian, azul oscuro ni gris oscuro: son colores del faro y de la Bruma.
 
+## Modelo
+
+Malla low-poly de una pieza, con sombreado plano y un solo material. Se modela en coordenadas de Unity con scripts de Python (ver **Origen del modelo**).
+
+| Pieza | Detalle | Tris LOD0 | Tris LOD1 |
+| --- | --- | --- | --- |
+| Abrigo | Torso, faldón en trapecio de doble capa con abertura delantera, cinturón con hebilla, cuello alto, solapas, doble botonadura de 6 botones, 2 bolsillos con tapa y trabilla trasera | 1.032 | 488 |
+| Cabeza | Cuello, cabeza, pelo bajo el sombrero, nariz, ojos, cejas, orejas y media sonrisa | 412 | 228 |
+| Sombrero | Ala redonda de 0,76 m, cinta de cuero, copa e insignia de latón con forma de farol | 578 | 314 |
+| Brazos (×2) | Manga, puño vuelto, mano cerrada y pulgar | 314 c/u | 149 c/u |
+| Piernas (×2) | Pantalón y bota alta con vuelta y suela | 340 c/u | 156 c/u |
+| **Total** | | **3.330** | **1.640** |
+
+- **Presupuesto** ([[style]] §2.1): 3.330 triángulos en LOD0 (límite 5.000, objetivo 3.500) y 1.640 en LOD1 (límite 2.000). En Unity son 5.813 y 2.941 vértices por las normales por cara.
+- **LOD Group** en `Model`: LOD0 hasta el 6 % de la altura de pantalla (unos 28 m con FOV 60°, calculado) y LOD1 hasta el 0,2 %. El LOD1 conserva el ala del sombrero, el trapecio del abrigo, las piernas y las botas; pierde botones, solapas, cejas y bolsillos.
+
 ## Materiales
 
-- **Un material por variante** (4 en total), shader `Universal Render Pipeline/Simple Lit`, compatible con el SRP Batcher, sin `MaterialPropertyBlock` y sin GPU Instancing.
-- Cada material usa una **textura de paleta** de 64×64 px (cuadrícula 4×4 de celdas de 16 px, filtro Point, sin mipmaps, compresión High Quality con BC7 forzado en Standalone, como pide [[style]] §2.3). Se comprobó que tras comprimir todos los píxeles de cada celda conservan su HEX exacto. Las celdas son: abrigo, sombrero, pantalón, cuero, latón y piel; las celdas libres son magenta para detectar UV mal colocadas.
+- **Un material por variante** (4 en total), shader `Universal Render Pipeline/Simple Lit`, compatible con el SRP Batcher, sin `MaterialPropertyBlock` y sin GPU Instancing. Son los mismos materiales y texturas que tenía el placeholder: no se ha cambiado ninguno.
+- Cada material usa una **textura de paleta** de 64×64 px (cuadrícula 4×4 de celdas de 16 px, filtro Point, sin mipmaps, compresión High Quality con BC7 forzado en Standalone, como pide [[style]] §2.3). Las celdas son: abrigo, sombrero, pantalón, cuero, latón y piel; las celdas libres son magenta para detectar UV mal colocadas. Todas las UV de la malla caen en el centro de una de las 6 celdas usadas (lo comprueba `GuardafaroBlenderVerify`).
 - Las 4 paletas solo cambian las celdas de abrigo y sombrero. Recolorear una variante es editar su PNG.
-- Sin emisión y sombreado plano (normales por cara).
-- **Especular apagado:** `_SpecularHighlights = 1`. En Simple Lit es el enum `SpecularSource`, donde 0 activa el especular y 1 lo apaga. Los materiales no tienen ningún keyword activo: ni `_SPECULAR_COLOR`, ni `_SPECGLOSSMAP`, ni `_GLOSSINESS_FROM_BASE_ALPHA`.
+- Sin emisión y sombreado plano (normales por cara, importadas del FBX).
+- **Especular apagado:** `_SpecularHighlights = 1`. En Simple Lit es el enum `SpecularSource`, donde 0 activa el especular y 1 lo apaga. Los materiales no tienen ningún keyword activo.
 - Archivos: `Assets/_Game/Art/Characters/Guardafaro/Materials/Guardafaro_P*.mat` y `Textures/Guardafaro_Paleta_P*.png`.
+- **Alma:** `PlayerSoulVisual` cambia en tiempo de ejecución el material de cada renderer por una copia de `Guardafaro_Alma.mat` (transparente, cola 3000). Funciona igual con los `SkinnedMeshRenderer` del modelo nuevo (probado en Play). Al ser transparente se ven las capas interiores (forro del faldón, cuello), igual que pasaba con el placeholder.
 
 ## Prefabs
 
 | Prefab | Qué es |
 | --- | --- |
-| `Assets/_Game/Prefabs/Characters/Guardafaro_Visual.prefab` | Base. Raíz `Guardafaro_Visual` con el `Animator` y `CharacterAnimationEvents` (receptor de eventos de animación, solo visual); hijo `Model` con el placeholder. Material del jugador 1. |
-| `Guardafaro_Visual_P1_Rojo` … `P4_Hueso` | Prefab variants de la base. Solo cambian el material de los 7 renderers, con un override explícito en las cuatro (también en P1, aunque use el mismo material que la base). El Animator se hereda sin overrides. |
+| `Assets/_Game/Prefabs/Characters/Guardafaro_Visual.prefab` | Base. Raíz `Guardafaro_Visual` con el `Animator` y `CharacterAnimationEvents` (receptor de eventos de animación, solo visual); hijo `Model` con el esqueleto, `Guardafaro_LOD0` y `Guardafaro_LOD1` (`SkinnedMeshRenderer`) y el `LOD Group`. Material del jugador 1. |
+| `Guardafaro_Visual_P1_Rojo` … `P4_Hueso` | Prefab variants de la base. Solo cambian el material de los 2 renderers, con un override explícito en las cuatro (también en P1, aunque use el mismo material que la base). El Animator se hereda sin overrides. |
 
-Jerarquía (las rutas importan: los clips animan estos nombres):
+Los GUID de los 5 prefabs no cambian: `PlayerConfig.visualVariants` y `Player.prefab` siguen apuntando a ellos.
+
+Jerarquía (las rutas importan: los clips animan estos nombres). Los objetos que ya tenía el placeholder conservan el nombre, el pivote y el fileID; ahora son huesos y ya no llevan mallas:
 
 ```
-Guardafaro_Visual            (Animator, sin root motion)
-└─ Model
+Guardafaro_Visual            (Animator, sin root motion; CharacterAnimationEvents)
+└─ Model                     (LOD Group)
+   ├─ Guardafaro_LOD0        (SkinnedMeshRenderer, 3.330 tris)
+   ├─ Guardafaro_LOD1        (SkinnedMeshRenderer, 1.640 tris)
    └─ Hips                   (cadera, y = 0,92 m)
-      ├─ Torso               (abrigo, cinturón, hebilla)
-      │  ├─ Head             (cabeza y cuello)
-      │  │  └─ Hat           (sombrero)
-      │  ├─ Arm_L
-      │  └─ Arm_R
-      │     └─ Hand_R_Socket (anclaje de herramientas y armas)
-      ├─ Leg_L               (pantalón y bota)
-      └─ Leg_R
+      ├─ Torso               (pecho; pivote en la cadera)
+      │  ├─ Head             (y = 1,50 m)
+      │  │  └─ Hat           (y = 1,71 m)
+      │  ├─ Arm_L ─ Forearm_L ─ Hand_L
+      │  └─ Arm_R ─ Forearm_R ─ Hand_R
+      │                         └─ Hand_R_Socket (anclaje de herramientas y armas)
+      ├─ Leg_L ─ Shin_L ─ Foot_L
+      ├─ Leg_R ─ Shin_R ─ Foot_R
+      └─ Coat_FL, Coat_FR, Coat_BL, Coat_BR  (faldón del abrigo)
 ```
 
-- Solo es visual: sin `NetworkObject`, colliders ni cámara. Su único script es `CharacterAnimationEvents`, que solo reenvía eventos de animación para efectos locales. El jugador en red (F1-03) anida una variante dentro de su prefab y escribe los parámetros del Animator.
-- `Animator`: Culling Mode "Cull Update Transforms", `Apply Root Motion` desactivado. La lógica de movimiento no debe depender de la animación ([[style]] §2.3).
-- **Presupuesto:** 466 triángulos y 7 renderers con el mismo material (límite 5.000, objetivo 3.500).
+- Solo es visual: sin `NetworkObject`, colliders ni cámara. Su único script es `CharacterAnimationEvents`. El jugador en red instancia una variante dentro de su prefab y escribe los parámetros del Animator.
+- `Animator`: Culling Mode "Cull Update Transforms", `Apply Root Motion` desactivado, sin Avatar (rig Generic). La lógica de movimiento no debe depender de la animación ([[style]] §2.3).
+
+## Rig
+
+**Generic, 20 huesos**, sin Avatar. Todos los huesos tienen rotación identidad en reposo, como las piezas del placeholder: los ángulos de los clips son los euler locales de Unity.
+
+| Huesos | Para qué |
+| --- | --- |
+| `Hips`, `Torso`, `Head`, `Hat` | Los mismos pivotes que el placeholder |
+| `Arm_*`, `Forearm_*`, `Hand_*` | Hombro (0,29; 1,40), codo (1,08) y muñeca (0,80). Los clips de remar y timón colocan las manos con IK de dos huesos al generarse |
+| `Leg_*`, `Shin_*`, `Foot_*` | Cadera (±0,12; 0,92), rodilla (0,48) y tobillo (0,10). Los pies se orientan para que la suela quede plana en el suelo |
+| `Coat_FL`, `Coat_FR`, `Coat_BL`, `Coat_BR` | Faldón. Si el clip no los anima a mano, siguen a las piernas para que el abrigo no atraviese las rodillas al caminar, correr o saltar |
+
+- Pesos con mezcla suave en cintura, codos, rodillas, tobillos y faldón. Casi todos los vértices usan 1 o 2 huesos; en el faldón se mezclan los 4 huesos `Coat_*` con `Hips` y Unity se queda con los 4 de más peso (`SkinQuality.Bone4`).
+- Opción descartada: rig Humanoid con clips de Mixamo. Habría exigido 45 huesos, retargeting y un Avatar, y cambiar las rutas que ya usan la máscara UpperBody y el socket de las armas. El rig Generic propio mantiene todo eso y es más barato.
 
 ## Animaciones
 
-Animator Controller: `Assets/_Game/Art/Characters/Guardafaro/Animations/Guardafaro.controller`.
+Animator Controller: `Assets/_Game/Art/Characters/Guardafaro/Animations/Guardafaro.controller`. Los clips vienen del FBX (`Guardafaro.fbx`, 60 fps, una toma por clip).
 
 **Parámetros**
 
@@ -109,151 +150,168 @@ Animator Controller: `Assets/_Game/Art/Characters/Guardafaro/Animations/Guardafa
 | `AttackSpeed` | float (por defecto 1) | Multiplicador de velocidad del clip Attack (armas más rápidas o lentas) |
 | `Hit`, `Die` | trigger | Parámetros estándar del proyecto; aún sin estados |
 | `Stunned` | bool | Parámetro estándar del proyecto; aún sin estado |
+| `SeatPose` | int (por defecto 0) | **Nuevo, sin código que lo use todavía.** 0 de pie, 1 remero, 2 pasajero del bote, 3 al timón |
+| `Rowing` | float 0–1 (por defecto 0) | **Nuevo, sin código que lo use todavía.** Fuerza de la palada del remero |
 
-**Estados**
+**Estados (Base Layer)**
 
 | Estado | Clip | Entra cuando | Sale a |
 | --- | --- | --- | --- |
 | Idle (por defecto) | `Guardafaro_Idle` (2 s, bucle) | `Speed < 0,1` | Locomotion, Jump, Fall |
-| Locomotion | Blend tree 1D por `Speed`: `Guardafaro_Walk` en 4 m/s (timeScale 2), `Guardafaro_Run` en 7 m/s (timeScale 1,4). `GuardafaroBuilder` deja 2/5 m/s y `PlayerBuilder` (F1-03) lo reajusta | `Speed > 0,0999` | Idle, Jump, Fall |
+| Locomotion | Blend tree 1D por `Speed`: `Guardafaro_Walk` en 4 m/s (timeScale 2), `Guardafaro_Run` en 7 m/s (timeScale 1,4), las velocidades de `PlayerConfig` | `Speed > 0,0999` | Idle, Jump, Fall |
 | Jump | `Guardafaro_Jump` (0,35 s) | trigger `Jump` desde Idle o Locomotion | Fall al 90 % del clip |
 | Fall | `Guardafaro_Fall` (0,6 s, bucle) | después de Jump, o `IsGrounded = false` (caer de un borde) | Idle o Locomotion cuando `IsGrounded = true`, según `Speed` |
-| Swim | Blend tree 1D por `Speed`: `Guardafaro_SwimIdle` en 0 m/s y `Guardafaro_Swim` en `PlayerConfig.swimSpeed` (2 m/s, timeScale 1) | `IsSwimming = true` desde Idle, Locomotion, Jump o Fall (0,3 s; es la primera transición de cada estado) | Idle o Locomotion cuando `IsSwimming = false`, según `Speed` (0,3 s) |
+| Swim | Blend tree 1D por `Speed`: `Guardafaro_SwimIdle` en 0 m/s y `Guardafaro_Swim` en 2 m/s (timeScale 1) | `IsSwimming = true` desde Idle, Locomotion, Jump o Fall (0,3 s) | Idle o Locomotion cuando `IsSwimming = false`, según `Speed` (0,3 s) |
+| Row | Blend tree 1D por `Rowing`: `Guardafaro_RowIdle` en 0 y `Guardafaro_Row` en 1 | Any State con `SeatPose = 1` (0,25 s) | Swim si `SeatPose = 0` e `IsSwimming`; si no, Idle (0,25 s) |
+| Sit | `Guardafaro_Sit` (3 s, bucle) | Any State con `SeatPose = 2` (0,25 s) | Igual que Row |
+| Helm | `Guardafaro_Helm` (2,4 s, bucle) | Any State con `SeatPose = 3` (0,25 s) | Igual que Row |
 
-**Capa UpperBody** (índice 1, Override, peso 1). Usa la máscara `Guardafaro_UpperBody.mask`, que incluye `Torso` y todo lo que cuelga de él (cabeza, sombrero, brazos y socket). La cadera y las piernas quedan fuera.
+**Capa UpperBody** (índice 1, Override, peso 1). Usa la máscara `Guardafaro_UpperBody.mask`: 10 de las 23 rutas activas, que son `Torso` y todo lo que cuelga de él (cabeza, sombrero, brazos, antebrazos, manos y socket). La cadera, las piernas y el faldón quedan fuera.
 
 | Estado | Clip | Entra cuando | Sale a |
 | --- | --- | --- | --- |
 | Empty (por defecto) | Ninguno: deja pasar la Base Layer | — | Attack con el trigger `Attack` (0,05 s) |
 | Attack | `Guardafaro_Attack` (0,5 s, sin bucle; velocidad × `AttackSpeed`) | trigger `Attack` | Attack otra vez si llega otro trigger (reinicia el golpe); Empty al 85 % del clip (0,1 s) |
 
-Las condiciones de `Speed` son `Less 0,1` para ir a Idle y `Greater 0,0999` para ir a Locomotion. Así, con `Speed` exactamente en 0,1 siempre hay una salida, también desde Fall.
-
-La zancada de caminar es de ±20° para que las piernas no atraviesen el bajo del abrigo. Al correr (±50°) las piernas salen del abrigo, que es lo esperado en esa pose.
+Las condiciones de `Speed` son `Less 0,1` para ir a Idle y `Greater 0,0999` para ir a Locomotion. Así, con `Speed` exactamente en 0,1 siempre hay una salida, también desde Fall. Todos los estados usan Write Defaults.
 
 **Lista**
 
-- [x] Idle: respiración (cadera y pecho), cabeza que mira a los lados.
-- [x] Moverse (`Speed`): caminar y correr, con balanceo de brazos y piernas; al correr se inclina hacia delante.
-- [x] Saltar (`Jump`): agacharse y estirarse con los brazos arriba.
-- [x] Caer (`IsGrounded`): brazos abiertos con aleteo.
-- [x] Atacar (`Attack`): golpe de arriba abajo con la mano derecha, en la capa UpperBody (se puede golpear caminando). Hoy lo dispara la recolección (F2-06); lo reutilizarán las herramientas (F2-07) y el combate (F3-07).
+- [x] Idle: respiración (pecho, hombros, codos y faldón), cabeza que mira a los lados y peso repartido en las dos piernas.
+- [x] Caminar (`Speed`, 0,9 s por ciclo a 2 m/s): zancada con rodillas y tobillos, balanceo de brazos y codos, giro de cadera y pecho; el faldón sigue a las piernas y ondea un poco.
+- [x] Correr (`Speed`, 0,55 s por ciclo a 5 m/s): cuerpo inclinado, brazos doblados a 90°, fase de vuelo; el faldón se abre hacia atrás.
+- [x] Saltar (`Jump`): se agacha, despega con los brazos arriba y recoge las piernas.
+- [x] Caer (`IsGrounded`): brazos abiertos con aleteo, piernas recogidas y faldón abierto por el aire.
+- [x] Atacar (`Attack`): golpe de arriba abajo con la mano derecha, en la capa UpperBody (se puede golpear caminando). Lo usan la recolección (F2-06), las herramientas (F2-07) y el combate (F3-07).
+- [x] Nadar (`IsSwimming`): crol con la cabeza fuera y flotar en vertical. El Alma usa los mismos clips, más despacio.
+- [x] Remar sentado, pasajero sentado y timón: clips y estados preparados (`SeatPose`, `Rowing`), **sin código que los active** (ver **Notas para @red**).
 - [ ] Recibir golpe (`Hit`).
 - [ ] Aturdido (`Stunned`).
-- [ ] Morir (`Die`): caer como "Alma" ([[GDD]], "Jugador").
-- [x] Nadar (`IsSwimming`): crol con la cabeza fuera y flotar en vertical. El Alma usa los mismos clips, más despacio.
+- [ ] Morir (`Die`): caer como "Alma" ([[GDD]], "Jugador"). Hoy el Alma es solo un cambio de material.
 - [ ] Trepar escaleras ([[GDD]], "Jugador").
 - [ ] Recolectar con animación propia (talar, picar) e interactuar. Por ahora la recolección usa el golpe `Attack`.
+
+Medido en la simulación de `GuardafaroBlenderVerify` (Animator real, pasos de 0,02 s): la suela más baja queda entre 0,000 y 0,002 m en Idle y entre −0,002 y 0,003 m al caminar; al correr baja a −0,003 m y sube hasta 0,146 m en la fase de vuelo.
 
 ### Nadar
 
 ![[guardafaro-nadar.png]]
 
 - **Swim** (`Guardafaro_Swim`, 1,1 s en bucle, animado para 2 m/s): crol estilo socorrista, con la cabeza fuera.
-  - El cuerpo va inclinado 55° (rotación de `Hips`) y retrasado 0,2 m.
-  - Los brazos dan vueltas completas y alternas: entran delante, tiran por debajo, salen atrás y se recobran por arriba. Van abiertos hacia fuera para no atravesar el sombrero.
+  - El cuerpo va inclinado 52–55° (rotación de `Hips`) y retrasado 0,2 m.
+  - Los brazos dan vueltas completas y alternas, con el codo que se dobla al recobrar. Van abiertos hacia fuera para no atravesar el sombrero.
   - El tronco rota ±12° hacia el brazo que tira y la cabeza lo compensa para seguir mirando al frente. Patada de 6 tiempos.
-- **SwimIdle** (`Guardafaro_SwimIdle`, 2,2 s en bucle): flota casi vertical (15°). Las manos reman a los lados justo bajo la superficie, las piernas pedalean despacio y la cabeza mira a los lados.
+- **SwimIdle** (`Guardafaro_SwimIdle`, 2,2 s en bucle): flota casi vertical (12–15°). Las manos reman a los lados bajo la superficie, las piernas pedalean y el faldón flota un poco abierto.
 - **Altura respecto al agua:** al flotar, `PlayerMovement` deja los pies `swimFloatDepth` = 1,3 m bajo la superficie. Por eso los clips suben la cadera: 1,11–1,14 m en Swim y 0,92–0,96 m en SwimIdle.
-  - Así los hombros quedan a unos 1,40 m (entre 1,39 y 1,45 m, de 10 a 15 cm fuera del agua) y la coronilla a 1,78 m.
-  - No hace falta mover el modelo por código: solo cambia la pose del clip.
-  - Si se cambia `swimFloatDepth`, hay que ajustar la cadera de los dos clips.
-- A velocidades intermedias, el blend tree mezcla los dos clips. El Alma nada a 1,5 m/s (75 % Swim) y el jugador agotado a 1 m/s.
-- Al salir por la rampa o al volver al faro, `IsSwimming` pasa a `false` y en 0,3 s vuelve a Idle o Locomotion. La rotación de `Hips` vuelve a 0 por Write Defaults.
+  - Medido: hombros entre 1,39 y 1,45 m (de 9 a 15 cm fuera del agua) y coronilla a 1,77–1,79 m como mínimo.
+  - Si se cambia `swimFloatDepth`, hay que ajustar la cadera de los dos clips en `gf_clips.py`.
+- Al salir del agua, `IsSwimming` pasa a `false` y en 0,3 s vuelve a Idle o Locomotion. La rotación de `Hips` vuelve a 0 por Write Defaults.
 
 ### Golpe
 
 ![[guardafaro-golpe.png]]
 
 - **Attack** (`Guardafaro_Attack`, 0,5 s): golpe de arriba abajo con la mano derecha. La izquierda se abre para equilibrar.
-  - Anticipación (0–0,16 s): el brazo sube por la derecha y la herramienta queda detrás de la cabeza. El torso se echa 10° atrás y gira 22° a la derecha.
-  - **Impacto en 0,225 s (45 % del clip):** el brazo cae al frente y la herramienta queda horizontal a la altura de la cintura. El torso va 20° adelante y gira 15° a la izquierda.
+  - Anticipación (0–0,16 s): el brazo sube por la derecha y el codo se dobla, la herramienta queda detrás de la cabeza. El torso se echa 12° atrás y gira 24° a la derecha. Medido: la mano sube hasta 1,90 m.
+  - **Impacto en 0,225 s (45 % del clip):** el brazo cae al frente y la herramienta queda horizontal a la altura de la cintura (medido: +Z del socket con y = −0,03). El torso va 20° adelante y gira 15° a la izquierda.
   - Seguimiento hasta 0,30 s y vuelta a la pose de reposo a los 0,5 s.
-- **Evento** `AttackImpact` en 0,225 s: lo recibe `CharacterAnimationEvents` en la raíz del prefab y `PlayerAnimator` lo reenvía como `OnAttackImpact`.
+- **Evento** `AttackImpact` en 0,225 s: lo pone el importador del FBX (`GuardafaroBlenderSetup`), lo recibe `CharacterAnimationEvents` en la raíz del prefab y `PlayerAnimator` lo reenvía como `OnAttackImpact`.
   - Es **solo visual y local**: para sonido, partículas o sacudida de cámara.
   - El daño no debe depender de este evento, porque el Animator usa Cull Update Transforms.
-- **Constantes en código:** `PlayerAnimator.AttackClipLength` (0,5), `AttackImpactNormalizedTime` (0,45) y `AttackImpactSeconds` (0,225). Si `AttackSpeed` ≠ 1, el impacto llega en `AttackImpactSeconds / AttackSpeed`.
+- **Constantes en código:** `PlayerAnimator.AttackClipLength` (0,5), `AttackImpactNormalizedTime` (0,45) y `AttackImpactSeconds` (0,225). No cambian con el modelo nuevo.
 - Va en la capa UpperBody, así que las piernas siguen caminando, corriendo o nadando.
-  - Si golpea nadando, el torso hace la pose de pie sobre la cadera inclinada. Se ve aceptable, pero no es un golpe pensado para el agua.
 
 ### Anclaje de la mano
 
-- `Hand_R_Socket`, hijo de `Arm_R`, en (0; −0,66; 0,01), el centro del puño, con rotación (30°, 0, 0). Lo heredan las 4 variantes.
-- Convención: la herramienta o el arma se cuelga como hijo del socket con posición y rotación locales a cero.
+- `Hand_R_Socket` ahora es hijo de `Hand_R` (antes de `Arm_R`): `Model/Hips/Torso/Arm_R/Forearm_R/Hand_R/Hand_R_Socket`. En reposo está en el mismo punto y con la misma orientación que en el placeholder: (0,29; 0,74; 0,01) respecto a `Model`, el centro del puño, con rotación (30°, 0, 0). `PlayerWeaponVisual` lo busca por nombre, así que no hay que cambiar nada.
+- Convención: la herramienta o el arma se cuelga como hijo del socket con posición y rotación locales a cero (`holdPosition` y `holdEuler` en cero en todos los `EquippableData`).
   - Su origen es el punto de agarre y su +Z apunta hacia la punta.
   - Con la mano colgando, el arma apunta adelante y un poco hacia abajo; en el impacto queda horizontal.
-- Placeholders sin lógica, con la paleta de [[style]]: madera `#8A5A3B`, madera oscura `#5B4636`, cuero `#4A3528`, latón `#8F7650`, hierro oxidado `#7A6A5E` y cuerda `#E9D3A6`.
-  - Usan Simple Lit, una textura de paleta de 64×64 y un solo material: `Assets/_Game/Art/Weapons/Materials/Armas.mat`.
-  - `Assets/_Game/Prefabs/Weapons/RemoGarrote_Visual.prefab`: remo-garrote de 1,05 m y 148 triángulos. La pala es ancha y plana y golpea con la cara.
-  - `Assets/_Game/Prefabs/Weapons/Arpon_Visual.prefab`: arpón de 1,75 m y 142 triángulos, con punta de hierro con aletas, ligadura de cuerda y regatón de latón.
-  - Los dos tienen un hijo `Tip` en la zona de golpe, solo para efectos.
-  - **Herramientas (F2-07, provisionales, pendientes de @personajes):** `Assets/_Game/Prefabs/Tools/Hacha_Visual.prefab`, `Pico_Visual.prefab` y `Red_Visual.prefab`, hechos por `ArtSource/Tools/ToolsVisualBuilder.cs` con el mismo material. Misma convención, con el lado que golpea (filo, punta larga, bolsa de la red) hacia −Y. Ver [[Nodos de recursos#Herramientas (F2-07)]].
+- Probado en Play: remo-garrote, arpón, espada de faro, linterna, hacha, pico y red quedan dentro del puño cerrado, con el agarre en (0,37–0,39; 0,75–0,76; 0,04–0,06) respecto al modelo en Idle.
+- Placeholders de armas y herramientas: ver [[Nodos de recursos#Herramientas (F2-07)]] y `ArtSource/Weapons/WeaponsVisualBuilder.cs`. Comparten el material `Assets/_Game/Art/Weapons/Materials/Armas.mat`.
 
 ### Código (lado del jugador en red)
 
 - `PlayerAnimator` trabaja en `Render`, en todas las instancias:
-  - Escribe `IsSwimming` desde `PlayerMovement.IsSwimming`.
-  - Se suscribe a `PlayerGatherer.OnSwing`, que sale de `SwingCount` (`[Networked]`), y llama a `PlayAttack()`. Así todos ven el golpe al recolectar.
-- `PlayerAnimator.PlayAttack(float speedMultiplier = 1)` es público para reutilizarlo con las armas (F3-07) sin duplicar código. Hay que llamarlo en todas las instancias, cuando sube un contador `[Networked]`.
+  - Escribe `Speed`, `IsGrounded` e `IsSwimming` desde `PlayerMovement`.
+  - Se suscribe a `PlayerGatherer.OnSwing` y a `PlayerCombat.OnAttack` y llama a `PlayAttack()`.
+- `PlayerAnimator.PlayAttack(float speedMultiplier = 1)` es público. Hay que llamarlo en todas las instancias, cuando sube un contador `[Networked]`.
 - `PlayerAnimator.OnAttackImpact` es el evento local del impacto.
 
-Las animaciones actuales son clips por transform sobre las piezas del placeholder: baratas y suficientes para probar el movimiento. Con el modelo definitivo se sustituyen por animaciones Humanoid del pack o de Mixamo (anotadas en [[credits|Créditos]]), con los mismos nombres de estado y parámetros.
+## Notas para @red
 
-## Origen del modelo
+**Asientos y timón (preparado, sin programar).** Para que el guardafaro reme, vaya sentado o lleve el timón, `PlayerAnimator.Render` debería escribir, en todas las instancias:
 
-- **Ahora:** placeholder generado por código (mallas guardadas como assets en `Assets/_Game/Art/Characters/Guardafaro/Meshes/`). No usa nada de `Art/ThirdParty/`.
-- **Asset Store (F0-07):** personaje low-poly con rig Humanoid, de la misma familia que los packs del mundo (por ejemplo, la línea POLYGON de Synty). Requisitos de [[style]] §4.1: abrigo y sombrero en zonas separadas de la paleta o en submallas, y un sombrero de ala ancha o una pieza recortable para hacerlo.
-- **O prompt para generador 3D con IA** (añadir al prompt base de [[style]] §4.2):
+```csharp
+// 0 de pie, 1 remero, 2 pasajero, 3 timón
+int seat = passenger.IsSeated ? (passenger.Seat == BoatSeat.Rower ? 1 : 2) : (helmsman.AtHelm ? 3 : 0);
+animator.SetInteger("SeatPose", seat);
+// Solo el remero: fuerza de la palada desde el input de remos ([Networked] RowBoat.Oars)
+animator.SetFloat("Rowing", seat == 1 && boat != null ? Mathf.Clamp01(boat.Oars.magnitude) : 0f, 0.15f, Time.deltaTime);
+```
 
-  > low-poly stylized lighthouse keeper, adult, long trapezoid coat down to the knees, wide round-brimmed hat, belt with a small brass buckle, sturdy boots, simple hands, friendly neutral pose, A-pose, about 1.8 m tall, flat colors: coat red, hat dark red, trousers dark grey, boots dark brown
+- Las poses suponen que la raíz del jugador está en el punto del asiento (`Asiento_*` del bote) con el banco 0,24 m por encima: la cadera queda a 0,355 m sobre la raíz y las manos del remero a 0,56 m a cada lado y a 0,545 m de altura. No se ha comprobado con el bote real: puede hacer falta ajustar esas medidas en `gf_clips.py` (`SEAT_Y`, función `row`).
+- El timón supone una rueda de 0,45 m de radio, 0,65 m delante de la raíz (`PuntoTimonel`) y a 1,15 m de altura: las manos la agarran a los lados con un pequeño vaivén. Tampoco se ha comprobado con el timón del piso 3.
+- El clip Row dura 1,1 s y no se sincroniza con los remos de `RowBoatVisual`, que llevan su propia fase por remo según el input. Si se nota el desfase, se puede ajustar la velocidad del estado o llamar a `animator.Play("Row", 0, fase)`.
+- Al soltar (`SeatPose = 0`) vuelve a Swim si está en el agua y, si no, a Idle (que sigue a Locomotion o Fall en el mismo frame).
+- El golpe (capa UpperBody) sigue funcionando sentado, aunque no está pensado para esa pose.
 
-**Cambiar el placeholder por el modelo definitivo**
+**Avisos que siguen valiendo (F1-03):**
 
-1. Importar el modelo en `Art/ThirdParty/` (sin tocarlo) y crear las variantes y materiales en `Assets/_Game/Art/Characters/Guardafaro/`.
-2. En `Guardafaro_Visual`, reemplazar el hijo `Model` por el modelo nuevo y asignar su Avatar al `Animator` de la raíz.
-3. Sustituir los clips del controller por los Humanoid (mismos estados y parámetros).
-4. Volver a aplicar el material de cada variante en los 4 prefab variants (los overrides apuntan a los renderers antiguos).
-5. Repetir las capturas y la prueba de silueta.
-
-**Scripts del placeholder**
-
-Están en `ArtSource/Characters/Guardafaro/`, fuera de `Assets/`, así que Unity no los compila. Se ejecutan en memoria contra el Editor abierto con `unity command "script run" --file <script> --entry <Clase>.Run`; la cabecera de cada archivo trae el comando completo.
-
-- `GuardafaroBuilder.cs`: genera o actualiza en su sitio mallas, paletas, materiales, clips, controller, prefab base y variantes. Conserva los GUID y los fileID.
-  - `Run` lo rehace todo, incluidos nado, golpe y socket, y vacía el controller. Después hay que ejecutar `PlayerBuilder`, que reajusta Locomotion.
-  - `RunSwimAttack` solo añade o actualiza nado, golpe, máscara, capa UpperBody, `Hand_R_Socket` y `CharacterAnimationEvents`. Es idempotente y no toca Locomotion, los materiales ni `Player.prefab`.
-- `GuardafaroVerify.cs`: comprueba parámetros, estados, prefabs, triángulos, keywords, overrides y paletas, y simula el Animator. Su entrada `RunSwimAttack` simula el nado y el golpe en una escena de previsualización y mide los hombros y la cabeza respecto al agua.
-- `ArtSource/Weapons/WeaponsVisualBuilder.cs`: crea los placeholders del remo-garrote y del arpón.
-- `GuardafaroCapture.cs`: rehace las tres capturas en una escena temporal sin guardar.
-
-## Notas para F1-03
-
-Avisos de qa para quien haga el jugador en red:
-
-- **Trigger `Jump`:** actívalo solo cuando el jugador está en el suelo, o llama a `ResetTrigger("Jump")` al aterrizar. Si se activa en el aire, queda cargado y el personaje vuelve a saltar en cuanto aterriza.
-- **Umbrales de `Speed`:** el controller ya usa `Less 0,1` y `Greater 0,0999`, así que ningún estado se queda sin salida con `Speed` en 0,1. Si cambias los umbrales, mantén ese margen.
-- **Velocidades de caminar y correr:** el blend tree pone Walk en 2 m/s y Run en 5 m/s. Ajústalos a las velocidades reales del movimiento (o escala la velocidad del estado) para que los pies no patinen.
-- `Speed` es la velocidad horizontal en m/s; `IsGrounded` se escribe en cada tick. La lógica no debe depender de la animación: `Cull Update Transforms` y sin root motion.
+- **Trigger `Jump`:** actívalo solo cuando el jugador está en el suelo, o llama a `ResetTrigger("Jump")` al aterrizar (`PlayerAnimator` ya lo hace).
+- **Umbrales de `Speed`:** mantén el margen `Less 0,1` / `Greater 0,0999` si los cambias.
+- **Velocidades de caminar y correr:** el blend tree pone Walk en 4 m/s y Run en 7 m/s, iguales que `PlayerConfig`. Si cambian, hay que ajustar los umbrales del blend tree para que los pies no patinen.
+- La lógica no debe depender de la animación: `Cull Update Transforms` y sin root motion.
 
 ## Comportamiento (resumen)
 
 Movimiento en tercera persona: caminar, correr, saltar, nadar y trepar escaleras. Vida 100 y estamina 100. Al morir cae como "Alma" y reaparece en el faro a los 15 s. Ver [[GDD]].
 
+## Origen del modelo
+
+Modelo propio hecho con scripts de Blender 5.3 ([[Modelos propios en Blender]]). No usa nada de `Art/ThirdParty/`.
+
+**Cómo se regenera** (desde la raíz del repositorio)
+
+1. Modelo, rig y clips (menos de 10 s):
+   `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python ArtSource/Blender/Guardafaro/build_guardafaro.py`
+   Escribe `ArtSource/Blender/Guardafaro/Guardafaro.blend` (0,9 MB) y `Assets/_Game/Art/Characters/Guardafaro/Guardafaro.fbx` (2,7 MB), los dos en Git LFS. Opciones después de `--`: `--no-fbx`, `--no-blend`, `--fbx=<ruta>`, `--blend=<ruta>`.
+2. Unity: `ArtSource/Characters/Guardafaro/GuardafaroBlenderSetup.cs` (importador, máscara, clips del controller, estados de asiento, prefab base y variantes; se puede repetir):
+   `unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Characters/Guardafaro/GuardafaroBlenderSetup.cs" --entry "GuardafaroBlenderSetup.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 300`
+   Obligatorio si cambia un hueso o la duración de un clip.
+3. Comprobación: `GuardafaroBlenderVerify.cs`, en la misma carpeta (misma forma de ejecutarlo, entrada `GuardafaroBlenderVerify.Run`). Revisa parámetros, estados, clips, rutas, evento, prefabs, materiales, triángulos, UV, pivotes y socket, y simula el Animator. Debe terminar en `ERRORES: 0`.
+4. Render de la ficha: `render_guardafaro.py` sobre el `.blend`:
+   `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup ArtSource/Blender/Guardafaro/Guardafaro.blend --python ArtSource/Blender/Guardafaro/render_guardafaro.py`
+   Sin opciones escribe `docs/adjuntos/guardafaro-blender.png`. Con `-- --sheet=Walk:0,Walk:0.2,...` hace una hoja de poses para revisar clips.
+
+| Script | Qué tiene |
+| --- | --- |
+| `build_guardafaro.py` | Punto de entrada: construye, guarda el `.blend` y exporta el FBX (eje +Y arriba, +Z adelante, 1 u = 1 m) |
+| `gf_rig.py` | Medidas y esqueleto |
+| `gf_parts.py` | Piezas básicas (anillos, bandas, tapas, cajas, botones) y celdas de la paleta |
+| `gf_geometry.py` | Abrigo, cabeza, sombrero, brazos y piernas, con LOD0 y LOD1, UV y pesos |
+| `gf_anim.py` | Poses (FK, IK de brazos, faldón que sigue a las piernas, pies en el suelo) y horneado de las acciones |
+| `gf_clips.py` | Los 12 clips |
+| `gf_util.py` | Conversión de ejes (se modela en coordenadas de Unity) y curvas |
+| `render_guardafaro.py` | Render de la ficha con las paletas reales |
+
+**Placeholder retirado.** `GuardafaroBuilder.cs` responde `SKIP` si existe el FBX; para rehacerlo a propósito hay que poner `GuardafaroBuilder.ForcePlaceholder = true` (pisa el prefab, el controller y la máscara). Sus mallas (`Meshes/*.asset`) y clips (`Animations/*.anim`) siguen en el proyecto, sin uso. `GuardafaroVerify.cs` y `GuardafaroCapture.cs` son del placeholder y ya no valen para el modelo nuevo.
+
 ## Capturas
 
-De día (luz del sol `#FFE2B8` desde el lado de la cámara, ambiente `#9FC3C9`), en el orden de jugador 1 a 4. Se ven los colores reales de [[style]] §1.7 y el hueso queda blanco cálido:
+En juego, en la cubierta del faro, de día y en orden de jugador 1 a 4. Se ven los colores reales de [[style]] §1.7 y el hueso queda blanco cálido:
 
-![[guardafaro-variantes.png]]
+![[guardafaro-unity.png]]
 
-De noche (luna `#8FA8CC`, ambiente `#2C3E5C`, fondo de niebla `#33445C`), en poses de idle, caminar, correr y caída. Los cuatro abrigos se siguen distinguiendo por color y por valor:
+De noche, en poses de quieto, caminar, correr y golpe. Los cuatro abrigos se siguen distinguiendo por color y por valor:
 
 ![[guardafaro-noche.png]]
 
-La prueba de silueta a 20 m está en la sección **Silueta**.
+El render de Blender está al principio de la ficha y la prueba de silueta, en **Silueta**.
 
 ## Relacionado
 
 - Guía visual: [[style]] (§1.7 paleta, §2 presupuesto, §3 siluetas)
-- Decisión: [[Adelantar F1 sin Fusion]]
-- Personajes: [[Vela]] · [[Capitán de Niebla]]
+- Decisiones: [[Modelos propios en Blender]] · [[Adelantar F1 sin Fusion]]
+- Personajes: [[Vela]] · [[Capitán de Niebla]] · [[Medusa Madre]]
 - Tareas: [[PROGRESS]] (F1-02; nado y golpe adelantados, ver [[Adelantar combate y animación de nado]])

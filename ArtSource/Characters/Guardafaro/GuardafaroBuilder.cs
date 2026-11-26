@@ -1,3 +1,5 @@
+// SUSTITUIDO (2026-11-24) por el modelo de Blender: ArtSource/Blender/Guardafaro y GuardafaroBlenderSetup.cs. Run y
+// RunSwimAttack responden SKIP si existe Guardafaro.fbx, para no pisar el prefab, el controller y la mascara.
 // Faro a la Deriva - F1-02. Constructor del guardafaros PLACEHOLDER (ficha: docs/design/characters/Guardafaro.md).
 // Genera o actualiza en su sitio (conserva GUIDs y fileIDs):
 //   Assets/_Game/Art/Characters/Guardafaro/{Meshes,Textures,Materials,Animations}
@@ -39,8 +41,15 @@ public static class GuardafaroBuilder
     };
     const string Pants = "#3B3F47", Leather = "#4A3528", Brass = "#8F7650", Skin = "#C68E6A";
 
+    const string BlenderFbx = ArtRoot + "/Guardafaro.fbx";
+    // Solo para volver al placeholder a proposito (pisa prefab, controller y mascara).
+    public static bool ForcePlaceholder;
+    static string SkipMessage => "SKIP: existe " + BlenderFbx + " (modelo de Blender). Usa GuardafaroBlenderSetup.Run, o pon " +
+                                 "GuardafaroBuilder.ForcePlaceholder = true para rehacer el placeholder.";
+
     public static string Run()
     {
+        if (!ForcePlaceholder && File.Exists(BlenderFbx)) return SkipMessage;
         foreach (var d in new[] { ArtRoot, MeshDir, TexDir, MatDir, AnimDir, PrefabDir })
             EnsureFolder(d);
 
@@ -94,6 +103,7 @@ public static class GuardafaroBuilder
 
     public static string RunSwimAttack()
     {
+        if (!ForcePlaceholder && File.Exists(BlenderFbx)) return SkipMessage;
         var log = new System.Text.StringBuilder();
         var ac = AssetDatabase.LoadAssetAtPath<AnimatorController>(AnimDir + "/Guardafaro.controller");
         if (ac == null) return "ABORT: falta Guardafaro.controller (ejecutar GuardafaroBuilder.Run)";

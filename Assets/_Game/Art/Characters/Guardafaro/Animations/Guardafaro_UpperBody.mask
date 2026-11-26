@@ -23,11 +23,35 @@ AvatarMask:
     m_Weight: 1
   - m_Path: Model/Hips/Torso/Arm_L
     m_Weight: 1
+  - m_Path: Model/Hips/Torso/Arm_L/Forearm_L
+    m_Weight: 1
+  - m_Path: Model/Hips/Torso/Arm_L/Forearm_L/Hand_L
+    m_Weight: 1
   - m_Path: Model/Hips/Torso/Arm_R
     m_Weight: 1
-  - m_Path: Model/Hips/Torso/Arm_R/Hand_R_Socket
+  - m_Path: Model/Hips/Torso/Arm_R/Forearm_R
+    m_Weight: 1
+  - m_Path: Model/Hips/Torso/Arm_R/Forearm_R/Hand_R
+    m_Weight: 1
+  - m_Path: Model/Hips/Torso/Arm_R/Forearm_R/Hand_R/Hand_R_Socket
     m_Weight: 1
   - m_Path: Model/Hips/Leg_L
     m_Weight: 0
+  - m_Path: Model/Hips/Leg_L/Shin_L
+    m_Weight: 0
+  - m_Path: Model/Hips/Leg_L/Shin_L/Foot_L
+    m_Weight: 0
   - m_Path: Model/Hips/Leg_R
+    m_Weight: 0
+  - m_Path: Model/Hips/Leg_R/Shin_R
+    m_Weight: 0
+  - m_Path: Model/Hips/Leg_R/Shin_R/Foot_R
+    m_Weight: 0
+  - m_Path: Model/Hips/Coat_FL
+    m_Weight: 0
+  - m_Path: Model/Hips/Coat_BL
+    m_Weight: 0
+  - m_Path: Model/Hips/Coat_FR
+    m_Weight: 0
+  - m_Path: Model/Hips/Coat_BR
     m_Weight: 0
