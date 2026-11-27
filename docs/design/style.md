@@ -237,12 +237,14 @@ Objetivo de [[PROGRESS]] F6-07: **60 FPS con 4 jugadores y 40 enemigos en un PC 
 | Isla especial completa | 50.000 | 15.000 | Paleta compartida + 1 atlas por bioma | ≤ 6 por isla | — |
 | Pieza de isla procedural | 8.000 | 3.000 | Paleta compartida | ≤ 3 | — |
 | Árbol / palmera | 1.200 | 400 | Paleta compartida | 1 | — |
-| Roca | 400 | 150 | Paleta compartida | 1 | — |
-| Prop pequeño, restos flotantes | 300 | — | Paleta compartida | 1 | — |
-| Nodo de recurso | 800 | 300 | Paleta compartida | 1 | — |
+| Roca (realista, desde 2026-11-27) | 1.500 | 450 | PBR 1024: color, normal y máscara (ver 2.3) | 1 | — |
+| Prop pequeño (realista) | 800 | 250 | PBR 1024 | 1 | — |
+| Nodo de recurso, restos flotantes incluidos (realista) | 2.500 | 800 | PBR 1024 | ≤ 2 | — |
 | Malla de agua (alrededor de la cámara) | 20.000 | — | Shader | 1 | — |
 | Silueta del Cerro Tunari (horizonte) | 6.000 | — | Color plano | 1 | — |
 | Cima del Tunari (escena final) | 40.000 | 15.000 | Paleta + atlas 1024 | ≤ 6 | — |
+
+Medido en el paso 1 del entorno realista ([[Entorno realista con texturas]], 2026-11-27): rocas decorativas 1.000–1.450 / 300–420 tris; nodos de roca 1.450–2.300 / 420–680; restos flotantes 720–920 / 270–285; planta de fibra y alga 1.800 / 600; agotados 330–1.400 / 60–450. Árboles, palmeras, faro y herramientas siguen con la fila low-poly hasta sus pasos.
 
 Los límites de personajes (≤ 5.000) y jefes (≤ 15.000) son duros. Los demás son objetivos: se pueden superar en un objeto si otro de la misma escena queda por debajo, mientras el total de la escena se respete.
 
@@ -281,6 +283,13 @@ Si F6-07 no llega a 60 FPS, recortar en este orden: (1) partículas de niebla y 
 - **Paletas sin sangrado de color:** celdas de al menos 16 px, filtro Point o Bilinear con mipmaps limitados, compresión BC7.
 - **Shaders:** `Universal Render Pipeline/Simple Lit` para props y mundo (colores planos, barato); `Lit` solo si un material necesita reflejo (agua, cristal, latón). Todos compatibles con el **SRP Batcher**.
 - **Sin mapas normales** salvo el agua. Sombreado plano (normales por cara) para el estilo low-poly.
+- **Entorno realista (desde 2026-11-27, [[Entorno realista con texturas]]).** Rocas, restos flotantes y plantas de fibra (y después árboles, faro y herramientas) no siguen las tres reglas anteriores:
+  - Shader `Universal Render Pipeline/Lit` (flujo metálico), un material por superficie y como mucho 2 por modelo. Sin GPU instancing en el material (SRP Batcher).
+  - Texturas de **1024**, con mipmaps, compresión de calidad alta (BC7 en PC; las normales también salen en BC7 en Unity 6): `T_<Mat>_Color` (sRGB), `T_<Mat>_Normal` (mapa normal **OpenGL**, +Y, el que espera Unity) y `T_<Mat>_Mask` (lineal: R metálico, G oclusión, A suavidad). Poly Haven trae `arm` (R oclusión, G rugosidad, B metálico): se reordena con `ArtSource/Blender/Entorno/ent_tex.py`. La misma máscara va en `_MetallicGlossMap` y `_OcclusionMap`.
+  - **Mapas normales permitidos** en el entorno. En las rocas reducidas, la normal se hornea desde el modelo original sobre la malla reducida (mismas UV).
+  - Sombreado suave en rocas y plantas; por ángulo (40°) en madera y metal.
+  - **Lectura:** el color de las rocas se desatura (×0,55–0,6) y se iguala a una luminancia media de 0,45 para que encajen con el gris cálido de la roca (`#8C8478`) y se lean de noche. Ninguna textura de color entra en la banda amarilla del faro (lo comprueba `EntornoRealistaVerify`). La veta de mineral es cuarzo claro (`#D2D0C8`), no amarilla.
+  - Coste: unos 1,3 MB de memoria de vídeo por textura (BC7 1024 con mipmaps); el paso 1 son 25 texturas, unos 33 MB.
 - **Pocos materiales:** 1 por personaje; el emisivo va en el mismo material con máscara de emisión, no en un material aparte.
 - **Variantes de color de los guardafaros:** 4 materiales del mismo shader con distinta paleta (o un shader con color de abrigo y sombrero por máscara). Nada de `MaterialPropertyBlock` en objetos que deban batchear: rompe el SRP Batcher.
 - **Ecos: un solo shader `Eco_Niebla`** (Shader Graph, lo crea F3-02) con parámetros: color del cuerpo, color del núcleo, intensidad del núcleo, fuerza del fresnel, disolución (0–1) y límite de niebla. Un material por tipo de eco (5) y por jefe (3), todos del mismo shader, más un segundo material `Bebedor_Lleno` para el Bebedor de Luz cuando robó combustible (se cambia el material del renderer). Para la muerte, el material se instancia temporalmente desde un pool y se anima la disolución.

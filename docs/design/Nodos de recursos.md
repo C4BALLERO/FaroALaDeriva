@@ -58,6 +58,35 @@ Están en `Assets/_Game/Prefabs/World/ResourceNodes/`. Son mallas low-poly hecha
 ![[restos-flotantes.png]]
 *Barril flotando entre el faro y las islas.*
 
+### Modelos realistas (2026-11-27)
+
+Paso 1 de [[Entorno realista con texturas]]: rocas, restos flotantes y plantas de fibra pasan a modelos **CC0 de Poly Haven**, reducidos en Blender y con texturas PBR (ver [[style]] §2.1 y §2.3). Árboles y palmeras siguen low-poly hasta su paso.
+
+![[entorno-recursos-dia.png]]
+*Arriba, roca con veta, roca apilada, planta de fibra y una roca decorativa de isla, con su estado agotado debajo (cascotes y fibra cortada). En el agua, barril, tablones con caja y alga. El guardafaros da la escala.*
+
+![[entorno-recursos-noche.png]]
+*Lo mismo de noche (perfil `LP_Noche`), con un foco como el del haz (`#FFD34D`, intensidad 6) sobre la roca de la izquierda. Los recursos se leen; el eco (Trepador) sigue siendo lo más oscuro.*
+
+| Prefab | Modelo nuevo (Poly Haven) | Tris LOD0 / LOD1 | Materiales |
+| --- | --- | --- | --- |
+| `Nodo_Roca_Veta` | `namaqualand_boulder_04` con una franja de cuarzo claro (`#D2D0C8`, sin amarillo) | 1.449 / 420 | `M_Real_Penasco`, `M_Real_Veta` |
+| `Nodo_Roca_Apilada` | `rock_07` de base y `stone_01` encima | 2.299 / 680 | `M_Real_Roca07`, `M_Real_Piedra01` |
+| Agotado de las dos rocas | Cascotes: `stone_01` y `rock_09` | 1.398 / 450 | `M_Real_Piedra01`, `M_Real_Roca09` |
+| `Nodo_Restos_Barril` | `barrel_03` tumbado (azul desaturado) y dos tablas | 923 / 284 | `M_Real_Barril`, `M_Real_Tablones` |
+| `Nodo_Restos_Tablones` | Balsa de tablas con la textura `weathered_planks` y una caja `wooden_crate_02` | 722 / 272 | `M_Real_Tablones`, `M_Real_Caja` |
+| `Nodo_Fibra_Planta` | Tres helechos `fern_02` | 1.798 / 599 | `M_Real_Helecho` (doble cara) |
+| Agotado de la planta | La base de los mismos helechos (tallos cortados) | 329 / 61 | `M_Real_Helecho` |
+| `Nodo_Fibra_Alga` | Helechos `fern_02` aplastados a ras de agua, con el color virado a pardo oliva (no hay alga en la descarga) | 1.799 / 599 | `M_Real_Alga` (doble cara) |
+
+- **Solo cambia el visual.** Mismos prefabs, GUID y fileID; mismos `ResourceNodeView`, `PuntoGolpe`, `FloatingDebrisMotion` y datos. El tamaño es parecido al de la malla low-poly anterior.
+- **LOD:** cada visual tiene un hijo `LOD1`. El `LODGroup` pasa a dos niveles: LOD0 hasta el 12 % de la pantalla (unos 15 m) y LOD1 hasta el 1,5 %, el corte de antes.
+- **Collider de las rocas:** el mismo `MeshCollider` convexo, ahora sobre la malla LOD1 nueva para que encaje con el visual.
+- **Islas fijas:** las rocas decorativas `Roca_*` de [[Islas fijas de la Zona 1]] usan `Roca_Deco_A/B/C` (`rock_07`, `stone_01` y el peñasco) con su collider en el LOD1.
+- **Islas procedurales:** sus rocas no son estas mallas. Las crea `IslandMeshes.Rock` en tiempo de ejecución y siguen low-poly (ver Pendiente).
+- **Reproducir:** Blender (`ArtSource/Blender/Entorno/build_entorno.py`, pasos `kit`, `models` y `tex`) y después Unity (`ArtSource/Environment/Realista/EntornoRealistaSetup.cs` y `EntornoRealistaVerify.cs`). Si se vuelve a ejecutar `ResourceNodesBuilder` o `FixedIslandsBuilder`, hay que ejecutar otra vez `EntornoRealistaSetup`.
+- **Probado sin conexión** (2026-11-27): roca a mano rechazada ("Necesitas Pico de madera"); roca con veta y roca apilada con pico, +2 de piedra por golpe y agotadas a los 4 golpes; planta a mano, +1 por golpe y agotada a los 3; alga y tablones con red, +2 por golpe; barril a mano, +1. Cascotes y fibra cortada aparecen al agotarse, los restos desaparecen y todo vuelve lleno al regenerarse. Sin errores en la consola.
+
 ## Reglas de colocación
 
 Datos en `Assets/_Game/Data/ResourceNodes/ResourceNodeLayout.asset`. Solo depende de la semilla de las islas: no viaja nada más por red.
@@ -314,13 +343,15 @@ Las cantidades son del nodo (`ResourceNodeData`), no de la herramienta: la herra
   - Herramientas (F2-07): `ArtSource/Tools/ToolsVisualBuilder.cs` (modelos) y `ArtSource/Gameplay/Gathering/ToolsBuilder.cs` (`ToolData` y `GatheringConfig`). Orden: `ItemsBuilder` → `ToolsVisualBuilder` → `CombatBuilder` → `ToolsBuilder` → `PlayerBuilder`.
 - **`ToolType`:** `Assets/_Game/Scripts/Items/ToolType.cs`.
 - **Arte:** `Assets/_Game/Art/Environment/ResourceNodes/` (materiales `M_Nodo_*` y mallas `Meshes/Nodo_*`). Reutiliza `M_Isla_Tronco`, `M_Isla_Palmera` y `M_Isla_Roca`.
+- **Arte realista (rocas, restos y fibra):** `Assets/_Game/Art/Environment/Realista/` (`Meshes/*.fbx` con LOD0 y LOD1, `Textures/T_*`, `Materials/M_Real_*`). Fuentes en `ArtSource/PolyHaven/` y scripts en `ArtSource/Blender/Entorno/` y `ArtSource/Environment/Realista/`.
 - **Builder:** `ArtSource/Environment/ResourceNodes/ResourceNodesBuilder.cs`. Es idempotente y va después de `IslandFieldBuilder`.
 - **Comprobación y capturas:** `ArtSource/Environment/ResourceNodes/ResourceNodesVerify.cs` (`Verify`, `Capture` y `CapturePrefabs`).
 
 ## Pendiente
 
 - **Fibra en las islas procedurales:** el nodo existe desde F3-11 (ver arriba), pero solo en las [[Islas fijas de la Zona 1]]. Para las procedurales bastaría añadir los prefabs de planta al `ResourceNodeLayout`.
-- **Arte definitivo:** sustituir los placeholders por modelos de un pack (F0-07) como variantes de prefab.
+- **Arte definitivo:** rocas, restos y fibra ya son realistas (ver [[#Modelos realistas (2026-11-27)]]). Faltan árboles y palmeras (paso siguiente de [[Entorno realista con texturas]]).
+- **Rocas de las islas procedurales:** siguen siendo icosaedros de `IslandMeshes.Rock` con `M_Isla_Roca`. Pasarlas a `Roca_Deco_*` toca `IslandGenerator` (consumo del `System.Random` y hash de la isla) y es una tarea aparte.
 - **Zonas 2 y 3:** chatarra de metal en naufragios y cristal.
 - **Herramientas de metal y cristal (F3-12, hecho para metal):** cada nivel abre sus nodos, da `bonusPerHit` unidades más por golpe y golpea más rápido (`hitCooldownMultiplier`). Valores en [[Pisos del faro#Niveles de herramienta]].
 - **Medusas luminosas con la red** ([[GDD]] §2): cuando existan.

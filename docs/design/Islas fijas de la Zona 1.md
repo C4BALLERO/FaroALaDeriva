@@ -60,6 +60,13 @@ Las dos están a unos 45–48 m del faro, con la orilla más cercana a 21–30 m
   - coral ramificado, cerebro y abanico en las dos orillas, asomando hasta 0,6 m;
   - cabezas de coral a los lados del canal; el centro queda libre para el bote.
 
+### Rocas realistas (2026-11-27)
+
+Las rocas decorativas (`Roca_*`) usan ahora modelos CC0 de Poly Haven con texturas PBR (`Roca_Deco_A/B/C`), y los nodos anidados (rocas, fibra, alga) cambian con sus prefabs. El resto de la isla (terreno, palmeras, arbustos, coral) sigue low-poly. Detalles en [[Nodos de recursos#Modelos realistas (2026-11-27)]].
+
+![[entorno-rocas-dia.png]]
+*Playa tropical de día: roca decorativa en la arena y roca con veta en la hierba.*
+
 ## Cómo encajan con el generador procedural
 
 - **Sitios reservados.** `IslandGenConfig.fixedIslands` es una lista de `FixedIslandSlot` (prefab, centro XZ y giro). `IslandGenerator.Generate` instancia primero las fijas en su sitio y les da los índices 0 y 1. Después planifica las procedurales como antes, con dos cambios:
