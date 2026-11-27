@@ -60,7 +60,7 @@ Están en `Assets/_Game/Prefabs/World/ResourceNodes/`. Son mallas low-poly hecha
 
 ### Modelos realistas (2026-11-27)
 
-Paso 1 de [[Entorno realista con texturas]]: rocas, restos flotantes y plantas de fibra pasan a modelos **CC0 de Poly Haven**, reducidos en Blender y con texturas PBR (ver [[style]] §2.1 y §2.3). Árboles y palmeras siguen low-poly hasta su paso.
+Paso 1 de [[Entorno realista con texturas]]: rocas, restos flotantes y plantas de fibra pasan a modelos **CC0 de Poly Haven**, reducidos en Blender y con texturas PBR (ver [[style]] §2.1 y §2.3). Los árboles y las palmeras son el paso 2: ver [[#Árboles y palmeras (paso 2)]].
 
 ![[entorno-recursos-dia.png]]
 *Arriba, roca con veta, roca apilada, planta de fibra y una roca decorativa de isla, con su estado agotado debajo (cascotes y fibra cortada). En el agua, barril, tablones con caja y alga. El guardafaros da la escala.*
@@ -84,6 +84,30 @@ Paso 1 de [[Entorno realista con texturas]]: rocas, restos flotantes y plantas d
 - **Collider de las rocas:** el mismo `MeshCollider` convexo, ahora sobre la malla LOD1 nueva para que encaje con el visual.
 - **Islas fijas:** las rocas decorativas `Roca_*` de [[Islas fijas de la Zona 1]] usan `Roca_Deco_A/B/C` (`rock_07`, `stone_01` y el peñasco) con su collider en el LOD1.
 - **Islas procedurales:** sus rocas no son estas mallas. Las crea `IslandMeshes.Rock` en tiempo de ejecución y siguen low-poly (ver Pendiente).
+
+#### Árboles y palmeras (paso 2)
+
+Poly Haven no tiene palmeras: los dos árboles y sus tocones se **modelan en Blender por script** (`ArtSource/Blender/Entorno/ent_palm.py` y `ent_tree.py`, paso `trees`). Las cortezas son texturas de Poly Haven ya descargadas (`palm_tree_bark` y `palm_bark`); las hojas, el coco y el corte del tocón se **pintan por script** en un atlas por especie (`ent_leaf.py`, paso `leaf`), sin descargar nada.
+
+![[entorno-palmera-dia.png]]
+*De día: palmera cocotera con su racimo de cocos y árbol tropical detrás; delante, sus tocones (el de la palmera con dos cocos caídos). El guardafaros da la escala.*
+
+![[entorno-arboles-noche.png]]
+*Lo mismo de noche (perfil `LP_Noche`, foco del haz sobre la palmera). Las hojas se leen verde azulado, sin brillos ni amarillo; el eco sigue siendo lo más oscuro.*
+
+| Prefab | Modelo nuevo | Tris LOD0 / LOD1 | Materiales |
+| --- | --- | --- | --- |
+| `Nodo_Arbol_Palmera` | `Palmera`: tronco curvado con un anillo en relieve cada 0,26 m y raíces, 14 hojas pinnadas plegadas en V (erguidas arriba, caídas abajo) y 6 cocos | 2.674 / 550 | `M_Real_PalmaTronco`, `M_Real_PalmaHoja` |
+| Agotado de la palmera | `Tocon_Palmera`: base del tronco con corte inclinado y astillado y dos cocos caídos | 314 / 55 | Los mismos |
+| `Nodo_Arbol_Tropical` | `Arbol_Tropical`: tronco con raíces, 4 ramas y guía central, copa ancha de 175 tarjetas de ramilletes de hojas | 2.187 / 335 | `M_Real_ArbolCorteza`, `M_Real_ArbolHoja` |
+| Agotado del árbol | `Tocon_Arbol`: corte inclinado con anillos y una astilla de pie | 157 / 35 | Los mismos |
+
+- **Solo cambia el visual.** Mismos prefabs, GUID y fileID; mismo `ResourceNodeView`, `PuntoGolpe` (a 1,1 m) y datos. Las **cápsulas** del tronco y del tocón no cambian (radio, altura y centro), ni la escala 0,8 del `Visual_Agotado` de la palmera: su tocón se exporta a 1/0,8 para que se vea a su tamaño.
+- **Tamaño:** la palmera mide 6,1 m (antes 5,5) y el árbol 4,3 m (antes 4,2); la copa es algo más ancha (×1,2–1,3). El tronco curva hacia +Z como el anterior y queda dentro de la cápsula en la parte baja.
+- **Cocos:** solo la palmera del nodo los lleva. Las palmeras decorativas de las [[Islas fijas de la Zona 1]] (`Palmera_Deco_A/B/C`) no, para distinguir la que se tala.
+- **LOD:** LOD0 hasta el 20 % de la pantalla (unos 25 m para un árbol de 6 m) y LOD1 hasta el 1,5 %, el corte de antes. El LOD1 conserva la silueta: las mismas hojas con menos tramos y la copa con menos tarjetas más grandes.
+- **Hojas:** URP Lit con recorte alfa, doble cara, sin reflejos del entorno y cobertura del alfa conservada en los mipmaps ([[style]] §2.3). No hay transparencia, así que no hay problemas de orden con la niebla. Sin viento: si se añade, solo en el shader o en local.
+- **Probado sin conexión** (2026-11-27, Isla_PlayaTropical): palmera a mano (con el remo-garrote seleccionado), +1 de madera por golpe y tocón al tercero; árbol tropical y otra palmera con el hacha de madera, +2 por golpe y tocón al tercero. Con `SetRegenSeconds(8)` la palmera volvió llena a los 8 s. Sin errores ni avisos en la consola. Los golpes pasan por el input de red real (`GatherDebug.Press`).
 - **Reproducir:** Blender (`ArtSource/Blender/Entorno/build_entorno.py`, pasos `kit`, `models` y `tex`) y después Unity (`ArtSource/Environment/Realista/EntornoRealistaSetup.cs` y `EntornoRealistaVerify.cs`). Si se vuelve a ejecutar `ResourceNodesBuilder` o `FixedIslandsBuilder`, hay que ejecutar otra vez `EntornoRealistaSetup`.
 - **Probado sin conexión** (2026-11-27): roca a mano rechazada ("Necesitas Pico de madera"); roca con veta y roca apilada con pico, +2 de piedra por golpe y agotadas a los 4 golpes; planta a mano, +1 por golpe y agotada a los 3; alga y tablones con red, +2 por golpe; barril a mano, +1. Cascotes y fibra cortada aparecen al agotarse, los restos desaparecen y todo vuelve lleno al regenerarse. Sin errores en la consola.
 
@@ -343,14 +367,17 @@ Las cantidades son del nodo (`ResourceNodeData`), no de la herramienta: la herra
   - Herramientas (F2-07): `ArtSource/Tools/ToolsVisualBuilder.cs` (modelos) y `ArtSource/Gameplay/Gathering/ToolsBuilder.cs` (`ToolData` y `GatheringConfig`). Orden: `ItemsBuilder` → `ToolsVisualBuilder` → `CombatBuilder` → `ToolsBuilder` → `PlayerBuilder`.
 - **`ToolType`:** `Assets/_Game/Scripts/Items/ToolType.cs`.
 - **Arte:** `Assets/_Game/Art/Environment/ResourceNodes/` (materiales `M_Nodo_*` y mallas `Meshes/Nodo_*`). Reutiliza `M_Isla_Tronco`, `M_Isla_Palmera` y `M_Isla_Roca`.
-- **Arte realista (rocas, restos y fibra):** `Assets/_Game/Art/Environment/Realista/` (`Meshes/*.fbx` con LOD0 y LOD1, `Textures/T_*`, `Materials/M_Real_*`). Fuentes en `ArtSource/PolyHaven/` y scripts en `ArtSource/Blender/Entorno/` y `ArtSource/Environment/Realista/`.
+- **Arte realista (rocas, restos, fibra, árboles y palmeras):** `Assets/_Game/Art/Environment/Realista/` (`Meshes/*.fbx` con LOD0 y LOD1, `Textures/T_*`, `Materials/M_Real_*`). Fuentes en `ArtSource/PolyHaven/` y scripts en `ArtSource/Blender/Entorno/` y `ArtSource/Environment/Realista/`.
+  - Reproducir los árboles: Blender `build_entorno.py` con `--step=tex --only=PalmaTronco,ArbolCorteza`, `--step=leaf` y `--step=trees`; después `EntornoRealistaSetup.Run`, `EntornoRealistaVerify.Verify` y `EntornoRealistaVerify.CaptureTrees`.
 - **Builder:** `ArtSource/Environment/ResourceNodes/ResourceNodesBuilder.cs`. Es idempotente y va después de `IslandFieldBuilder`.
 - **Comprobación y capturas:** `ArtSource/Environment/ResourceNodes/ResourceNodesVerify.cs` (`Verify`, `Capture` y `CapturePrefabs`).
 
 ## Pendiente
 
 - **Fibra en las islas procedurales:** el nodo existe desde F3-11 (ver arriba), pero solo en las [[Islas fijas de la Zona 1]]. Para las procedurales bastaría añadir los prefabs de planta al `ResourceNodeLayout`.
-- **Arte definitivo:** rocas, restos y fibra ya son realistas (ver [[#Modelos realistas (2026-11-27)]]). Faltan árboles y palmeras (paso siguiente de [[Entorno realista con texturas]]).
+- **Arte definitivo:** rocas, restos, fibra, árboles y palmeras ya son realistas (ver [[#Modelos realistas (2026-11-27)]]).
+- **Palmeras de las islas procedurales:** las decorativas siguen siendo las de `IslandMeshes` (low-poly) junto a los nodos de árbol, que ya son realistas. Cambiarlas toca `IslandGenerator` (consumo del `System.Random` y hash de la isla): tarea aparte, como las rocas.
+- **Viento en las hojas:** no hay. Si se quiere, un Shader Graph de hoja con balanceo por vértice (solo visual).
 - **Rocas de las islas procedurales:** siguen siendo icosaedros de `IslandMeshes.Rock` con `M_Isla_Roca`. Pasarlas a `Roca_Deco_*` toca `IslandGenerator` (consumo del `System.Random` y hash de la isla) y es una tarea aparte.
 - **Zonas 2 y 3:** chatarra de metal en naufragios y cristal.
 - **Herramientas de metal y cristal (F3-12, hecho para metal):** cada nivel abre sus nodos, da `bonusPerHit` unidades más por golpe y golpea más rápido (`hitCooldownMultiplier`). Valores en [[Pisos del faro#Niveles de herramienta]].

@@ -1,5 +1,5 @@
 # Faro a la Deriva - Entorno realista: rocas, restos flotantes y plantas de fibra con modelos CC0 de Poly Haven
-# (decisión docs/decisiones/Entorno realista con texturas.md, paso 1). Reproducible: no edita ArtSource/PolyHaven/.
+# (decisión docs/decisiones/Entorno realista con texturas.md, paso 1) y árboles y palmeras procedurales (paso 2). Reproducible: no edita ArtSource/PolyHaven/.
 #
 # Uso (desde la raíz del repositorio; cada paso tarda menos de un minuto o dos):
 #   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup
@@ -10,9 +10,13 @@
 #   models  monta los modelos del juego con piezas del kit y exporta los FBX (LOD0 + LOD1)
 #           -> Assets/_Game/Art/Environment/Realista/Meshes/  (--only=Roca_Veta para uno)
 #   tex     texturas de Unity (color, normal, máscara metálico/AO/suavidad) -> .../Realista/Textures/
+#           (--only=PalmaTronco,ArbolCorteza para las cortezas de los árboles, paso 2)
+#   leaf    texturas de hoja generadas por script (atlas de palmera y de árbol: color con alfa, normal, máscara)
+#   trees   palmeras, árbol tropical y tocones procedurales (LOD0 + LOD1) -> .../Realista/Meshes/
+#           (--only=Palmera para uno)
 # Después, en Unity: ArtSource/Environment/Realista/EntornoRealistaSetup.cs y EntornoRealistaVerify.cs.
 # Módulos: ent_util (rutas, mallas), ent_kit (reducción y horneado), ent_models (montajes), ent_planks (tablones),
-# ent_tex (texturas).
+# ent_tex (texturas), ent_leaf (texturas de hoja), ent_trees (árboles: ent_veg, ent_palm, ent_tree).
 
 import os
 import sys
@@ -46,8 +50,15 @@ def main():
     elif step == "tex":
         import ent_tex
         ent_tex.build(only)
+    elif step == "leaf":
+        import ent_leaf
+        ent_leaf.build(only)
+    elif step == "trees":
+        import ent_trees
+        for name in (only or list(ent_trees.MODELS)):
+            ent_trees.build(name)
     else:
-        raise SystemExit("--step=kit|models|tex")
+        raise SystemExit("--step=kit|models|tex|leaf|trees")
     U.log("paso %s terminado en %.1f s" % (step, time.time() - t0))
 
 

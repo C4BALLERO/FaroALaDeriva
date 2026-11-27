@@ -12,8 +12,9 @@
 // Idempotente. Vive fuera de Assets/: Unity no lo compila; se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Environment/ResourceNodes/ResourceNodesBuilder.cs" --entry "ResourceNodesBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
 // La escena abierta no debe tener cambios sin guardar. Al terminar vuelve a abrir Bootstrap.
-// AVISO (2026-11-27): los visuales de roca, restos y fibra ahora son realistas (ArtSource/Environment/Realista/
-// EntornoRealistaSetup.cs). Este builder los rehace low-poly: si se vuelve a ejecutar, ejecuta después ese setup.
+// AVISO (2026-11-27): los visuales de roca, restos, fibra, árboles y palmeras ahora son realistas
+// (ArtSource/Environment/Realista/EntornoRealistaSetup.cs). Este builder los rehace low-poly: si se vuelve a ejecutar,
+// ejecuta después ese setup.
 
 using System.Collections.Generic;
 using System.IO;

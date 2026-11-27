@@ -30,6 +30,10 @@ TEX = {
     "Caja": (("model", "wooden_crate_02"), 0.9, None, "src", "arm"),
     "Helecho": (("model", "fern_02"), 0.9, None, "src", "arm"),
     "Alga": (("model", "fern_02"), "kelp", None, None, None),
+    # Paso 2 (árboles): corteza anillada de cocotero (gris, algo más oscura para que no deslumbre de día) y corteza
+    # fibrosa parda para el árbol tropical. Las hojas no salen de aquí: las genera ent_leaf (paso "leaf").
+    "PalmaTronco": (("tex", "palm_tree_bark"), 0.9, 0.36, "src", "ao_rough"),
+    "ArbolCorteza": (("tex", "palm_bark"), 1.0, None, "src", "ao_rough"),
 }
 
 KELP = np.array([1.08, 0.98, 0.5])   # tinte pardo oliva sobre la luminancia

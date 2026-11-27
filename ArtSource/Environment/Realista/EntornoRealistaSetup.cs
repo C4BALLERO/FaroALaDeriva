@@ -1,5 +1,6 @@
-// Faro a la Deriva - Entorno realista, paso 1 (decisión docs/decisiones/Entorno realista con texturas.md):
-// rocas, restos flotantes y plantas de fibra con modelos CC0 de Poly Haven. Cambia SOLO el visual:
+// Faro a la Deriva - Entorno realista, pasos 1 y 2 (decisión docs/decisiones/Entorno realista con texturas.md):
+// rocas, restos flotantes y plantas de fibra con modelos CC0 de Poly Haven (paso 1); palmeras, árbol tropical y
+// tocones procedurales con cortezas de Poly Haven y hojas generadas por script (paso 2). Cambia SOLO el visual:
 //   1. Importación de Assets/_Game/Art/Environment/Realista/Textures (color sRGB, normal, máscara lineal; 1024, BC7/BC5,
 //      mipmaps) y Meshes/*.fbx (sin materiales, normales del FBX, tangentes Mikk, legibles para el static batching).
 //   2. Materiales URP Lit en Realista/Materials/M_Real_*.mat (máscara: R metálico, G oclusión, A suavidad).
@@ -7,7 +8,10 @@
 //      sus materiales; se añade un hijo "LOD1" en cada visual y el LODGroup pasa a dos niveles. El MeshCollider convexo
 //      de las rocas usa la malla LOD1 nueva (encaja con el visual). Componentes, PuntoGolpe y datos sin tocar.
 //   4. Islas fijas (Isla_PlayaTropical, Isla_Arrecife): las piezas Roca_* (Fija_Roca_A/B/C) cambian malla, material y
-//      malla del collider. Los nodos anidados se actualizan solos (solo tienen overrides de posición y nombre).
+//      malla del collider; las palmeras decorativas (Fija_Palmera_A/B/C) cambian malla y materiales (su collider de
+//      cápsula no cambia). Los nodos anidados se actualizan solos (solo tienen overrides de posición y nombre).
+//   Hojas (M_Real_PalmaHoja, M_Real_ArbolHoja): URP Lit opaco con recorte alfa (0,5) y doble cara; la textura de color
+//   conserva la cobertura del alfa en los mipmaps (no se deshacen ni parpadean de lejos ni entre la niebla).
 // No ejecuta ResourceNodesBuilder ni FixedIslandsBuilder: si se vuelven a ejecutar, rehacen los prefabs con las mallas
 // low-poly y hay que volver a ejecutar este script.
 // Antes: ArtSource/Blender/Entorno/build_entorno.py (pasos kit, models, tex). Idempotente. Vive fuera de Assets/:
@@ -40,7 +44,7 @@ public static class EntornoRealistaSetup
     {
         public string Color, Normal, Mask, Occlusion, Hex;
         public float Smoothness, Bump;
-        public bool TwoSided;
+        public bool TwoSided, AlphaClip, NoReflections;
     }
 
     public static readonly Dictionary<string, MatSpec> Materials = new Dictionary<string, MatSpec>
@@ -58,16 +62,32 @@ public static class EntornoRealistaSetup
         ["M_Real_Helecho"] = new MatSpec { Color = "T_Helecho_Color.jpg", Normal = "T_Helecho_Normal.jpg", Mask = "T_Helecho_Mask.png", Hex = "#FFFFFF", Smoothness = 0.6f, Bump = 1f, TwoSided = true },
         // Alga: color del helecho virado a pardo; mojada (suavidad fija, sin máscara de suavidad), AO del helecho
         ["M_Real_Alga"] = new MatSpec { Color = "T_Alga_Color.jpg", Normal = "T_Helecho_Normal.jpg", Occlusion = "T_Helecho_Mask.png", Hex = "#FFFFFF", Smoothness = 0.45f, Bump = 1f, TwoSided = true },
+        // Paso 2: cortezas (Poly Haven) y atlas de hojas (ent_leaf.py: hoja, coco y corte del tocón en la misma textura)
+        ["M_Real_PalmaTronco"] = new MatSpec { Color = "T_PalmaTronco_Color.jpg", Normal = "T_PalmaTronco_Normal.jpg", Mask = "T_PalmaTronco_Mask.png", Hex = "#FFFFFF", Smoothness = 0.7f, Bump = 1f },
+        ["M_Real_ArbolCorteza"] = new MatSpec { Color = "T_ArbolCorteza_Color.jpg", Normal = "T_ArbolCorteza_Normal.jpg", Mask = "T_ArbolCorteza_Mask.png", Hex = "#FFFFFF", Smoothness = 1f, Bump = 1f },
+        // Hojas: recorte alfa y doble cara. Suavidad de la máscara (0,38-0,42) muy rebajada y sin reflejos del cielo: con
+        // las normales del follaje hacia arriba, el ángulo rasante (Fresnel) blanqueaba las hojas de noche
+        ["M_Real_PalmaHoja"] = new MatSpec { Color = "T_PalmaHoja_Color.png", Normal = "T_PalmaHoja_Normal.png", Mask = "T_PalmaHoja_Mask.png", Hex = "#FFFFFF", Smoothness = 0.4f, Bump = 1f, TwoSided = true, AlphaClip = true, NoReflections = true },
+        ["M_Real_ArbolHoja"] = new MatSpec { Color = "T_ArbolHoja_Color.png", Normal = "T_ArbolHoja_Normal.png", Mask = "T_ArbolHoja_Mask.png", Hex = "#FFFFFF", Smoothness = 0.5f, Bump = 1f, TwoSided = true, AlphaClip = true, NoReflections = true },
     };
+
+    // Texturas de color con alfa de recorte (hojas): alfa del archivo y cobertura conservada en los mipmaps
+    public static readonly HashSet<string> CutoutColor = new HashSet<string> { "T_PalmaHoja_Color", "T_ArbolHoja_Color" };
+    public const float AlphaCutoff = 0.5f;
 
     // Prefab de nodo -> (FBX lleno, FBX agotado o null, materiales por submalla del lleno, del agotado)
     public struct NodeSpec
     {
         public string Prefab, Full, Depleted;
         public string[] FullMats, DepletedMats;
+        public float Lod0;        // 0 = Lod0Height
     }
 
     static readonly string[] Cascotes = { "M_Real_Piedra01", "M_Real_Roca09" };
+    // Antes de Nodes: los campos estáticos se inicializan en orden de texto
+    public const float TreeLod0Height = 0.2f;
+    static readonly string[] Palma = { "M_Real_PalmaTronco", "M_Real_PalmaHoja" };
+    static readonly string[] Arbol = { "M_Real_ArbolCorteza", "M_Real_ArbolHoja" };
 
     public static readonly NodeSpec[] Nodes =
     {
@@ -77,7 +97,11 @@ public static class EntornoRealistaSetup
         new NodeSpec { Prefab = "Nodo_Restos_Tablones", Full = "Restos_Tablones", FullMats = new[] { "M_Real_Tablones", "M_Real_Caja" } },
         new NodeSpec { Prefab = "Nodo_Fibra_Planta", Full = "Fibra_Planta", FullMats = new[] { "M_Real_Helecho" }, Depleted = "Fibra_Cortada", DepletedMats = new[] { "M_Real_Helecho" } },
         new NodeSpec { Prefab = "Nodo_Fibra_Alga", Full = "Fibra_Alga", FullMats = new[] { "M_Real_Alga" } },
+        // Paso 2. Árboles de 4-6 m: LOD0 hasta el 20 % de la pantalla (unos 25 m), el mismo corte del 1,5 %
+        new NodeSpec { Prefab = "Nodo_Arbol_Palmera", Full = "Palmera", FullMats = Palma, Depleted = "Tocon_Palmera", DepletedMats = Palma, Lod0 = TreeLod0Height },
+        new NodeSpec { Prefab = "Nodo_Arbol_Tropical", Full = "Arbol_Tropical", FullMats = Arbol, Depleted = "Tocon_Arbol", DepletedMats = Arbol, Lod0 = TreeLod0Height },
     };
+
 
     // Malla low-poly de las islas fijas -> (FBX decorativo, material)
     public static readonly Dictionary<string, (string fbx, string mat)> IslandRocks = new Dictionary<string, (string, string)>
@@ -86,6 +110,15 @@ public static class EntornoRealistaSetup
         ["Fija_Roca_B"] = ("Roca_Deco_B", "M_Real_Piedra01"),
         ["Fija_Roca_C"] = ("Roca_Deco_C", "M_Real_Penasco"),
     };
+
+    // Palmeras decorativas de las islas fijas (malla low-poly -> FBX); collider de cápsula sin tocar
+    public static readonly Dictionary<string, string> IslandPalms = new Dictionary<string, string>
+    {
+        ["Fija_Palmera_A"] = "Palmera_Deco_A",
+        ["Fija_Palmera_B"] = "Palmera_Deco_B",
+        ["Fija_Palmera_C"] = "Palmera_Deco_C",
+    };
+    public static readonly string[] IslandPalmMats = { "M_Real_PalmaTronco", "M_Real_PalmaHoja" };
 
     public static readonly string[] Islands = { "Isla_PlayaTropical", "Isla_Arrecife" };
 
@@ -131,9 +164,12 @@ public static class EntornoRealistaSetup
             var name = Path.GetFileNameWithoutExtension(asset);
             imp.textureType = name.EndsWith("_Normal") ? TextureImporterType.NormalMap : TextureImporterType.Default;
             imp.sRGBTexture = name.EndsWith("_Color");
-            imp.alphaSource = name.EndsWith("_Mask") ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
-            imp.alphaIsTransparency = false;
+            var cutout = CutoutColor.Contains(name);
+            imp.alphaSource = name.EndsWith("_Mask") || cutout ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+            imp.alphaIsTransparency = false;   // el fondo ya viene relleno con el color de alrededor (ent_leaf)
             imp.mipmapEnabled = true;
+            imp.mipMapsPreserveCoverage = cutout;
+            imp.alphaTestReferenceValue = AlphaCutoff;
             imp.wrapMode = TextureWrapMode.Repeat;
             imp.filterMode = FilterMode.Bilinear;
             imp.anisoLevel = 2;
@@ -216,11 +252,16 @@ public static class EntornoRealistaSetup
         mat.SetFloat("_OcclusionStrength", 1f);
         SetKeyword(mat, "_OCCLUSIONMAP", occlusion != null);
         mat.SetFloat("_SpecularHighlights", 1f);
-        mat.SetFloat("_EnvironmentReflections", 1f);
+        mat.SetFloat("_EnvironmentReflections", spec.NoReflections ? 0f : 1f);
+        SetKeyword(mat, "_ENVIRONMENTREFLECTIONS_OFF", spec.NoReflections);
         mat.SetFloat("_Cull", spec.TwoSided ? 0f : 2f);
         mat.doubleSidedGI = spec.TwoSided;
         mat.SetFloat("_Surface", 0f);
-        mat.SetFloat("_AlphaClip", 0f);
+        mat.SetFloat("_AlphaClip", spec.AlphaClip ? 1f : 0f);
+        mat.SetFloat("_Cutoff", AlphaCutoff);
+        SetKeyword(mat, "_ALPHATEST_ON", spec.AlphaClip);
+        mat.SetOverrideTag("RenderType", spec.AlphaClip ? "TransparentCutout" : "Opaque");
+        mat.renderQueue = spec.AlphaClip ? (int)UnityEngine.Rendering.RenderQueue.AlphaTest : -1;
         mat.enableInstancing = false;        // SRP Batcher / GPU Resident Drawer (style.md 2.3)
         EditorUtility.SetDirty(mat);
         return mat;
@@ -256,7 +297,7 @@ public static class EntornoRealistaSetup
             }
             var group = root.GetComponent<LODGroup>();
             if (group == null) return spec.Prefab + ": falta el LODGroup";
-            group.SetLODs(new[] { new LOD(Lod0Height, lod0.ToArray()), new LOD(Lod1Height, lod1.ToArray()) });
+            group.SetLODs(new[] { new LOD(spec.Lod0 > 0f ? spec.Lod0 : Lod0Height, lod0.ToArray()), new LOD(Lod1Height, lod1.ToArray()) });
             group.RecalculateBounds();
             PrefabUtility.SaveAsPrefabAsset(root, path);
             log.AppendLine($"{spec.Prefab}: {spec.Full}{(spec.Depleted != null ? " / " + spec.Depleted : "")}");
@@ -331,8 +372,23 @@ public static class EntornoRealistaSetup
                 }
                 count++;
             }
+            var palms = 0;
+            var palmMats = IslandPalmMats.Select(n => mats[n]).ToArray();
+            foreach (var piece in root.GetComponentsInChildren<IslandPiece>(true).Where(p => p.Kind == IslandPieceKind.Palm))
+            {
+                var filter = piece.GetComponent<MeshFilter>();
+                if (filter == null || filter.sharedMesh == null) continue;
+                var key = IslandPalms.Keys.FirstOrDefault(k => filter.sharedMesh.name == k
+                    || filter.sharedMesh.name == IslandPalms[k] + "_LOD0");
+                if (key == null) return $"{name}/{piece.name}: malla de palmera desconocida {filter.sharedMesh.name}";
+                var m0 = LoadMesh(IslandPalms[key], "LOD0");
+                if (m0 == null) return "faltan las mallas de " + IslandPalms[key];
+                filter.sharedMesh = m0;
+                piece.GetComponent<MeshRenderer>().sharedMaterials = palmMats;
+                palms++;
+            }
             PrefabUtility.SaveAsPrefabAsset(root, path);
-            log.AppendLine($"{name}: {count} rocas decorativas");
+            log.AppendLine($"{name}: {count} rocas y {palms} palmeras decorativas");
             return null;
         }
         finally

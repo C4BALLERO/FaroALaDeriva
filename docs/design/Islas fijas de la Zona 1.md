@@ -67,6 +67,15 @@ Las rocas decorativas (`Roca_*`) usan ahora modelos CC0 de Poly Haven con textur
 ![[entorno-rocas-dia.png]]
 *Playa tropical de día: roca decorativa en la arena y roca con veta en la hierba.*
 
+### Palmeras realistas (2026-11-27)
+
+Paso 2 de [[Entorno realista con texturas]]. Las palmeras decorativas (`Palmera_*`, piezas `IslandPiece` de tipo `Palm`) usan `Palmera_Deco_A/B/C`: palmeras cocoteras procedurales de Blender con la corteza `palm_tree_bark` de Poly Haven y hojas con recorte alfa, **sin cocos** (los cocos marcan la palmera que se tala). Mismo objeto, posición, inclinación y collider de cápsula; solo cambian la malla y los dos materiales (`M_Real_PalmaTronco`, `M_Real_PalmaHoja`). Los nodos anidados de palmera y árbol tropical cambian con sus prefabs. Los arbustos, el terreno y el coral siguen low-poly. Detalles en [[Nodos de recursos#Árboles y palmeras (paso 2)]].
+
+![[entorno-isla-playa-dia.png]]
+*La playa tropical vista desde el agua: las 9 palmeras decorativas y, en la cima, el árbol tropical del nodo.*
+
+- **Triángulos:** las palmeras decorativas tienen 1.882–2.314 en el LOD0. La playa tropical suma unos 19.000 por sus 9 palmeras y el arrecife unos 10.400 por sus 5, dentro de los 50.000 de una isla especial ([[style]] §2.1). Solo usan el LOD0: el `LODGroup` de `Piezas` las apaga por debajo del 1 % de pantalla.
+
 ## Cómo encajan con el generador procedural
 
 - **Sitios reservados.** `IslandGenConfig.fixedIslands` es una lista de `FixedIslandSlot` (prefab, centro XZ y giro). `IslandGenerator.Generate` instancia primero las fijas en su sitio y les da los índices 0 y 1. Después planifica las procedurales como antes, con dos cambios:
@@ -226,7 +235,7 @@ La E por el input real es `CraftingDebug.PressInteract()`, o `SendToClones("Pres
 
 ## Pendiente
 
-- **Arte definitivo** (@personajes / arte): sustituir las mallas por código (terreno, palmeras, coral, campamento, bote varado, cofre, pita y alga) por piezas de un pack low-poly, como variantes de prefab. Falta un LOD1 del terreno, si hace falta, cuando haya islas más lejos.
+- **Arte definitivo** (@personajes / arte): sustituir las mallas por código (terreno, arbustos, coral, campamento, bote varado y cofre) por piezas realistas, como en [[Entorno realista con texturas]]; las rocas, las palmeras, la pita y el alga ya lo son. Falta un LOD1 del terreno, si hace falta, cuando haya islas más lejos.
 - **Audio y VFX** (@audio):
   - al abrir el cofre: `IslandChestNetState.OnChestChanged` en todas las instancias, `OnLocalChestResult` en quien lo abre;
   - sonido de la laguna;
