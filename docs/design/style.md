@@ -16,7 +16,7 @@ tags: [faro, arte, estilo]
 2. **Nada brilla más que el faro.** La lámpara y el haz son siempre lo más intenso de la pantalla.
 3. **Jugadores claros y sólidos; ecos oscuros y difusos.** Los guardafaros tienen colores cálidos, valores medios o altos y bordes duros. Los ecos son casi negros, fríos, de bordes deshilachados y con un núcleo que brilla.
 4. **Primero la forma, después el color.** Cada criatura se reconoce en negro sobre gris a 20 m. El color solo confirma.
-5. **Low-poly con colores planos.** Sin texturas realistas, sin mapas normales detallados, sin ruido. La riqueza viene de la luz, la niebla y la paleta.
+5. **Low-poly con colores planos.** Sin texturas realistas, sin mapas normales detallados, sin ruido. La riqueza viene de la luz, la niebla y la paleta. *Desde el 2026-11-27, el entorno y los objetos (árboles, rocas, recursos, herramientas y faro) son realistas con texturas PBR: ver [[Entorno realista con texturas]]. Esta regla sigue para personajes, ecos y jefes.*
 6. **Un solo estilo.** Si un asset no encaja con esta guía, se adapta (color, escala, material) o se descarta.
 
 ---

@@ -197,6 +197,7 @@ Cada decisión tiene su nota en `decisiones/`:
 - [[Metal solo en la Zona 2]]
 - [[El faro se mueve por el mundo]]
 - [[Modelos propios en Blender]]
+- [[Entorno realista con texturas]]
 - ~~Estilo low-poly con assets del Asset Store; sin modelado 3D propio.~~ Reemplazada por [[Modelos propios en Blender]]
 
 ## Registro de sesiones

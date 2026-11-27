@@ -61,3 +61,6 @@
 *.lighting filter=lfs diff=lfs merge=lfs -text
 LightingData.asset filter=lfs diff=lfs merge=lfs -text
 *.bytes filter=lfs diff=lfs merge=lfs -text
+
+# Fuentes CC0 de Poly Haven (buffers glTF)
+ArtSource/PolyHaven/**/*.bin filter=lfs diff=lfs merge=lfs -text
