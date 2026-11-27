@@ -6,7 +6,7 @@
 #   |  |- BeamTarget                  (punto) centro de la campana
 #   |  |- Spikes                      corona de la fase 2 (escala 0 en la fase 1)
 #   |  `- Bell_Rim_0..7               borde: se contrae en cada latido
-#   |     `- Tentacle_00..15 -> _1    16 tentaculos finos, 2 por hueso del borde
+#   |     `- Tentacle_00..15 -> _1    16 tentaculos finos (cuelgan del hueso del borde mas cercano)
 #   |- Core                           nucleo
 #   |  |- WeakPoint                   (punto) punto debil
 #   |  `- SummonOrigin                (punto) origen de Chispas y proyectiles
@@ -52,8 +52,11 @@ THIN_MID = (0.30, 0.85)     # (desplazamiento hacia fuera, altura) de la articul
 THIN_TIP = (0.45, -3.4)
 
 
+THIN_FRONT_GAP = 38.0      # grados a cada lado de +Z sin tentaculos finos: desde la cubierta no tapan el nucleo
+
+
 def thin_theta(i):
-    return 11.25 + 22.5 * i
+    return THIN_FRONT_GAP + (360.0 - 2.0 * THIN_FRONT_GAP) * i / (THIN_COUNT - 1)
 
 
 def thin_points(i):
@@ -75,7 +78,9 @@ def thin_rim(i):
 DECK_Y = 1.2
 SLAM_TARGET_L = (-2.05, DECK_Y, 8.76)       # donde el tentaculo cruza la altura de la cubierta en el impacto
 FARO_CENTER = (0.0, DECK_Y, 13.5)          # centro del faro a la distancia de combate (13,5 m)
-ATTACK_ROOT_L = (-1.46, 4.6, 3.29)
+# Arranque de los tentaculos de ataque: abiertos hacia los lados (antes a x = 1,46) para que, vistos desde los lados
+# de la cubierta, no tapen el nucleo. La cadena sigue cayendo en SLAM_TARGET (las longitudes salen del golpe).
+ATTACK_ROOT_L = (-2.0, 4.6, 3.0)
 
 
 def slam_points(side):
@@ -117,7 +122,14 @@ def oral_theta(k):
     return 45.0 + 90.0 * k
 
 
-def oral_points(k, twist=25.0):
+# Giro de cada brazo al bajar: los dos de delante se apartan del frente y los de atras de la espalda; asi ninguno
+# cruza por delante del nucleo y no chocan entre si.
+ORAL_TWIST = [12.0, -12.0, 12.0, -12.0]
+
+
+def oral_points(k, twist=None):
+    if twist is None:
+        twist = ORAL_TWIST[k]
     pts = []
     for j, (r, y) in enumerate(ORAL_JOINTS):
         d = horiz(oral_theta(k) + twist * j)
@@ -125,8 +137,7 @@ def oral_points(k, twist=25.0):
     return pts
 
 
-# Corona de la fase 2
-SPIKE_RINGS = [(30.0, 12, 15.0, 1.55, 0.34), (60.0, 12, 0.0, 1.35, 0.32)]   # (phi, cuantas, desfase, largo, radio)
+# Corona de la fase 2: mm_spikes.SPIKE_RINGS
 
 # Puntos (Unity), iguales a los del placeholder: los usa la IA (MedusaMadreData) y BossBuilder.
 BEAM_TARGET = (0.0, 7.5, 0.0)

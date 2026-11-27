@@ -27,35 +27,31 @@ AvatarMask:
     m_Weight: 1
   - m_Path: Model/Root/Bell/Bell_Rim_0
     m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_0/Tentacle_00
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_0/Tentacle_00/Tentacle_00_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_0/Tentacle_15
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_0/Tentacle_15/Tentacle_15_1
-    m_Weight: 0
   - m_Path: Model/Root/Bell/Bell_Rim_1
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/Bell_Rim_1/Tentacle_00
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/Bell_Rim_1/Tentacle_00/Tentacle_00_1
     m_Weight: 0
   - m_Path: Model/Root/Bell/Bell_Rim_1/Tentacle_01
     m_Weight: 0
   - m_Path: Model/Root/Bell/Bell_Rim_1/Tentacle_01/Tentacle_01_1
     m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_1/Tentacle_02
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_1/Tentacle_02/Tentacle_02_1
-    m_Weight: 0
   - m_Path: Model/Root/Bell/Bell_Rim_2
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/Bell_Rim_2/Tentacle_02
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/Bell_Rim_2/Tentacle_02/Tentacle_02_1
     m_Weight: 0
   - m_Path: Model/Root/Bell/Bell_Rim_2/Tentacle_03
     m_Weight: 0
   - m_Path: Model/Root/Bell/Bell_Rim_2/Tentacle_03/Tentacle_03_1
     m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_2/Tentacle_04
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_2/Tentacle_04/Tentacle_04_1
-    m_Weight: 0
   - m_Path: Model/Root/Bell/Bell_Rim_3
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/Bell_Rim_3/Tentacle_04
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/Bell_Rim_3/Tentacle_04/Tentacle_04_1
     m_Weight: 0
   - m_Path: Model/Root/Bell/Bell_Rim_3/Tentacle_05
     m_Weight: 0
@@ -85,25 +81,29 @@ AvatarMask:
     m_Weight: 0
   - m_Path: Model/Root/Bell/Bell_Rim_5/Tentacle_10/Tentacle_10_1
     m_Weight: 0
+  - m_Path: Model/Root/Bell/Bell_Rim_5/Tentacle_11
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/Bell_Rim_5/Tentacle_11/Tentacle_11_1
+    m_Weight: 0
   - m_Path: Model/Root/Bell/Bell_Rim_6
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_6/Tentacle_11
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_6/Tentacle_11/Tentacle_11_1
     m_Weight: 0
   - m_Path: Model/Root/Bell/Bell_Rim_6/Tentacle_12
     m_Weight: 0
   - m_Path: Model/Root/Bell/Bell_Rim_6/Tentacle_12/Tentacle_12_1
     m_Weight: 0
+  - m_Path: Model/Root/Bell/Bell_Rim_6/Tentacle_13
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/Bell_Rim_6/Tentacle_13/Tentacle_13_1
+    m_Weight: 0
   - m_Path: Model/Root/Bell/Bell_Rim_7
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_7/Tentacle_13
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_7/Tentacle_13/Tentacle_13_1
     m_Weight: 0
   - m_Path: Model/Root/Bell/Bell_Rim_7/Tentacle_14
     m_Weight: 0
   - m_Path: Model/Root/Bell/Bell_Rim_7/Tentacle_14/Tentacle_14_1
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/Bell_Rim_7/Tentacle_15
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/Bell_Rim_7/Tentacle_15/Tentacle_15_1
     m_Weight: 0
   - m_Path: Model/Root/Core
     m_Weight: 1

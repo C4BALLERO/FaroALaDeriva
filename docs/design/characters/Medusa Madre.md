@@ -5,6 +5,7 @@ zona: 1
 estado: en-unity
 modelo: blender
 fecha: 2026-11-20
+actualizado: 2026-11-27
 tags: [personaje, jefe, eco, medusa-madre]
 ---
 
@@ -14,6 +15,8 @@ tags: [personaje, jefe, eco, medusa-madre]
 
 > [!info] Modelo propio en Blender
 > Desde el 2026-11-24 el modelo, el rig y los clips salen de scripts de Blender ([[Modelos propios en Blender]]). Sustituye al placeholder por código sin cambiar el prefab, el Animator, los parámetros, los materiales ni los puntos que usa la IA. Cómo se rehace: **Origen del modelo**.
+>
+> **Pasada de detalle (2026-11-27):** campana lobulada, venas ramificadas, núcleo con estructura de órgano, brazos orales en cortina, más tentáculos finos, tentáculos de ataque con placas y mano en ancla, y corona de púas de tres tamaños. Lo que cambió está en **Detalle del modelo**.
 
 ![[medusa-madre-unity.png]]
 
@@ -21,13 +24,13 @@ tags: [personaje, jefe, eco, medusa-madre]
 
 **Cúpula + líneas verticales** ([[style]] §3.2 y §3.3). Se reconoce a cualquier distancia por tres rasgos:
 
-- **Campana en cúpula** de 8 m de diámetro, con 8 nervios luminosos que bajan de la cima al borde y 16 lóbulos colgantes que se deshilachan (los cinco delanteros son cortos para no tapar el núcleo).
-- **Cortina de tentáculos**: 16 tentáculos finos cuelgan del borde hasta el agua y siguen por debajo; 4 brazos orales ondulados bajan por el centro.
-- **Dos tentáculos de ataque** gruesos, con una maza de garfios en la punta, que cuelgan del borde delantero. Al atacar se levantan por encima de la campana: esa pose (dos líneas oblicuas sobre la cúpula) avisa del golpe.
+- **Campana en cúpula** de 8 m de diámetro, con 16 lóbulos hinchados, 8 nervios luminosos que se ramifican y 16 lóbulos colgantes en volantes que se deshilachan (los delanteros son cortos para no tapar el núcleo).
+- **Cortina de tentáculos**: 16 tentáculos finos, cada uno con un filamento más fino al lado, cuelgan del borde hasta el agua y siguen por debajo. Delante, hacia el faro, dejan un hueco de unos 76° (38° a cada lado). Por el centro bajan 4 brazos orales en cortina.
+- **Dos tentáculos de ataque** gruesos, anillados con placas, con una maza de garfios y una mano de garras en la punta. Cuelgan a los lados del núcleo y lo enmarcan. Al atacar se levantan por encima de la campana: esa pose (dos líneas oblicuas sobre la cúpula) avisa del golpe.
 
-Su núcleo violeta asoma **bajo la campana**: desde la cubierta, que queda por debajo del borde, se ve el núcleo, el hueco iluminado de la subumbrela y los brazos orales.
+Su núcleo asoma **bajo la campana**: desde la cubierta, que queda por debajo del borde, se ven el núcleo (esfera, pétalos y anillo), el hueco iluminado de la subumbrela y los brazos orales.
 
-En la **fase 2** la silueta cambia: una corona de 24 púas sale de la campana (dos anillos), lo que la convierte en una "mina marina" erizada. Se distingue de la fase 1 también en blanco y negro.
+En la **fase 2** la silueta cambia: una corona de 31 púas de tres tamaños sale de la campana (tres anillos), lo que la convierte en una "mina marina" erizada. Se distingue de la fase 1 también en blanco y negro.
 
 No debe confundirse con nada: es el único ser con forma de cúpula y el más grande del juego (escala de [[style]] §3.4: 14–15 m).
 
@@ -36,22 +39,22 @@ No debe confundirse con nada: es el único ser con forma de cúpula y el más gr
 ## Tamaño
 
 - **Campana:** 8 m de diámetro (8,5 m con los lóbulos). La cima está a **10,6 m** sobre el agua y el borde a unos **5,2 m**.
-- **Tentáculos finos:** del borde hasta **−3,4 m** (bajo el agua). **Tentáculos de ataque:** hasta −4,1 m en reposo (8,7 m de largo en cuatro tramos).
+- **Tentáculos finos:** del borde hasta **−3,4 m** (bajo el agua). **Tentáculos de ataque:** salen a 2 m del eje y llegan hasta unos −4,4 m en reposo (unos 9 m de largo en cuatro tramos).
 - **Alto total:** 14,7 m de la cima a la punta de los tentáculos de ataque; la cima queda a 10,6 m sobre el agua (11,4 m con la corona de la fase 2).
 - **Pivote a nivel del mar** (y = 0), 1 unidad = 1 m, Y arriba, mira hacia **+Z** (hacia el faro).
-- **Triángulos:** **10.036** (LOD0) y **3.432** (LOD1). Límites de los jefes en [[style]] §2.1: 15.000 y 6.000. LOD Group: LOD1 por debajo del 25 % de la pantalla; se oculta al 1 %.
-- **Huesos:** **70** (límite 75), como mucho 4 por vértice.
+- **Triángulos:** **14.055** (LOD0) y **5.031** (LOD1); antes de la pasada de detalle, 10.036 y 3.432. Límites de los jefes en [[style]] §2.1: 15.000 y 6.000. LOD Group: LOD1 por debajo del 25 % de la pantalla; se oculta al 1 %.
+- **Huesos:** **70** (límite 75), los mismos que antes; como mucho 4 por vértice.
 
 | Parte | LOD0 | LOD1 | Qué es |
 | --- | --- | --- | --- |
-| Campana | 2.304 | 704 | Cúpula de ocho gajos, subumbrela y grosor del borde |
-| Nervios | 352 | 192 | 8 crestas luminosas de la cima al borde |
-| Lóbulos | 576 | 256 | 16 láminas de doble cara |
-| Núcleo | 664 | 192 | Núcleo, tallo y 4 gónadas |
-| Brazos orales | 1.144 | 280 | 4 brazos retorcidos de sección estrellada |
-| Tentáculos finos | 2.656 | 864 | 16 |
-| Tentáculos de ataque | 1.908 | 656 | 2, con 12 garfios cada uno (6 en el LOD1) |
-| Corona | 432 | 288 | 24 púas en dos anillos (escala 0 en la fase 1) |
+| Campana | 2.688 | 640 | Cara exterior con 16 lóbulos y pliegue en la cima, subumbrela con anillos musculares y grosor del borde |
+| Lóbulos del borde | 768 | 256 | 16 láminas de doble cara con volantes |
+| Nervios | 1.696 | 544 | 8 nervios, venas secundarias con ramitas, venas de los surcos y canal del borde (en el LOD1, sin ramitas ni venas de los surcos) |
+| Núcleo | 1.534 | 543 | Esfera, 5 pétalos, anillo, 10 filamentos (5 en el LOD1), tallo y 4 gónadas |
+| Brazos orales | 1.536 | 384 | 4 brazos de 3 aletas en cortina con volantes |
+| Tentáculos finos | 2.624 | 1.088 | 16 principales (8 con nódulos) y 16 filamentos secundarios |
+| Tentáculos de ataque | 2.124 | 956 | 2, con 12 placas, 14 garfios y 4 garras cada uno (6, 6 y 3 en el LOD1) |
+| Corona | 1.085 | 620 | 31 púas de tres tamaños en tres anillos (escala 0 en la fase 1) |
 
 ## Paleta
 
@@ -72,7 +75,7 @@ Los dos son del shader compartido `FaroALaDeriva/Eco Niebla` (`Assets/_Game/Art/
 
 - `Assets/_Game/Art/Characters/MedusaMadre/Materials/Eco_MedusaMadre.mat`: fase 1. Es el único material que lleva el prefab (los dos LOD lo comparten).
 - `Assets/_Game/Art/Characters/MedusaMadre/Materials/Eco_MedusaMadre_Fase2.mat`: fase 2. Lo pone F3-14 cambiando el material de los renderers (como el `Bebedor_Lleno` de [[style]] §1.5). Con este son 2 materiales, el máximo de los jefes.
-- **Color de vértice:** R = núcleo (el núcleo a 1; gónadas 0,8; nervios 0,55; puntas de las púas y de los garfios 0,5; tallo 0,45; subumbrela y arranque de los brazos orales 0,3; maza 0,12). G = deshilachado (lóbulos, puntas de los tentáculos y de los brazos). Se exporta como color lineal.
+- **Color de vértice:** R = núcleo (esfera del núcleo 1; gónadas 0,8; pétalos 0,8–0,55; anillo del núcleo 0,7; filamentos 0,6–0,3; nervios 0,55; canal del borde 0,5; puntas de las púas y de los garfios 0,5; tallo 0,45; venas secundarias 0,42–0,35; nódulos de los tentáculos 0,4; subumbrela 0,26–0,36; arranque de los brazos orales 0,3; placas de los tentáculos de ataque 0,18; maza 0,12). G = deshilachado (lóbulos, parte baja de la campana, puntas de los tentáculos y bordes de los brazos). Se exporta como color lineal. La jerarquía de R hace que el núcleo sea lo más brillante y que los nervios y las placas queden por debajo.
 - **Normales suaves dentro de cada pieza** (como el placeholder): el shader desplaza cada vértice por su normal (`_WobbleAmount`) y con normales por cara se abren rendijas.
 
 | Parámetro | Fase 1 | Fase 2 | Para qué |
@@ -122,8 +125,8 @@ Posiciones en reposo, en metros, en el espacio del prefab (pivote a nivel del ma
 | `BeamTarget` | `Model/Root/Bell/BeamTarget` | (0; 7,5; 0) | Centro de la campana: a dónde apuntan el haz, la linterna y el arpón; ancla de la barra de vida del jefe |
 | `WeakPoint` | `Model/Root/Core/WeakPoint` | (0; 5,2; 0) | Centro del núcleo: **punto débil**. Se ve desde la cubierta, bajo el borde de la campana |
 | `SummonOrigin` | `Model/Root/Core/SummonOrigin` | (0; 3,8; 1,2) | Origen de las [[Chispa Gris\|Chispas]] invocadas y de cualquier proyectil (sale entre los brazos orales, hacia delante) |
-| `Hitbox_TentacleL` / `_R` | `Model/Root/Tentacle{L,R}/…_1/…_2/…_Tip/Hitbox_Tentacle{L,R}` | (±1,46; −3,12; 3,29) en reposo | Centro del tramo con púas. **Sigue la animación**: sirve para VFX, sonido y depuración, no para la lógica |
-| `SlamTarget_L` / `_R` | `Model/SlamTarget_{L,R}` | (±2,05; 1,2; 8,76) | **Fijos.** Donde cada tentáculo de ataque cruza la altura de la cubierta (1,2 m sobre el mar) en el impacto del clip (1,0 s). El clip `Attack` está hecho para caer ahí: error medido en Play a 1,0 s, 0,01–0,03 m |
+| `Hitbox_TentacleL` / `_R` | `Model/Root/Tentacle{L,R}/…_1/…_2/…_Tip/Hitbox_Tentacle{L,R}` | (±2,00; −3,41; 3,00) en reposo (antes ±1,46; −3,12; 3,29: los tentáculos de ataque salen más abiertos) | Centro del tramo con púas. **Sigue la animación**: sirve para VFX, sonido y depuración, no para la lógica |
+| `SlamTarget_L` / `_R` | `Model/SlamTarget_{L,R}` | (±2,05; 1,2; 8,76) | **Fijos.** Donde cada tentáculo de ataque cruza la altura de la cubierta (1,2 m sobre el mar) en el impacto del clip (1,0 s). El clip `Attack` está hecho para caer ahí: `MedusaMadreVerify` mide 0,00 m a 1,0 s (0,02–0,07 m mientras se retuercen hasta 2,4 s) |
 
 ## Animaciones
 
@@ -204,6 +207,43 @@ Valores orientativos de la parte visual. La lógica decide; la animación solo a
 - **Cómo animar el material:** nunca con `MaterialPropertyBlock` (rompe el SRP Batcher). Instancia temporal del material, como hace `EnemyVisual`.
 - **Oleada:** `Oleada_Z1_N5.boss` ya la espera a los 150 s de la noche 5 (ver [[Oleadas nocturnas]]).
 
+## Detalle del modelo
+
+Pasada de detalle del 2026-11-27. Mismo prefab y GUID, mismos 70 huesos, parámetros, estados, 11 clips, materiales y shader. `BeamTarget`, `WeakPoint`, `SummonOrigin` y `SlamTarget_{L,R}` siguen en las mismas posiciones.
+
+![[medusa-madre-detalle.png]]
+
+*Render de Blender con el material de vista previa. Izquierda: el núcleo desde la borda de la cubierta (ojos a 2,8 m, a 8 m de la Medusa) en la fase 1. Centro: lo mismo en la fase 2. Derecha: la campana desde arriba.*
+
+- **Campana:** 16 lóbulos hinchados entre los 8 nervios y los surcos del centro de cada gajo. Los nervios van en un canal algo más hondo. En la cima hay un pequeño botón rodeado por un pliegue hundido. La subumbrela tiene anillos musculares (ondas en la forma y en el brillo).
+- **Capa translúcida:** el shader es opaco (recorte con tramado), así que una capa no se puede ver a través de otra sin cambiar el shader. Se imita sin coste: la parte baja de la cara exterior lleva deshilachado (G) en rampa y su contorno se deshace en tramado como una membrana fina. La capa interior densa es la subumbrela, que brilla un poco.
+- **Borde:** 16 lóbulos con volantes, de doble cara. Los de delante siguen cortos.
+- **Nervios:** de cada nervio salen venas secundarias que se curvan hacia el surco del gajo; las del medio acaban en dos ramitas. Una vena fina baja por cada surco y un canal circular recorre el borde.
+- **Núcleo (punto débil):** esfera central en forma de gota (la más brillante), 5 pétalos a su alrededor (uno mira al faro), un anillo inclinado 50° hacia el faro y 10 filamentos colgantes. Desde la cubierta el anillo se ve casi de frente, como una diana. En la fase 2 todo crece con el hueso `Core` (1,1–1,22) y cambia a magenta con el material.
+- **Brazos orales:** cada brazo son 3 aletas en cortina, con volantes en el borde, que giran a lo largo del brazo. Los dos de delante se apartan del frente al bajar.
+- **Tentáculos finos:** 16 principales con grosor que decrece. La mitad tiene 3 nódulos luminosos. Cada uno lleva al lado un filamento secundario, más fino y corto, que usa la misma cadena de huesos. Delante queda un hueco de 38° a cada lado.
+- **Tentáculos de ataque:** salen más abiertos (a 2 m del eje en vez de 1,46 m), así que enmarcan el núcleo en lugar de taparlo. Tienen 12 placas en relieve con una cresta que brilla poco, una maza con 14 garfios curvos (los del centro, más grandes) y una mano de 4 garras en ancla que se vuelven hacia la raíz. La articulación de la punta sigue cayendo en `SlamTarget`.
+- **Corona de la fase 2:** 31 púas de tres tamaños en tres anillos, con un cuello ancho en la base, alternando grandes y pequeñas y con algo de curva.
+- **Sin medusas satélite:** no caben en el presupuesto sin pasar de ~14.000 tris y necesitarían huesos propios para moverse.
+
+**Cuánto se ve el núcleo desde la cubierta** (`check_medusa_madre.py`: fracción de rayos que llegan a un disco de 0,8 m alrededor de `WeakPoint` desde 6 puntos de la cubierta, con la Medusa a 13,5 m y sin contar la geometría del propio núcleo):
+
+| Pose | Antes | Ahora |
+| --- | --- | --- |
+| Idle, 0 s | 45 % | 79 % |
+| Idle, 2 s | 45 % | 94 % |
+| Move, 0,5 s | 42 % | 85 % |
+| Fase 2 en reposo (corona 1,1 y núcleo 1,16) | 45 % | 79 % |
+
+Desde el centro de la borda se ve entre el 75 % y el 100 %. Desde 3 m a un lado, a 8 m de la Medusa, entre el 90 % y el 95 % (antes, entre el 9 % y el 27 %).
+
+**La cubierta**, con el mismo script (malla LOD0 deformada, fotograma a fotograma, solo lo que queda por encima de −1 m sobre el disco de la cubierta):
+
+- Fuera del golpe, ningún clip baja a la altura de la cubierta, salvo `Attack` justo después de la ventana: a 2,43 s la mano queda 0,35 m por encima (antes, con el mismo método, 0,34 m).
+- En el golpe (1,0–2,4 s) la punta se hunde hasta 0,79 m bajo la superficie de la cubierta (antes, 0,73 m).
+- La torre (2,6 m de radio): en `Attack` a 2,47 s, al despegarse, la mano llega a 2,51 m del eje (antes, 2,47 m). Es decir, roza la torre durante un fotograma, como antes.
+- Antes, los tentáculos finos de delante cruzaban la altura de la cubierta en `Hit`, `PhaseChange` y `Die`. Con el hueco delantero ya no la cruzan. En `PhaseChange` lo más bajo sobre la cubierta es la mano, a 2,00 m.
+
 ## Origen del modelo
 
 Modelo propio hecho con scripts de Blender 5.3 ([[Modelos propios en Blender]]). No usa nada de `Art/ThirdParty/`.
@@ -215,14 +255,23 @@ Modelo propio hecho con scripts de Blender 5.3 ([[Modelos propios en Blender]]).
    Escribe `ArtSource/Blender/MedusaMadre/MedusaMadre.blend` (3 MB) y `Assets/_Game/Art/Characters/MedusaMadre/MedusaMadre.fbx` (5,1 MB), los dos en Git LFS.
 2. Unity: `ArtSource/Characters/MedusaMadre/MedusaMadreBlenderSetup.cs` (importador, máscaras, clips del controller y prefab; se puede repetir). Obligatorio si cambia la duración de un clip o un hueso.
 3. Comprobación: `MedusaMadreVerify.cs`, en la misma carpeta. Si cambia algún punto, `BossBuilder.cs` lo copia a `MedusaMadreData`.
-4. Render de la ficha: `render_medusa_madre.py` sobre el `.blend`.
+4. Render de la ficha: `render_medusa_madre.py` sobre el `.blend` (con `-- --detalle`, el primer plano del núcleo y la campana).
+5. Medidas: `check_medusa_madre.py` sobre el `.blend` (menos de un minuto).
 
 | Script | Qué tiene |
 | --- | --- |
 | `mm_rig.py` | Medidas, puntos, postura del golpe y esqueleto |
-| `mm_geometry.py` | Geometría paramétrica (LOD0 y LOD1), colores de vértice y pesos |
+| `mm_geometry.py` | Parámetros de LOD0 y LOD1, montaje de las piezas y objeto de Blender |
+| `mm_shapes.py` | Formas básicas (tubos, láminas de doble cara, esferas, elipsoides, anillos) y pesos |
+| `mm_bell.py` | Superficie de la campana, cara exterior, subumbrela y lóbulos del borde |
+| `mm_veins.py` | Nervios, venas secundarias, venas de los surcos y canal del borde |
+| `mm_core.py` | Núcleo (esfera, pétalos, anillo, filamentos), tallo y gónadas |
+| `mm_tentacles.py` | Brazos orales y tentáculos finos |
+| `mm_attack.py` | Tentáculos de ataque (placas, garfios, mano) |
+| `mm_spikes.py` | Corona de la fase 2 |
 | `mm_anim.py` | Los 11 clips |
 | `mm_util.py` | Conversión de ejes (se modela en coordenadas de Unity) |
+| `check_medusa_madre.py` | Mide sobre el `.blend`: tris, huesos, cuánto se ve el núcleo desde la cubierta y si algo atraviesa la cubierta o la torre en cada clip |
 
 **Placeholder retirado.** `MedusaMadreBuilder.cs` no hace nada si existe el FBX; para rehacerlo a propósito hay que poner `MedusaMadreBuilder.ForcePlaceholder = true`. Sus mallas (`Meshes/*.asset`) y clips (`Animations/*.anim`) siguen en el proyecto, sin uso.
 
@@ -249,17 +298,17 @@ Detalle completo, valores y pruebas en [[Jefe Medusa Madre]]. En corto:
 
 ## Capturas
 
-**Modelo de Blender.** Render de Blender (reposo en la fase 1; ataque en alto y golpe en la fase 2). El material es de vista previa, no el shader del juego:
+**Modelo de Blender** (pasada de detalle, 2026-11-27). Render de Blender: reposo en la fase 1, y ataque en alto y golpe en la fase 2. El material es de vista previa, no el shader del juego:
 
 ![[medusa-madre-blender.png]]
 
-En el juego, de noche desde la cubierta: fase 1 al principio de esta ficha y fase 2 aquí (tomada con la inclinación anterior de `Move`, 12°):
+Primer plano del núcleo y de la campana: ver **Detalle del modelo**.
+
+En el juego, de noche desde la borda de la cubierta (Play sin red, `BossDebug`, cámara a 5,8 m del centro del faro y a 2,7 m de altura): fase 1 al principio de esta ficha y fase 2 aquí, con la corona y el material magenta:
 
 ![[medusa-madre-unity-fase2.png]]
 
-**Placeholder (antes del 2026-11-24).** Las capturas que siguen son del modelo anterior. `MedusaMadreCapture.cs` ya usa los clips nuevos, pero las tiras no se han rehecho: la captura de día y la prueba de silueta a 20 m están pendientes.
-
-Tira de tres paneles: **de día** desde la cubierta, detrás de un [[Guardafaro]]; **de noche** (luna `#8FA8CC`, ambiente `#2C3E5C`, niebla lineal `#33445C` de 15 a 90 m) con un foco `#FFD34D` de intensidad 6 que hace de haz sobre la campana; y la **prueba de silueta** a 20 m. Escena temporal con un faro de prueba (cubierta de 6,5 m de radio a 1,2 m y torre de 2,6 m) y la Medusa a 16 m.
+**Tiras de día, noche y silueta** (`MedusaMadreCapture.cs`, rehechas el 2026-11-27 con el modelo de detalle). Tres paneles: **de día** desde la cubierta, detrás de un [[Guardafaro]]; **de noche** (luna `#8FA8CC`, ambiente `#2C3E5C`, niebla lineal `#33445C` de 15 a 90 m) con un foco `#FFD34D` de intensidad 6 que hace de haz sobre la campana; y la **prueba de silueta** a 20 m. Escena temporal con un faro de prueba (cubierta de 6,5 m de radio a 1,2 m y torre de 2,6 m) y la Medusa a 16 m. A esa distancia la cámara queda más alta que en la borda y el borde de la campana tapa la mitad de arriba del núcleo.
 
 Fase 1, en reposo:
 

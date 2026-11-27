@@ -20,7 +20,10 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(bpy.data.filepath)) if bpy.data.filepath else os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-OUT = argv[0] if argv else os.path.join(REPO, "docs", "adjuntos", "medusa-madre-blender.png")
+DETAIL = "--detalle" in argv          # primer plano del nucleo y de la campana (medusa-madre-detalle.png)
+argv = [a for a in argv if a != "--detalle"]
+OUT = argv[0] if argv else os.path.join(REPO, "docs", "adjuntos",
+                                        "medusa-madre-detalle.png" if DETAIL else "medusa-madre-blender.png")
 
 
 def U(x, y, z):
@@ -164,6 +167,14 @@ def main():
         ("Alto", "MedusaMadre_Attack", 24, 1.0, m2, U(-12.0, 4.0, 15.0), U(0.0, 5.2, 2.0)),
         ("Golpe", "MedusaMadre_Attack", 30, 1.0, m2, U(-20.0, 6.0, -1.0), U(0.0, 5.0, 4.5)),
     ]
+    if DETAIL:
+        # Nucleo visto desde la borda de la cubierta (fase 1 y fase 2) y la campana desde arriba en tres cuartos
+        cam.data.lens = 38
+        panels = [
+            ("Nucleo", "MedusaMadre_Idle", 0, 0.0, m1, U(-1.2, 2.8, 8.0), U(0.0, 5.0, 0.0)),
+            ("Nucleo F2", "MedusaMadre_Idle", 0, 1.0, m2, U(1.2, 2.8, 8.0), U(0.0, 5.0, 0.0)),
+            ("Campana", "MedusaMadre_Idle", 0, 0.0, m1, U(-7.5, 13.5, 8.5), U(0.0, 7.6, 0.0)),
+        ]
     files = []
     tmp = os.path.join(bpy.app.tempdir or HERE, "medusa_panel_%d.png")
     for i, (label, act, frame, spikes, mat, campos, target) in enumerate(panels):

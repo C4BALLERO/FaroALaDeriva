@@ -23,8 +23,10 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 import importlib
-import mm_util, mm_rig, mm_geometry, mm_anim   # noqa: E402
-for m in (mm_util, mm_rig, mm_geometry, mm_anim):
+import mm_util, mm_rig, mm_shapes, mm_bell, mm_veins, mm_core, mm_tentacles, mm_attack, mm_spikes  # noqa: E402
+import mm_geometry, mm_anim   # noqa: E402
+for m in (mm_util, mm_rig, mm_shapes, mm_bell, mm_veins, mm_core, mm_tentacles, mm_attack, mm_spikes,
+          mm_geometry, mm_anim):
     importlib.reload(m)
 
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
