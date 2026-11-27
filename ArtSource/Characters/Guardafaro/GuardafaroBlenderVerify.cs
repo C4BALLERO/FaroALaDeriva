@@ -23,6 +23,8 @@ public static class GuardafaroBlenderVerify
         { "Model/Hips/Torso/Arm_R/Forearm_R/Hand_R/Hand_R_Socket", new Vector3(.29f, .74f, .01f) },
     };
 
+    const int CellsUsed = 10;   // 0 abrigo, 1 sombrero (por variante); 2-9 comunes (paleta_guardafaro.py)
+
     static System.Text.StringBuilder sb;
     static int errors;
 
@@ -41,7 +43,9 @@ public static class GuardafaroBlenderVerify
         CheckController(ac);
         CheckClips();
         CheckPrefabs();
+        CheckPalettes();
         Simulate(ac);
+        CheckCrossings();
         sb.AppendLine("ERRORES: " + errors);
         return sb.ToString();
     }
@@ -142,7 +146,7 @@ public static class GuardafaroBlenderVerify
         sb.AppendLine("Prefabs: base + 4 variantes revisados");
     }
 
-    // Todas las UV en el centro de una celda usada (0-5) de la paleta 4x4
+    // Todas las UV en el centro de una celda usada (0-9) de la paleta 4x4
     static void CheckUv(Mesh mesh)
     {
         using (var arr = Mesh.AcquireReadOnlyMeshData(mesh))
@@ -153,7 +157,7 @@ public static class GuardafaroBlenderVerify
             foreach (var u in uv)
             {
                 int cx = Mathf.FloorToInt(u.x * 4f), cy = Mathf.FloorToInt((1f - u.y) * 4f);
-                if (cy * 4 + cx > 5 || Mathf.Abs(u.x * 4f - cx - .5f) > .05f || Mathf.Abs((1f - u.y) * 4f - cy - .5f) > .05f) bad++;
+                if (cy * 4 + cx > CellsUsed - 1 || Mathf.Abs(u.x * 4f - cx - .5f) > .05f || Mathf.Abs((1f - u.y) * 4f - cy - .5f) > .05f) bad++;
             }
             Check(bad == 0, mesh.name + ": " + bad + " UV fuera de celda");
         }
@@ -242,5 +246,122 @@ public static class GuardafaroBlenderVerify
             a.SetInteger("SeatPose", 0); Step(0.5f); Expect("Idle", "SeatPose 0");
         }
         finally { EditorSceneManager.ClosePreviewScene(scene); }
+    }
+
+    // Paletas: solo cambian las celdas 0 y 1; 2-9 iguales en las cuatro; 10-15 libres (magenta); nada en la banda
+    // amarilla reservada a la luz del faro (style.md 1.4: tono 35-65, saturacion >= 0,5, brillo >= 0,6).
+    static void CheckPalettes()
+    {
+        var cells = new Color32[Ids.Length][];
+        for (int v = 0; v < Ids.Length; v++)
+        {
+            var tex = new Texture2D(2, 2);
+            tex.LoadImage(System.IO.File.ReadAllBytes(Art + "Textures/Guardafaro_Paleta_" + Ids[v] + ".png"));
+            Check(tex.width == 64 && tex.height == 64, Ids[v] + ": paleta de " + tex.width + "x" + tex.height);
+            cells[v] = new Color32[16];
+            for (int c = 0; c < 16; c++) cells[v][c] = tex.GetPixel((c % 4) * 16 + 8, 63 - ((c / 4) * 16 + 8));
+            Object.DestroyImmediate(tex);
+            for (int c = 0; c < CellsUsed; c++)
+            {
+                Color.RGBToHSV(cells[v][c], out var h, out var sat, out var val);
+                Check(!(h * 360f >= 35f && h * 360f <= 65f && sat >= .5f && val >= .6f), Ids[v] + ": celda " + c + " en la banda amarilla del faro");
+            }
+            for (int c = CellsUsed; c < 16; c++)
+                Check(cells[v][c].r == 255 && cells[v][c].g == 0 && cells[v][c].b == 255, Ids[v] + ": celda libre " + c + " no es magenta");
+        }
+        for (int v = 1; v < Ids.Length; v++)
+            for (int c = 2; c < CellsUsed; c++)
+                Check(cells[v][c].Equals(cells[0][c]), Ids[v] + ": la celda comun " + c + " no es igual que en P1");
+        sb.AppendLine("Paletas: celdas comunes " + string.Join(" ", Enumerable.Range(2, CellsUsed - 2).Select(c => "#" + ColorUtility.ToHtmlStringRGB(cells[0][c]))));
+    }
+
+    // Bufanda (celda 8) y morral (celda 7 por encima de 0,5 m) no deben quedar dentro del cuerpo (abrigo, pantalon y
+    // piel) en ningun estado: se hornea el LOD0 deformado y se mira la cara del cuerpo mas cercana a cada vertice.
+    static void CheckCrossings()
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Dir + ".prefab");
+        var scene = EditorSceneManager.NewPreviewScene();
+        var baked = new Mesh();
+        try
+        {
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+            var a = inst.GetComponent<Animator>();
+            a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            var smr = inst.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.name.EndsWith("LOD0"));
+            var mesh = smr.sharedMesh;
+            var rest = mesh.vertices; var uv = mesh.uv; var tris = mesh.triangles;
+            int Cell(int i) => Mathf.FloorToInt((1f - uv[i].y) * 4f) * 4 + Mathf.FloorToInt(uv[i].x * 4f);
+            var body = new List<int>();
+            for (int t = 0; t < tris.Length; t += 3) { int c = Cell(tris[t]); if (c == 0 || c == 2 || c == 5) body.Add(t); }
+            var parts = new Dictionary<string, int[]>
+            {
+                { "bufanda", Enumerable.Range(0, rest.Length).Where(i => Cell(i) == 8).ToArray() },
+                { "morral", Enumerable.Range(0, rest.Length).Where(i => Cell(i) == 7 && rest[i].y > .5f).ToArray() },
+            };
+            foreach (var kv in parts) Check(kv.Value.Length > 0, "no se encuentran los vertices de " + kv.Key);
+
+            var cases = new (string label, string state, int layer, System.Action set)[]
+            {
+                ("Idle", "Idle", 0, () => { }), ("Walk", "Locomotion", 0, () => a.SetFloat("Speed", 4f)), ("Run", "Locomotion", 0, () => a.SetFloat("Speed", 7f)),
+                ("Jump", "Jump", 0, () => { }), ("Fall", "Fall", 0, () => a.SetBool("IsGrounded", false)),
+                ("Attack", "Attack", 1, () => { }),
+                ("Swim", "Swim", 0, () => { a.SetBool("IsSwimming", true); a.SetFloat("Speed", 2f); }), ("SwimIdle", "Swim", 0, () => a.SetBool("IsSwimming", true)),
+                ("Row", "Row", 0, () => { a.SetInteger("SeatPose", 1); a.SetFloat("Rowing", 1f); }), ("RowIdle", "Row", 0, () => a.SetInteger("SeatPose", 1)),
+                ("Sit", "Sit", 0, () => a.SetInteger("SeatPose", 2)), ("Helm", "Helm", 0, () => a.SetInteger("SeatPose", 3)),
+            };
+            var report = new List<string>();
+            foreach (var cs in cases)
+            {
+                var worst = parts.Keys.ToDictionary(k => k, k => 0f);
+                for (int k = 0; k < 10; k++)
+                {
+                    a.Rebind();
+                    a.SetBool("IsGrounded", true); a.SetFloat("Speed", 0f); a.SetInteger("SeatPose", 0); a.SetBool("IsSwimming", false); a.SetFloat("Rowing", 0f);
+                    cs.set();
+                    if (cs.layer == 1) a.Play("Idle", 0, 0f);
+                    a.Play(cs.state, cs.layer, k / 10f);
+                    a.Update(0f);
+                    smr.BakeMesh(baked);
+                    var v = baked.vertices;
+                    foreach (var kv in parts)
+                        foreach (var i in kv.Value)
+                        {
+                            float best = float.MaxValue, depth = 0f;
+                            foreach (var t in body)
+                            {
+                                Vector3 p0 = v[tris[t]], p1 = v[tris[t + 1]], p2 = v[tris[t + 2]];
+                                var q = Closest(v[i], p0, p1, p2);
+                                float d = (v[i] - q).sqrMagnitude;
+                                if (d < best) { best = d; depth = -Vector3.Dot(v[i] - q, Vector3.Cross(p1 - p0, p2 - p0).normalized); }
+                            }
+                            worst[kv.Key] = Mathf.Max(worst[kv.Key], depth);
+                        }
+                }
+                report.Add(cs.label + " " + string.Join("/", worst.Values.Select(d => (d * 1000f).ToString("0.0"))));
+                foreach (var kv in worst) Check(kv.Value < 0.010f, cs.label + ": " + kv.Key + " atraviesa el cuerpo " + (kv.Value * 1000f).ToString("0.0") + " mm");
+            }
+            sb.AppendLine("Cruces (mm dentro del cuerpo, bufanda/morral; limite 10): " + string.Join(", ", report));
+        }
+        finally { Object.DestroyImmediate(baked); EditorSceneManager.ClosePreviewScene(scene); }
+    }
+
+    // Punto del triangulo mas cercano a p (Ericson, Real-Time Collision Detection 5.1.5)
+    static Vector3 Closest(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
+    {
+        Vector3 ab = b - a, ac = c - a, ap = p - a;
+        float d1 = Vector3.Dot(ab, ap), d2 = Vector3.Dot(ac, ap);
+        if (d1 <= 0 && d2 <= 0) return a;
+        Vector3 bp = p - b; float d3 = Vector3.Dot(ab, bp), d4 = Vector3.Dot(ac, bp);
+        if (d3 >= 0 && d4 <= d3) return b;
+        float vc = d1 * d4 - d3 * d2;
+        if (vc <= 0 && d1 >= 0 && d3 <= 0) return a + ab * (d1 / (d1 - d3));
+        Vector3 cp = p - c; float d5 = Vector3.Dot(ab, cp), d6 = Vector3.Dot(ac, cp);
+        if (d6 >= 0 && d5 <= d6) return c;
+        float vb = d5 * d2 - d1 * d6;
+        if (vb <= 0 && d2 >= 0 && d6 <= 0) return a + ac * (d2 / (d2 - d6));
+        float va = d3 * d6 - d5 * d4;
+        if (va <= 0 && (d4 - d3) >= 0 && (d5 - d6) >= 0) return b + (c - b) * ((d4 - d3) / ((d4 - d3) + (d5 - d6)));
+        float den = 1f / (va + vb + vc);
+        return a + ab * (vb * den) + ac * (vc * den);
     }
 }

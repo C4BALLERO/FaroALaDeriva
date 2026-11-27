@@ -119,6 +119,8 @@ class MeshBuilder:
         self.weights = []
         self.faces = []
         self.cells = []
+        self.tags = []      # pieza de cada cara (para la prueba de cruces de gf_check.py)
+        self.tag = None
 
     def v(self, p, w):
         self.verts.append(tuple(p))
@@ -139,6 +141,7 @@ class MeshBuilder:
             idx.reverse()
         self.faces.append(tuple(idx))
         self.cells.append(cell)
+        self.tags.append(self.tag)
 
     def center(self, idx):
         k = 1.0 / len(idx)

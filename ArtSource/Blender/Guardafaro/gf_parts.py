@@ -2,9 +2,11 @@
 # Coordenadas de Unity. Ninguna pieza comparte vertices con otra.
 
 import math
-from gf_util import lerp, vsub
+from gf_util import lerp, vsub, vadd
 
-COAT, HAT, PANTS, LEATHER, BRASS, SKIN = range(6)
+# Celdas de la paleta 4x4. 0 y 1 cambian por variante; 2-9 son comunes a las cuatro (paleta_guardafaro.py).
+COAT, HAT, PANTS, LEATHER, BRASS, SKIN, HAIR, LEATHER2, WOOL, SKIN2 = range(10)
+CELLS_USED = 10
 
 
 def cell_uv(c):
@@ -120,3 +122,61 @@ def disc(mb, c, nrm, rx, ry, n, cell, w, depth, up=(0, 1, 0)):
         t = sum(d[k] * nz[k] for k in range(3))
         mb.face(q, cell, tuple(d[k] - nz[k] * t + nz[k] * 1e-4 for k in range(3)))
     mb.face(top, cell, nz)
+
+
+def unit(v):
+    l = math.sqrt(sum(k * k for k in v)) or 1.0
+    return tuple(k / l for k in v)
+
+
+def cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def at(c, basis, o):
+    """Punto c + ex*o[0] + ey*o[1] + ez*o[2]."""
+    return tuple(c[k] + sum(basis[i][k] * o[i] for i in range(3)) for k in range(3))
+
+
+def tube(mb, secs, cell, w, caps=True):
+    """Barrido de secciones con el mismo numero de puntos; cada tramo con normales hacia fuera de su centro."""
+    ids = [[mb.v(p, w(p) if callable(w) else w) for p in s] for s in secs]
+    n = len(ids[0])
+    for i in range(len(ids) - 1):
+        a, b = ids[i], ids[i + 1]
+        c = mb.center(a + b)
+        for k in range(n):
+            j = (k + 1) % n
+            q = [a[k], a[j], b[j], b[k]]
+            mb.face(q, cell, vsub(mb.center(q), c))
+    if caps:
+        for s, o in ((ids[0], ids[1]), (ids[-1], ids[-2])):
+            mb.face(list(s), cell, vsub(mb.center(s), mb.center(o)))
+    return ids
+
+
+def rect(p, ex, ey, hx, hy):
+    """Seccion rectangular centrada en p (4 puntos)."""
+    return [tuple(p[k] + ex[k] * sx * hx + ey[k] * sy * hy for k in range(3))
+            for (sx, sy) in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+
+
+def slab(mb, pts, back, cell, w, bulge=0.0, closed=False):
+    """Placa: contorno convexo 'pts' (cara delantera) extruido hacia 'back'. El centro del frente se abomba 'bulge'."""
+    l = math.sqrt(sum(k * k for k in back))
+    out = tuple(-k / l for k in back)
+    front = [mb.v(p, w(p) if callable(w) else w) for p in pts]
+    rear = [mb.v(vadd(p, back), w(p) if callable(w) else w) for p in pts]
+    n = len(pts)
+    c = mb.center(front)
+    k = mb.v(tuple(c[i] + out[i] * bulge for i in range(3)), w(c) if callable(w) else w)
+    for i in range(n):
+        mb.face([front[i], front[(i + 1) % n], k], cell, out)
+    for i in range(n):
+        j = (i + 1) % n
+        q = [front[i], front[j], rear[j], rear[i]]
+        d = vsub(mb.center(q), c)
+        t = sum(d[a] * out[a] for a in range(3))
+        mb.face(q, cell, tuple(d[a] - out[a] * t for a in range(3)))
+    if closed:
+        mb.face(rear, cell, back)

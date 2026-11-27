@@ -4,6 +4,7 @@
 #   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background
 #       ArtSource/Blender/Guardafaro/Guardafaro.blend --python ArtSource/Blender/Guardafaro/render_guardafaro.py
 #   Sin opciones: docs/adjuntos/guardafaro-blender.png (cuatro variantes y poses).
+#   --detail: docs/adjuntos/guardafaro-detalle.png (primer plano de cara y torso: de frente, de perfil y de espaldas).
 #   Opciones despues de "--":  --out=<png>   --sheet=Clip:t,Clip:t,...  (hoja de poses para revisar)
 #                              --yaw=<grados> --lod1 --res=<ancho>x<alto> --cam=<distancia>,<altura>,<alturaObjetivo>,<lente>
 # Los materiales de vista previa usan las paletas de Unity y no se guardan en el .blend.
@@ -121,7 +122,8 @@ def camera(pos, look, lens):
 
 
 MATS = {v: material(v) for v in IDS}
-out = opts.get("out") or os.path.join(REPO, "docs", "adjuntos", "guardafaro-blender.png")
+default = "guardafaro-detalle.png" if "detail" in opts else "guardafaro-blender.png"
+out = opts.get("out") or os.path.join(REPO, "docs", "adjuntos", default)
 w, h = (int(k) for k in opts.get("res", "1600x900").split("x"))
 setup(w=w, h=h)
 if "sheet" in opts:
@@ -131,6 +133,11 @@ if "sheet" in opts:
         spawn(IDS[i % 4], clip, float(t), ((len(items) - 1) / 2 - i) * gap, float(opts.get("yaw", "0")))
     d, ch, ly, lens = (float(k) for k in opts.get("cam", "8,1.6,0.95,50").split(","))
     camera(W(0, ch, d), W(0, ly, 0), lens)
+elif "detail" in opts:
+    # Primer plano: de frente (3/4), de perfil y de espaldas (3/4), con la camara a la altura del pecho
+    for (vid, x, yaw) in (("P1_Rojo", 1.12, 24.0), ("P3_Violeta", 0.0, 90.0), ("P2_Verde", -1.12, 205.0)):
+        spawn(vid, "Idle", 0.5, x, yaw)
+    camera(W(0, 1.75, 4.3), W(0, 1.27, 0), 50)
 else:
     # Delante: las cuatro variantes en reposo; detras: poses (caminar, correr, golpe, remar, timon)
     for i, vid in enumerate(IDS):

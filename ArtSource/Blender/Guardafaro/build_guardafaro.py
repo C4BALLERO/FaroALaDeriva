@@ -3,7 +3,8 @@
 # Uso (desde la raiz del repositorio; tarda menos de un minuto):
 #   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup
 #       --python ArtSource/Blender/Guardafaro/build_guardafaro.py
-#   Opciones despues de "--": --no-fbx (solo el .blend), --no-blend (solo el FBX), --fbx=<ruta>, --blend=<ruta>
+#   Opciones despues de "--": --no-fbx (solo el .blend), --no-blend (solo el FBX), --fbx=<ruta>, --blend=<ruta>,
+#   --no-check (sin la prueba de cruces de gf_check.py)
 #
 # Genera:
 #   ArtSource/Blender/Guardafaro/Guardafaro.blend             (armature "Model", LOD0, LOD1, acciones)
@@ -22,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import gf_util, gf_rig, gf_geometry, gf_anim   # noqa: E402
+import gf_util, gf_rig, gf_geometry, gf_anim, gf_check   # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 BLEND_PATH = os.path.join(HERE, "Guardafaro.blend")
@@ -43,15 +44,24 @@ def build():
 
     arm = gf_rig.build_armature("Model")
     log("huesos: %d" % len(arm.data.bones))
-    meshes = []
+    meshes, lod0 = [], None
     for res in (gf_geometry.LOD0, gf_geometry.LOD1):
-        mb, parts = gf_geometry.build_all(res)
+        mb, parts, ranges = gf_geometry.build_all(res)
         meshes.append(gf_geometry.make_mesh_object(mb, res.name, arm))
-        log("%s: %d tris, %d vertices | %s" % (res.name, mb.tris(), len(mb.verts),
-                                              ", ".join("%s %d" % kv for kv in parts.items())))
+        cells = sorted(set(mb.cells))
+        log("%s: %d tris, %d vertices, celdas %s | %s" % (res.name, mb.tris(), len(mb.verts), cells,
+                                                         ", ".join("%s %d" % kv for kv in parts.items())))
+        if lod0 is None:
+            lod0 = (meshes[-1], mb, ranges)
     poser = gf_anim.Poser(arm)
     made = gf_anim.bake_actions(arm, poser)
     log("acciones: " + ", ".join("%s(%d)" % m for m in made))
+    if "--no-check" not in sys.argv:
+        t1 = time.time()
+        lines, worst = gf_check.run(arm, *lod0)
+        for ln in lines:
+            log("cruces " + ln)
+        log("cruces: peor %.1f mm (tolerancia %.0f mm) en %.1f s" % (worst * 1000, gf_check.TOL * 1000, time.time() - t1))
 
     idle = bpy.data.actions["Guardafaro_Idle"]
     arm.animation_data.action = idle
