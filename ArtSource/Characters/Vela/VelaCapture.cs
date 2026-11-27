@@ -1,6 +1,8 @@
 // Faro a la Deriva - F3-13. Captura de la ficha de Vela (tres paneles de 640x900 en una tira de 1920x900):
-//   docs/adjuntos/vela.png  dia junto a la lampara y un guardafaros | noche (su luz ilumina al guardafaros) |
-//                           de cerca, de noche: Talk, Point, Happy y Scared
+//   docs/adjuntos/vela-unity.png  dia junto a la lampara y un guardafaros | noche (su luz ilumina al guardafaros) |
+//                                 de cerca, de noche: Talk, Point, Happy y Scared
+// Desde el modelo de Blender (2026-11-27) usa los clips de Animations/Blender/ (VelaBlenderSetup.cs). La captura del
+// placeholder (docs/adjuntos/vela.png) queda como historico.
 // Escena temporal sin guardar; al terminar reabre la escena que estaba abierta (debe estar sin cambios).
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Characters/Vela/VelaCapture.cs" --entry "VelaCapture.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
 
@@ -17,7 +19,7 @@ public static class VelaCapture
     const string Vela = "Assets/_Game/Prefabs/Characters/Vela_Visual.prefab";
     const string Lamp = "Assets/_Game/Prefabs/Lighthouse/LamparaAceite.prefab";
     const string Guardafaro = "Assets/_Game/Prefabs/Characters/Guardafaro_Visual_P1_Rojo.prefab";
-    const string Anim = "Assets/_Game/Art/Characters/Vela/Animations/Vela_";
+    const string Anim = "Assets/_Game/Art/Characters/Vela/Animations/Blender/Vela_";
     const int W = 640, H = 900;
 
     static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
@@ -41,8 +43,8 @@ public static class VelaCapture
             strip.SetPixels(W * 2, 0, W, H, c.GetPixels());
             for (int y = 0; y < H; y++) for (int x = 0; x < 2; x++) { strip.SetPixel(W - 1 + x, y, Color.black); strip.SetPixel(W * 2 - 1 + x, y, Color.black); }
             strip.Apply();
-            File.WriteAllBytes(Out + "vela.png", strip.EncodeToPNG());
-            info = "vela.png 1920x900 (dia | noche | poses)";
+            File.WriteAllBytes(Out + "vela-unity.png", strip.EncodeToPNG());
+            info = "vela-unity.png 1920x900 (dia | noche | poses)";
         }
         finally
         {
@@ -150,7 +152,7 @@ public static class VelaCapture
 
 
         Spawn(Guardafaro, new Vector3(0.75f, 0, 0.1f), -70f);
-        SpawnVela(lamp.transform.position + new Vector3(-0.05f, 1.55f, 0.05f), 30f, "Talk", 0.2f); // sobre el farolillo de la lampara
+        SpawnVela(lamp.transform.position + new Vector3(-0.05f, 1.55f, 0.05f), 30f, "Talk", 0.48f); // sobre el farolillo de la lampara
         var cam = Cam(night ? Hex("#0E1726") : Hex("#5FB4C9"), 45f, new Vector3(0.1f, 1.6f, 3.3f), new Vector3(0.1f, 1.25f, 0.3f));
         return Render(cam);
     }
@@ -161,10 +163,10 @@ public static class VelaCapture
         Clear();
         Env(true);
         float y = 1.5f;
-        SpawnVela(new Vector3(0.22f, y + 0.22f, 0), 0f, "Talk", 0.2f);
-        SpawnVela(new Vector3(-0.12f, y + 0.22f, 0), -90f, "Point", 0.6f);
-        SpawnVela(new Vector3(-0.2f, y - 0.2f, 0), 20f, "Happy", 0.3f);
-        SpawnVela(new Vector3(0.2f, y - 0.2f, 0), 0f, "Scared", 0.1f);
+        SpawnVela(new Vector3(0.22f, y + 0.22f, 0), 0f, "Talk", 0.48f);
+        SpawnVela(new Vector3(0.0f, y + 0.22f, 0), -90f, "Point", 0.6f);      // se lanza 0,25 m hacia la izquierda
+        SpawnVela(new Vector3(-0.2f, y - 0.2f, 0), 0f, "Happy", 0.88f);
+        SpawnVela(new Vector3(0.2f, y - 0.2f, 0), 0f, "Scared", 0.2f);
         var cam = Cam(Hex("#0E1726"), 40f, new Vector3(0, y + 0.03f, 2.0f), new Vector3(0, y + 0.03f, 0));
         return Render(cam);
     }

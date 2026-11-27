@@ -23,7 +23,7 @@ public static class MedusaMadreVerify
                 "Model/Root/TentacleR/TentacleR_1/TentacleR_2/TentacleR_Tip/Hitbox_TentacleR", "Model/SlamTarget_L", "Model/SlamTarget_R" });
         SimMedusa(sb);
         SlamCheck(sb);
-        Check(sb, VelaPath, 800, new[] { "Speed:Float", "Talking:Bool", "Point:Trigger", "Happy:Trigger", "Scared:Bool" },
+        Check(sb, VelaPath, 5000, new[] { "Speed:Float", "Talking:Bool", "Point:Trigger", "Happy:Trigger", "Scared:Bool" },
             new[] { "Model/Root/Light", "Model/Root/SpeechAnchor", "Model/Root/TrailAnchor" });
         SimVela(sb);
         var m2 = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Art/Characters/MedusaMadre/Materials/Eco_MedusaMadre_Fase2.mat");

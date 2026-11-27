@@ -8,7 +8,8 @@
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Characters/Vela/VelaBuilder.cs" --entry "VelaBuilder.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180
 // Despues: VelaCapture.cs (misma carpeta) y MedusaMadre/MedusaMadreVerify.cs (verifica los dos personajes).
 // Las utilidades del final (mallas, curvas, clips, prefab) son copia de la seccion "Comun a los ecos" de TrepadorBuilder.cs.
-// Cuando llegue el modelo definitivo este script deja de usarse: se reemplaza el hijo Model a mano.
+// RETIRADO: desde el modelo de Blender (Vela.fbx) Run() no hace nada salvo con ForcePlaceholder = true.
+// El modelo nuevo: ArtSource/Blender/Vela/build_vela.py + VelaBlenderSetup.cs (misma carpeta que este archivo).
 
 using System.Collections.Generic;
 using System.IO;
@@ -41,8 +42,17 @@ public static class VelaBuilder
 
     static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
 
+    // Modelo de Blender (2026-11-27): si existe, este constructor del placeholder no hace nada para no pisarlo
+    // (prefab, clips y controller los mantiene ArtSource/Characters/Vela/VelaBlenderSetup.cs).
+    // Para volver al placeholder a proposito: VelaBuilder.ForcePlaceholder = true antes de Run().
+    const string BlenderFbx = ArtRoot + "/Vela.fbx";
+    public static bool ForcePlaceholder;
+
     public static string Run()
     {
+        if (!ForcePlaceholder && File.Exists(BlenderFbx))
+            return "SKIP: existe " + BlenderFbx + " (modelo de Blender). Usa VelaBlenderSetup.Run, o pon " +
+                   "VelaBuilder.ForcePlaceholder = true para rehacer el placeholder (pisa prefab, clips y controller).";
         AssetDatabase.Refresh(); // importa la carpeta y el shader si se acaban de crear fuera del Editor
         foreach (var d in new[] { ArtRoot, MeshDir, MatDir, AnimDir, PrefabDir })
             EnsureFolder(d);

@@ -62,7 +62,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: ffab2640c5e97c447a1a971d859a2ee2, type: 2}
+  m_Motion: {fileID: 7400000, guid: d92b090fa0d6fc843947b988319e9de4, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -296,7 +296,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: 8796bd4311c91f242a1cce6d9b7072f0, type: 2}
+  m_Motion: {fileID: 7400000, guid: f3d304fa0bd155d4eac4a13baa0cb711, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -404,7 +404,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: df0c99693a409d74ba936400f6b10cf8, type: 2}
+  m_Motion: {fileID: 7400000, guid: 395a6ba87ce42ef4fac8f287f7130630, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -484,7 +484,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: 10ca18cac894b15469961b9e094db77b, type: 2}
+  m_Motion: {fileID: 7400000, guid: 900a78ffab4fc7d4ba60d8b999c73b8a, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -511,7 +511,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: 830bdc23f7b83e0408823af2a775810f, type: 2}
+  m_Motion: {fileID: 7400000, guid: 4506d518a7e444e41b002166b77050e3, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -579,7 +579,7 @@ BlendTree:
   m_Name: Fly
   m_Childs:
   - serializedVersion: 2
-    m_Motion: {fileID: 7400000, guid: ad9ef23dd1ef38943a5cdba4406698e6, type: 2}
+    m_Motion: {fileID: 7400000, guid: 596657a9165ff9b4993fd96b52863bfc, type: 2}
     m_Threshold: 0.5
     m_Position: {x: 0, y: 0}
     m_TimeScale: 0.7
@@ -587,7 +587,7 @@ BlendTree:
     m_DirectBlendParameter: Blend
     m_Mirror: 0
   - serializedVersion: 2
-    m_Motion: {fileID: 7400000, guid: ad9ef23dd1ef38943a5cdba4406698e6, type: 2}
+    m_Motion: {fileID: 7400000, guid: 596657a9165ff9b4993fd96b52863bfc, type: 2}
     m_Threshold: 5
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1.3
