@@ -112,7 +112,7 @@ Todas en la mesa del Taller, piso 2, **zona 2**: en la Zona 1 salen como bloquea
 
 ### Espada de faro
 
-`EspadaFaro_Weapon.asset`: 20 de daño, alcance 2,2 m, arco 80°, cadencia 0,65 s, clip ×1,1, empuje 2,5 m/s, hasta 3 ecos. Una Chispa Gris (30 de vida) cae en 2 golpes, como con el arpón, pero más rápido y más ancho. Visual placeholder `EspadaFaro_Visual` (cubos). Ver [[Combate]].
+`EspadaFaro_Weapon.asset`: 20 de daño, alcance 2,2 m, arco 80°, cadencia 0,65 s, clip ×1,1, empuje 2,5 m/s, hasta 3 ecos. Una Chispa Gris (30 de vida) cae en 2 golpes, como con el arpón, pero más rápido y más ancho. Visual `EspadaFaro_Visual`: alfanje realista de hierro forjado con guarda y pomo de latón (2026-11-27, [[Combate#Modelos realistas en la mano]]). Ver [[Combate]].
 
 ## Niveles de herramienta
 
@@ -243,7 +243,7 @@ Paso 3 de [[Entorno realista con texturas]] (2026-11-27): el faro y sus pisos pa
 
 ## Pendientes
 
-- **@personajes:** visuales de las herramientas de metal (reutilizan los de madera) y de la espada de faro (placeholder de cubos). La galería, la escalera y la columna ya son realistas (ver "Faro realista").
+- **@personajes:** visuales propios de las herramientas de metal (hoy reutilizan los realistas de madera: el hacha de metal se ve con cabeza de piedra). La espada de faro ya es realista ([[Combate#Modelos realistas en la mano]]). La galería, la escalera y la columna ya son realistas (ver "Faro realista").
 - **@ui:** iconos de los items nuevos. El panel de crafteo ya muestra las recetas bloqueadas ("Bloqueada: piso 2, zona 2").
 - **@mundo (F4-05):** la fuente de Metal (naufragios, ruinas) en las islas de la Zona 2 y nodos con `MinToolTier` 2.
 - **@audio:** sonido de obra al construir (`OnFloorsChanged`).

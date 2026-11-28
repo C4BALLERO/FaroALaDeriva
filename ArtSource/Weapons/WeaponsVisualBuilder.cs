@@ -1,5 +1,7 @@
 // Faro a la Deriva - placeholders visuales de las armas cuerpo a cuerpo del guardafaros (sin logica).
 // Remo-garrote y arpon (GDD, "Armas cuerpo a cuerpo"), low-poly generados por codigo con la paleta de style.md.
+// AVISO (2026-11-27): los prefabs ya llevan el modelo realista (ArtSource/Environment/Realista/HerramientasRealistaSetup.cs).
+// Si se vuelve a ejecutar este builder, la malla del hijo Model vuelve al placeholder: ejecutar después HerramientasRealistaSetup.
 // Genera o actualiza en su sitio (conserva GUIDs y fileIDs):
 //   Assets/_Game/Art/Weapons/{Meshes,Textures,Materials}
 //   Assets/_Game/Prefabs/Weapons/RemoGarrote_Visual.prefab y Arpon_Visual.prefab

@@ -1,6 +1,8 @@
 // Faro a la Deriva - F3-08. Placeholder visual de la linterna del guardafaros (sin logica) y material de su cono.
 // Linterna de mano (GDD §5 "Armas de luz"), low-poly generada por codigo con la paleta de las armas (style.md).
 // Es provisional: @personajes la sustituira por el modelo definitivo (mismo nombre de prefab y mismo hijo "Tip").
+// AVISO (2026-11-27): los prefabs ya llevan el modelo realista (ArtSource/Environment/Realista/HerramientasRealistaSetup.cs).
+// Si se vuelve a ejecutar este builder, la malla del hijo Model vuelve al placeholder: ejecutar después HerramientasRealistaSetup.
 // Genera o actualiza en su sitio (conserva GUIDs y fileIDs):
 //   Assets/_Game/Art/Weapons/Meshes/Linterna.asset
 //   Assets/_Game/Art/Weapons/Materials/M_Linterna_Cono.mat (shader "FaroALaDeriva/Haz de Luz", banda de armas de luz

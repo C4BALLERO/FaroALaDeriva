@@ -147,6 +147,47 @@ Durante la prueba el clon perdió la conexión con Photon Cloud ("Game does not 
 - **Otros cambios:** `EnemyBrain.Knockback` y `EnemyNavigator.AddVelocity` (empuje), `PlayerInventory.TryAddToSlot` (arma en su ranura), `PlayerAnimator` (anima los golpes de `PlayerCombat`), `ItemCategory.Weapon`.
 - **Builders:** `ArtSource/Gameplay/Items/ItemsBuilder.cs` (items 150 y 151) → `ArtSource/Gameplay/Combat/CombatBuilder.cs` (armas y config) → `ArtSource/Gameplay/Player/PlayerBuilder.cs` (componentes del jugador).
 
+## Modelos realistas en la mano
+
+Desde el 2026-11-27 las herramientas y armas que se ven en la mano son **realistas con texturas PBR** (paso 4 de [[Entorno realista con texturas]]). Las hicieron náufragos con lo que da la receta ([[Crafteo]], [[Pisos del faro#Recetas del Taller]]). Están modeladas en Blender con scripts, sin descargas. Solo cambia el visual: los prefabs, sus GUID, el punto de agarre (origen = centro del puño), la orientación (+Z hacia la punta, −Y el lado que golpea) y el hijo `Tip` siguen igual. Los datos (`ToolData`, `WeaponData`, `LightWeaponData`) no cambian.
+
+![[herramientas-realistas.png]]
+*Muestrario de día. Izquierda: hacha, pico, red de pesca y linterna. Derecha: remo-garrote, espada de faro y arpón.*
+
+![[herramientas-en-mano.png]]
+*Un [[Guardafaro]] por herramienta, en el mismo orden. Arriba, en reposo; abajo, en el impacto del golpe (0,225 s del clip `Attack`).*
+
+| Prefab | Modelo | Tris | Materiales |
+| --- | --- | --- | --- |
+| `Tools/Hacha_Visual` | Mango tallado con pomo; cabeza de sílex en cuña, filo a −Y, atada con vueltas de cuerda y cabos cruzados (Madera + Piedra) | 1.144 | Madera, Piedra, Cuerda |
+| `Tools/Pico_Visual` | Mango tallado; cabeza de hierro forjado curvada hacia el mango (punta larga a −Y, cincel a +Y), atada y acuñada | 1.120 | Madera, Hierro, Cuerda |
+| `Tools/Red_Visual` | Aro de rama doblada cuyos extremos se atan al mango; bolsa de red con alfa que cuelga a −Y | 1.300 | Madera, Cuerda, Red |
+| `Weapons/RemoGarrote_Visual` | Remo de bote gastado por el sol, con restos de pintura y mellas; puño de cuerda y una ligadura de arreglo | 1.676 | Madera vieja, Cuerda |
+| `Weapons/Arpon_Visual` | Asta de madera, puño de cuerda, punta de sílex con dos aletas atada en la horquilla y lazo para el cabo en el regatón (Madera + Piedra) | 1.838 | Madera, Piedra, Cuerda |
+| `Weapons/EspadaFaro_Visual` | Alfanje forjado en el Taller: hoja de hierro de un filo, algo curva, con el filo a −Y; guarda oval y pomo de latón; puño de cuerda | 1.408 | Hierro, Latón, Cuerda |
+| `Weapons/Linterna_Visual` | Linterna sorda de latón con chimenea, puño de cuerda y lente bombeada al frente. Ver [[Linterna]] | 1.712 | Latón, Cuerda, Cristal del faro |
+
+- **Presupuesto** ([[style]] §2.1): 2.000 tris por herramienta (objetivo 1.500), sin LOD1 (siempre van en la mano), ≤ 3 materiales. Los puños miden 2,3–2,9 cm de radio: caben en la mano en mitón del Guardafaro.
+- **Texturas:** siete juegos de 512 generados por script (color, normal y máscara), compartidos por todas: unos 4,6 MB en disco y unos 7 MB en la GPU. Materiales `M_Real_Herr*` (URP Lit) en `Assets/_Game/Art/Tools/Realista/`. La red usa recorte alfa y doble cara, como las hojas de los árboles. Nada emite ni entra en la banda amarilla del faro: la luz y el cono de la linterna siguen saliendo de `PlayerLightWeaponVisual`.
+- **Herramientas de metal** (110–112): usan los mismos prefabs que las de madera. El hacha de metal se ve con cabeza de piedra.
+- **Espada de faro:** el placeholder de cubos (`Puno`, `Pomo`, `Guarda`, `Hoja`, `Punta`) se borró; ahora tiene un hijo `Model` como las demás. El filo pasa a mirar a −Y, como el del hacha (antes la hoja era plana en Y y el filo daba a los lados).
+
+### Cómo se rehacen
+
+1. Blender: `ArtSource/Blender/Entorno/build_entorno.py`, paso `herrtex` (texturas, `ent_herr_tex.py`) y paso `herr` (mallas, `ent_herr.py` con `ent_herr_geo.py`, `ent_herr_piezas.py` y `ent_herr_armas.py`). Cada paso tarda menos de 5 s.
+2. Unity: `ArtSource/Environment/Realista/HerramientasRealistaSetup.cs` (importa, crea los materiales y pone la malla en el `Model` de cada prefab) y `HerramientasRealistaVerify.cs` (`Verify` debe dar `ERRORES: 0`; `Capture` hace las dos capturas de arriba).
+3. **No ejecutar** `ToolsVisualBuilder`, `WeaponsVisualBuilder`, `LinternaVisualBuilder` ni `FloorsBuilder` (rehacen los placeholders). Si se ejecutan, hay que volver a pasar `HerramientasRealistaSetup`.
+
+### Pruebas (2026-11-27, sin conexión)
+
+- **En la mano:** las siete cuelgan del `Hand_R_Socket` con su malla realista (`PlayerWeaponVisual.ShownInstance`), en reposo y en el golpe.
+- **Talar:** palmera con el hacha, +6 de madera en 3 golpes. **Picar:** roca con el pico, +2 de piedra por golpe. **Red:** restos flotantes con la red nadando, +2 por golpe.
+- **Golpes:** remo-garrote, 12 de daño a una Chispa; espada de faro, 20 de daño y la abate.
+- **Linterna de noche:** encendida con el cono y el foco saliendo de la lente. Ver [[Linterna]].
+- Consola: ningún error ni aviso del juego.
+- **Pendiente de revisar:** el arpón dio dos golpes "al aire" con una Chispa colocada a 1,5 m y a 2,2 m delante. Es lógica de combate, que esta tarea no toca.
+- **No probado:** en red (MPPM), con 3–4 jugadores ni el rendimiento.
+
 ## Pendiente
 
 - **F2-07 (herramientas):** hecho. `PlayerTools` implementa `IGatherToolProvider` leyendo la ranura seleccionada; el clic con herramienta va a `PlayerGatherer`.

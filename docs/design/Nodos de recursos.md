@@ -312,7 +312,7 @@ Las cantidades son del nodo (`ResourceNodeData`), no de la herramienta: la herra
 
 - `PlayerWeaponVisual` cuelga del `Hand_R_Socket` el arma o la herramienta de la ranura seleccionada, en todas las instancias, y la cambia al cambiar de ranura.
 - El golpe usa el clip `Attack` del [[Guardafaro]] (no hay clip propio de talar o picar). Lo dispara `PlayerGatherer.OnSwing` en todas las instancias, a la velocidad de `ToolData.attackSpeed`.
-- Los modelos son **placeholders** hechos por código (`ArtSource/Tools/ToolsVisualBuilder.cs`), con el material y la paleta de las armas: `Assets/_Game/Prefabs/Tools/Hacha_Visual.prefab` (120 triángulos), `Pico_Visual.prefab` (132) y `Red_Visual.prefab` (240). Origen en la empuñadura, +Z hacia la punta y el filo hacia −Y; hijo `Tip` en la zona de golpe. Los sustituirá @personajes con los mismos nombres de prefab.
+- Los modelos `Assets/_Game/Prefabs/Tools/Hacha_Visual.prefab`, `Pico_Visual.prefab` y `Red_Visual.prefab` son **realistas** desde el 2026-11-27: hacha de sílex, pico de hierro forjado y red de pesca con malla de cuerda, modelados en Blender (1.120–1.300 triángulos). Detalle, capturas y cómo se rehacen en [[Combate#Modelos realistas en la mano]]. Los placeholders de `ArtSource/Tools/ToolsVisualBuilder.cs` ya no se usan: no hay que volver a ejecutarlo. Origen en la empuñadura, +Z hacia la punta y el filo hacia −Y; hijo `Tip` en la zona de golpe.
 
 ### Para la HUD, el crafteo y el audio
 

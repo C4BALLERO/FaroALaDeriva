@@ -189,9 +189,10 @@ def _sort_by_material(obj):
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
-def _export(objs, name):
-    U.ensure_dir(U.OUT_MESH)
-    path = os.path.join(U.OUT_MESH, name + ".fbx")
+def _export(objs, name, out_dir=None):
+    out_dir = out_dir or U.OUT_MESH          # herramientas (paso 4): Assets/_Game/Art/Tools/Realista/Meshes
+    U.ensure_dir(out_dir)
+    path = os.path.join(out_dir, name + ".fbx")
     U.select_only(objs)
     bpy.ops.export_scene.fbx(
         filepath=path, use_selection=True, object_types={'MESH'},

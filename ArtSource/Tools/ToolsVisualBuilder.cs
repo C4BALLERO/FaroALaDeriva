@@ -1,6 +1,8 @@
 // Faro a la Deriva - F2-07. Placeholders visuales de las herramientas de nivel madera (sin logica).
 // Hacha, pico y red (GDD, "Recoleccion"), low-poly generados por codigo con la paleta de style.md.
 // Son provisionales: @personajes los sustituira por los modelos definitivos (mismos nombres de prefab).
+// AVISO (2026-11-27): los prefabs ya llevan el modelo realista (ArtSource/Environment/Realista/HerramientasRealistaSetup.cs).
+// Si se vuelve a ejecutar este builder, la malla del hijo Model vuelve al placeholder: ejecutar después HerramientasRealistaSetup.
 // Genera o actualiza en su sitio (conserva GUIDs y fileIDs):
 //   Assets/_Game/Art/Tools/Meshes/{Hacha_Madera,Pico_Madera,Red_Madera}.asset
 //   Assets/_Game/Prefabs/Tools/{Hacha_Visual,Pico_Visual,Red_Visual}.prefab

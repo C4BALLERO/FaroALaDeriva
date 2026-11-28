@@ -83,7 +83,13 @@ Todo lo decide el **host**. El cliente no lo predice.
 
 ## Visual
 
-- Modelo provisional `Assets/_Game/Prefabs/Weapons/Linterna_Visual.prefab` (236 triángulos, paleta de las armas). Cuelga del `Hand_R_Socket` como las demás armas. Su hijo `Tip` marca la lente: de ahí sale la luz.
+- Modelo `Assets/_Game/Prefabs/Weapons/Linterna_Visual.prefab`: **linterna sorda de latón** realista desde el 2026-11-27 (paso 4 de [[Entorno realista con texturas]]; detalle en [[Combate#Modelos realistas en la mano]]). Cuerpo de latón deslustrado con molduras y chimenea arriba (+Y), puño forrado de cuerda y lente de cristal bombeada al frente (+Z), 1.712 triángulos y 3 materiales (`M_Real_HerrLaton`, `M_Real_HerrCuerda`, `M_Real_FaroCristal`). Cuelga del `Hand_R_Socket` como las demás armas. Su hijo `Tip` (0; 0; 0,21) sigue en el mismo sitio, justo delante de la lente: de ahí sale la luz. La lente no emite: el brillo lo ponen el cono y el foco, como antes.
+
+![[herramientas-realistas.png]]
+*Muestrario de las herramientas y armas realistas de día (la linterna, abajo a la izquierda).*
+
+![[linterna-realista-noche.png]]
+*Sin conexión, de noche (2026-11-27): el guardafaros mantiene el clic, la linterna de latón está encendida y el cono sale de la lente hacia una Chispa aturdida. El amarillo es solo la luz.*
 - Cono: malla de `LightBeamVisual.BuildCone` con `Assets/_Game/Art/Weapons/Materials/M_Linterna_Cono.mat` (shader del [[Haz de luz]], núcleo `#FFD34D` a 3,25, borde `#FFB830` a 2,4, opacidad 0,16).
 - Foco: `Light` Spot sin sombras, alcance 8 m, solo activo mientras está encendida.
 - **Presupuesto de luces** ([[style]]: ≤ 8 a la vez): un foco por linterna encendida. Con 4 jugadores: 4 linternas + haz + lámpara + [[Vela]] = 7.
@@ -147,7 +153,7 @@ Con `script eval` (`FaroALaDeriva.Combat.CombatDebug.…`):
 
 ## Pendiente
 
-- **@personajes:** modelo definitivo de la linterna (mismo prefab `Linterna_Visual` y mismo hijo `Tip`), ajustar `holdPosition`/`holdEuler`, y una pose de brazo extendido mientras está encendida (hoy se usa la pose de reposo).
+- **@personajes:** modelo definitivo hecho (realista, 2026-11-27; `holdPosition`/`holdEuler` siguen en cero). Falta una pose de brazo extendido mientras está encendida (hoy se usa la pose de reposo).
 - **@audio:** chasquido al encender y apagar (`OnLitChanged`), zumbido mientras está encendida y sonido de eco aturdido.
 - **@ui:** icono de la linterna y barra de carga (`ChargeFraction`) en la barra rápida.
 - **Apuntar sin moverse:** el cono sigue el frente del cuerpo, igual que el remo. Girar el cuerpo hacia la cámara mientras está encendida tocaría `PlayerMovement` (predicción): queda para pulir el combate.

@@ -17,11 +17,17 @@
 #   farotex texturas del faro (paso 3): sillería, encalado y hierro -> .../Realista/Textures/ (--only=FaroHierro)
 #   faro    faro realista (paso 3): torre, pisos, linterna, obra y timón (LOD0 + LOD1) -> .../Realista/Meshes/Faro_*.fbx
 #           (--only=Faro_Base para uno)
+#   herrtex texturas de las herramientas y armas en mano (paso 4): madera, cuerda, piedra, hierro, latón y red
+#           -> Assets/_Game/Art/Tools/Realista/Textures/ (--only=HerrCuerda para una)
+#   herr    herramientas y armas en mano (paso 4), una malla por FBX (sin LOD1) -> Assets/_Game/Art/Tools/Realista/Meshes/
+#           (--only=Hacha_Real para una)
 # Después, en Unity: ArtSource/Environment/Realista/EntornoRealistaSetup.cs y EntornoRealistaVerify.cs (pasos 1 y 2);
-# FaroRealistaSetup.cs y FaroRealistaVerify.cs (paso 3, el faro).
+# FaroRealistaSetup.cs y FaroRealistaVerify.cs (paso 3, el faro); HerramientasRealistaSetup.cs y
+# HerramientasRealistaVerify.cs (paso 4, herramientas y armas en mano).
 # Módulos: ent_util (rutas, mallas), ent_kit (reducción y horneado), ent_models (montajes), ent_planks (tablones),
 # ent_tex (texturas), ent_leaf (texturas de hoja), ent_trees (árboles: ent_veg, ent_palm, ent_tree),
-# ent_faro_tex (texturas del faro), ent_faro (faro: ent_faro_geo, ent_faro_torre, ent_faro_pisos, ent_faro_piezas).
+# ent_faro_tex (texturas del faro), ent_faro (faro: ent_faro_geo, ent_faro_torre, ent_faro_pisos, ent_faro_piezas),
+# ent_herr_tex (texturas de herramientas), ent_herr (herramientas y armas: ent_herr_geo, ent_herr_piezas, ent_herr_armas).
 
 import os
 import sys
@@ -69,8 +75,15 @@ def main():
         import ent_faro
         for name in (only or list(ent_faro.MODELS)):
             ent_faro.build(name)
+    elif step == "herrtex":
+        import ent_herr_tex
+        ent_herr_tex.build(only)
+    elif step == "herr":
+        import ent_herr
+        for name in (only or list(ent_herr.MODELS)):
+            ent_herr.build(name)
     else:
-        raise SystemExit("--step=kit|models|tex|leaf|trees|farotex|faro")
+        raise SystemExit("--step=kit|models|tex|leaf|trees|farotex|faro|herrtex|herr")
     U.log("paso %s terminado en %.1f s" % (step, time.time() - t0))
 
 
