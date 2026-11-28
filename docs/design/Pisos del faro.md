@@ -185,9 +185,65 @@ Para probar las recetas de metal: `CraftingDebug.SetUnlocked(-1, 2)` (zona 2) e 
 - **Entrada tardía:** partida nueva, el host fija 2 pisos antes de que entre el clon. El clon entra y ve el piso 2 sin recibir el evento de cambio; sube a la galería en 4,7 s.
 - Sin errores en la consola de las dos instancias.
 
+## Faro realista (paso 3)
+
+Paso 3 de [[Entorno realista con texturas]] (2026-11-27): el faro y sus pisos pasan a realista con texturas PBR, modelados en Blender por script. **Solo cambia el visual**: los colliders, puntos, componentes de red, nombres, capas, escalas y GUID de `Faro_Placeholder` son los de esta nota. Las medidas de las tablas de arriba siguen valiendo.
+
+![[faro-realista-dia.png]]
+
+**Cómo está montado.** Cada pieza low-poly sigue en su sitio con su collider, pero con el `MeshRenderer` apagado. Encima va un hijo `Real_*` con la malla realista (LOD0 + hijo `LOD1` + `LODGroup`). Así los pisos se encienden y apagan igual que antes (`LighthouseFloors`):
+
+| Hijo | Dónde | Qué es |
+| --- | --- | --- |
+| `Real_Base` | `Piso1_Base` | Casco de sillería con cordón, cubierta de tablones con brocal de piedra, barandilla de hierro (con el hueco de la rampa), rampa de tablones con listones, torre del piso 1: zócalo de sillería, fuste encalado, puerta con marco de piedra y hojas abiertas hacia dentro, 4 ventanas con contraventanas (caras 0°, 90°, 135° y 225°; ninguna detrás de la escalera ni de la lámpara), franja pintada, ménsulas, losa de piedra, techo de madera por dentro y un bolardo junto al amarre |
+| `Real_Obra` | `Obra_Piso2/Visual` y `Obra_Piso3/Visual` | Sin construir: sillares, tablones, cubeta de mortero y un andamio detrás. Desaparece al construir, como antes |
+| `Real_Piso2` | `Piso2_Taller` | Escalera de peldaños de sillería, galería de tablones con viguetas, barandillas de hierro (borde, hueco y salida), puntales de madera y columna encalada con aspilleras |
+| `Real_Remate` | `Piso2_Taller/Torre_Piso2/Tejado` | Franja y tejado del piso 2: se apagan con el piso 3 (`replaces`) |
+| `Real_Piso3` | `Piso3_Timon` | Escalera, cubierta de tablones con el hueco, barandillas, puntales, columna, franja y tejado |
+| `Real_Linterna` | `Linterna_Haz/Visual` | Sube con la linterna (5,1 / 8,4 / 10,7 m): plataforma con barandilla baja, sala de cristales con montantes, cúpula pintada, ventilador y pararrayos. La lente, el cono y el foco del haz no se tocan |
+| `Real_Pedestal`, `Real_Rueda` | `Timon`, `Timon/Rueda` | Bitácora de madera sobre basa de piedra y rueda de 8 radios con cabillas (gira con `HelmWheelVisual`) |
+
+![[faro-realista-pisos.png]]
+
+- **Escaleras:** peldaños de unos 20 cm. La huella de cada peldaño está a la altura de la rampa del collider en su centro: el pie queda como mucho 10 cm por encima o por debajo. Subir con `FloorsDebug.Climb` y `NavigationDebug.Climb3` funciona igual (5,16 m en 4,8 s; 8,45 m en 3,1 s).
+- **Lectura:** el amarillo sigue siendo solo de la luz. Ninguna textura de color del faro entra en la banda reservada (`FaroRealistaVerify` y `EntornoRealistaVerify` lo comprueban, también la pintura teñida). El encalado es blanco roto, no blanco puro. El cristal de la linterna no refleja el cielo: de noche, con el faro apagado, no brilla.
+- **Presupuesto** ([[style]] §2.1): piso 1 2.764 / 702 tris, piso 2 1.684 / 655 + remate 239 / 79, piso 3 1.905 / 806, linterna 1.490 / 708, timón 868 / 326, obra 220 / 96. Texturas nuevas de 1024 (unos 7 MB en disco; las mallas, 0,6 MB): `T_FaroSilleria_*`, `T_FaroEncalado_*` y `T_FaroHierro_*`.
+- **Sin cambiar:** la lámpara de aceite, la mesa de trabajo, la mesa del Taller, el cofre y el bote siguen siendo los placeholders de sus builders.
+
+![[faro-realista-detalle.png]]
+
+### En partida: día, obra, noche, ecos y timón
+
+![[faro-realista-juego-dia.png]]
+
+![[faro-realista-obra-piso3.png]]
+
+![[faro-realista-noche.png]]
+
+![[faro-realista-noche-apagado.png]]
+
+![[faro-realista-trepador.png]]
+
+![[faro-realista-chispas.png]]
+
+![[faro-realista-timon.png]]
+
+### Regenerarlo
+
+1. Blender (desde la raíz del repositorio): `blender.exe --background --factory-startup --python ArtSource/Blender/Entorno/build_entorno.py -- --step=farotex` (texturas) y `--step=faro` (mallas; `--only=Faro_Base` para una). Módulos: `ent_faro_tex`, `ent_faro` (medidas y materiales), `ent_faro_geo`, `ent_faro_torre`, `ent_faro_pisos`, `ent_faro_piezas`.
+2. Unity: `ArtSource/Environment/Realista/FaroRealistaSetup.cs` (importa, crea los materiales y pone los `Real_*` en `Mar.unity`) y después `FaroRealistaVerify.cs` (`Verify` y `Capture`).
+3. **Si se vuelve a ejecutar `LighthouseBuilder`, `FloorsBuilder` o `BeamBuilder`** (rehacen piezas con los renderers encendidos), hay que volver a ejecutar `FaroRealistaSetup` al final de la cadena de builders.
+4. El exportador FBX de `ent_models` deja la malla girada 180° en Y respecto a `W()`: `ent_faro.build` lo compensa. Las rocas y los árboles no lo notaban.
+
+### Pruebas (2026-11-27, sin red)
+
+- `Verify`: 38 colliders de caja y 18 de malla, iguales que antes y ninguno en un `Real_*`; 16 puntos en su sitio; 102 renderers low-poly apagados; materiales estables al validarlos con URP; sin amarillo.
+- Partida sin conexión (`StartOfflineTest`): día y noche con el faro encendido y apagado; pisos 2 y 3 construidos con `FloorsDebug` (`GiveCost`, `GoToSite`, `BuildAsPlayer`) y subidos; timón tomado con E y faro navegando hasta la Isla de los Cocos (el bote, atado, lo sigue); haz girando desde 10,7 m; un Trepador trepa el casco a 1,8 m y golpea la estructura; tres Chispas en la cubierta (1,20 m). Sin errores ni avisos en la consola.
+- **No probado:** en red (MPPM, host + clon) ni con 3–4 jugadores. Como solo cambian mallas y materiales (sin red), no debería haber diferencias.
+
 ## Pendientes
 
-- **@personajes:** modelos de la galería, escalera y columna (hoy cubos y prismas), visuales de las herramientas de metal (reutilizan los de madera) y de la espada de faro (placeholder de cubos).
+- **@personajes:** visuales de las herramientas de metal (reutilizan los de madera) y de la espada de faro (placeholder de cubos). La galería, la escalera y la columna ya son realistas (ver "Faro realista").
 - **@ui:** iconos de los items nuevos. El panel de crafteo ya muestra las recetas bloqueadas ("Bloqueada: piso 2, zona 2").
 - **@mundo (F4-05):** la fuente de Metal (naufragios, ruinas) en las islas de la Zona 2 y nodos con `MinToolTier` 2.
 - **@audio:** sonido de obra al construir (`OnFloorsChanged`).

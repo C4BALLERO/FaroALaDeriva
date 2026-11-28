@@ -2,7 +2,8 @@
 //   Verify: GUID y fileID de los prefabs de nodo e islas sin cambiar; componentes (ResourceNodeView, LODGroup,
 //           FloatingDebrisMotion, colliders) y PuntoGolpe iguales; mallas del FBX con LOD0/LOD1 dentro del
 //           presupuesto (style.md 2.1) y tamaño parecido al de la malla low-poly sustituida; materiales URP Lit con sus
-//           texturas (1024, mipmaps, BC7/BC5); sin amarillo de la banda reservada del faro en las texturas de color;
+//           texturas (1024, mipmaps, BC7/BC5); sin amarillo de la banda reservada del faro en las texturas de color
+//           (todas las de Realista/Textures, también las T_Faro* del paso 3; la pintura teñida la mira FaroRealistaVerify);
 //           rocas y palmeras de las islas fijas sustituidas. Paso 2: árboles con sus cápsulas intactas (fileID, radio,
 //           altura, centro, escala del agotado), hojas con recorte alfa, doble cara y cobertura del alfa en los mipmaps.
 //   Capture: muestrario de los nodos (lleno y agotado) en Mar.unity, de día y de noche (perfiles LP_Dia / LP_Noche con

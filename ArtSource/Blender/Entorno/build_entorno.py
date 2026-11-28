@@ -14,9 +14,14 @@
 #   leaf    texturas de hoja generadas por script (atlas de palmera y de árbol: color con alfa, normal, máscara)
 #   trees   palmeras, árbol tropical y tocones procedurales (LOD0 + LOD1) -> .../Realista/Meshes/
 #           (--only=Palmera para uno)
-# Después, en Unity: ArtSource/Environment/Realista/EntornoRealistaSetup.cs y EntornoRealistaVerify.cs.
+#   farotex texturas del faro (paso 3): sillería, encalado y hierro -> .../Realista/Textures/ (--only=FaroHierro)
+#   faro    faro realista (paso 3): torre, pisos, linterna, obra y timón (LOD0 + LOD1) -> .../Realista/Meshes/Faro_*.fbx
+#           (--only=Faro_Base para uno)
+# Después, en Unity: ArtSource/Environment/Realista/EntornoRealistaSetup.cs y EntornoRealistaVerify.cs (pasos 1 y 2);
+# FaroRealistaSetup.cs y FaroRealistaVerify.cs (paso 3, el faro).
 # Módulos: ent_util (rutas, mallas), ent_kit (reducción y horneado), ent_models (montajes), ent_planks (tablones),
-# ent_tex (texturas), ent_leaf (texturas de hoja), ent_trees (árboles: ent_veg, ent_palm, ent_tree).
+# ent_tex (texturas), ent_leaf (texturas de hoja), ent_trees (árboles: ent_veg, ent_palm, ent_tree),
+# ent_faro_tex (texturas del faro), ent_faro (faro: ent_faro_geo, ent_faro_torre, ent_faro_pisos, ent_faro_piezas).
 
 import os
 import sys
@@ -57,8 +62,15 @@ def main():
         import ent_trees
         for name in (only or list(ent_trees.MODELS)):
             ent_trees.build(name)
+    elif step == "farotex":
+        import ent_faro_tex
+        ent_faro_tex.build(only)
+    elif step == "faro":
+        import ent_faro
+        for name in (only or list(ent_faro.MODELS)):
+            ent_faro.build(name)
     else:
-        raise SystemExit("--step=kit|models|tex|leaf|trees")
+        raise SystemExit("--step=kit|models|tex|leaf|trees|farotex|faro")
     U.log("paso %s terminado en %.1f s" % (step, time.time() - t0))
 
 
