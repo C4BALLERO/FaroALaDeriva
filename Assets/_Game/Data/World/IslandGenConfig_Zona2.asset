@@ -46,7 +46,13 @@ MonoBehaviour:
   chestChance: 0.5
   chestAlwaysRadius: 6
   enemySpawnsPerIsland: {x: 2, y: 4}
-  fixedIslands: []
+  fixedIslands:
+  - prefab: {fileID: 8327930802280160190, guid: 57610185bcf41954eb882fe32cc63901, type: 3}
+    position: {x: 7.9878216, y: -45.301155}
+    yaw: 170
+  - prefab: {fileID: 678164113442627856, guid: 4175091144cdbc141957ef9c74bde39c, type: 3}
+    position: {x: 46.36444, y: 12.423315}
+    yaw: 75
   sand: {fileID: 2100000, guid: a3b75f25859c6154ab8b74a88085eaf1, type: 2}
   vegetation: {fileID: 2100000, guid: b8e7ddd1959db6b449bdfb9a789bae06, type: 2}
   rock: {fileID: 2100000, guid: 11d7fd9ec1a265544a10420e0166d36c, type: 2}

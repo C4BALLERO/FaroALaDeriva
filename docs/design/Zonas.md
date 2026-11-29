@@ -37,7 +37,7 @@ Por qué así y no anclar en un borde lejano: las islas de la Zona 1 rodean al f
 | --- | --- | --- |
 | Asset | `Zona1_AguasTranquilas` | `Zona2_ArchipielagoHundido` |
 | Noches | 1–5 | 6–10 |
-| Islas | `IslandGenConfig` (tropical + 2 fijas) | `IslandGenConfig_Zona2` (ruinas y cementerio de barcos, sin fijas: F4-05) |
+| Islas | `IslandGenConfig` (tropical + 2 fijas) | `IslandGenConfig_Zona2` (ruinas y cementerio de barcos + 2 fijas: [[Islas fijas de la Zona 2]]) |
 | Recursos | `ResourceNodeLayout` | `ResourceNodeLayout_Zona2` (vetas de metal) |
 | Luz por fase | `DayNightLighting` | `DayNightLighting_Zona2` (`LP_Z2_*`) |
 | Oleadas | `WaveSchedule` | `WaveSchedule_Zona2` (`Oleada_Z2_N6..N10`) |
@@ -135,7 +135,7 @@ Scripts del editor (fuera de `Assets/`): `ArtSource/Environment/Zones/ZonesBuild
 
 ## Pendiente
 
-- **F4-05 (@mundo):** las 2 islas fijas de la Zona 2 (ruinas y mina del Tío) van en `IslandGenConfig_Zona2.fixedIslands`, como en la Zona 1. Ahí, plantas de fibra (las procedurales de la Zona 2 no tienen) y cofres.
+- ~~**F4-05 (@mundo):** las 2 islas fijas de la Zona 2~~ Hecho: Ruinas de la ciudad hundida y Mina del Tío, con fibra, cofres y el altar del Tío preparado. Ver [[Islas fijas de la Zona 2]].
 - **F4-07 / F4-08 (@ia):** poner los prefabs del Bebedor de Luz y del Ahogado en los grupos vacíos de `Oleada_Z2_N6..N10` (tandas "hueco F4-07" y "hueco F4-08").
 - **F4-11 (@ia):** prefab del Capitán de Niebla en `Oleada_Z2_N10.boss` y su `BossData` en `Zona2_ArchipielagoHundido.gateBoss` (abrirá la Zona 3 cuando exista su `ZoneProfile`).
 - **Zona 3:** un `ZoneProfile` más en el catálogo; el cruce ya funciona igual.

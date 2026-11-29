@@ -21,13 +21,18 @@
 #           -> Assets/_Game/Art/Tools/Realista/Textures/ (--only=HerrCuerda para una)
 #   herr    herramientas y armas en mano (paso 4), una malla por FBX (sin LOD1) -> Assets/_Game/Art/Tools/Realista/Meshes/
 #           (--only=Hacha_Real para una)
+#   z2tex   texturas de las islas fijas de la Zona 2 (F4-05): caliza, roca de la mina y aguayo -> .../Realista/Textures/
+#   z2      piezas de las islas fijas de la Zona 2 (F4-05): ruinas y mina del Tío (LOD0 + LOD1)
+#           -> .../Realista/Meshes/Z2_*.fbx (--only=Z2_Arco para una)
 # Después, en Unity: ArtSource/Environment/Realista/EntornoRealistaSetup.cs y EntornoRealistaVerify.cs (pasos 1 y 2);
 # FaroRealistaSetup.cs y FaroRealistaVerify.cs (paso 3, el faro); HerramientasRealistaSetup.cs y
-# HerramientasRealistaVerify.cs (paso 4, herramientas y armas en mano).
+# HerramientasRealistaVerify.cs (paso 4, herramientas y armas en mano); pasos z2tex y z2:
+# ArtSource/Environment/Islands/FixedIslandsZona2Builder.cs y FixedIslandsZona2Verify.cs.
 # Módulos: ent_util (rutas, mallas), ent_kit (reducción y horneado), ent_models (montajes), ent_planks (tablones),
 # ent_tex (texturas), ent_leaf (texturas de hoja), ent_trees (árboles: ent_veg, ent_palm, ent_tree),
 # ent_faro_tex (texturas del faro), ent_faro (faro: ent_faro_geo, ent_faro_torre, ent_faro_pisos, ent_faro_piezas),
-# ent_herr_tex (texturas de herramientas), ent_herr (herramientas y armas: ent_herr_geo, ent_herr_piezas, ent_herr_armas).
+# ent_herr_tex (texturas de herramientas), ent_herr (herramientas y armas: ent_herr_geo, ent_herr_piezas, ent_herr_armas),
+# ent_z2_tex (texturas de la Zona 2), ent_z2 (islas fijas de la Zona 2: ent_z2_geo, ent_z2_ruinas, ent_z2_mina).
 
 import os
 import sys
@@ -82,8 +87,15 @@ def main():
         import ent_herr
         for name in (only or list(ent_herr.MODELS)):
             ent_herr.build(name)
+    elif step == "z2tex":
+        import ent_z2_tex
+        ent_z2_tex.build(only)
+    elif step == "z2":
+        import ent_z2
+        for name in (only or list(ent_z2.MODELS)):
+            ent_z2.build(name)
     else:
-        raise SystemExit("--step=kit|models|tex|leaf|trees|farotex|faro|herrtex|herr")
+        raise SystemExit("--step=kit|models|tex|leaf|trees|farotex|faro|herrtex|herr|z2tex|z2")
     U.log("paso %s terminado en %.1f s" % (step, time.time() - t0))
 
 

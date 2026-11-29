@@ -4,8 +4,8 @@
 //      Assets/_Game/Art/Environment/Islands/Zona2/ (copias de M_Isla_Arena con otro color).
 //   2. Metal: Nodo_Metal.asset (ResourceNodeData, pico de nivel 1) y la variante de prefab
 //      Assets/_Game/Prefabs/World/ResourceNodes/Nodo_Metal_Veta.prefab (variante de Nodo_Roca_Veta con M_Real_VetaMetal).
-//   3. Generador y nodos de la Zona 2: IslandGenConfig_Zona2.asset (biomas Ruinas y Cementerio de barcos, sin islas
-//      fijas: F4-05) y ResourceNodeLayout_Zona2.asset (vetas de metal).
+//   3. Generador y nodos de la Zona 2: IslandGenConfig_Zona2.asset (biomas Ruinas y Cementerio de barcos; las islas
+//      fijas las pone FixedIslandsZona2Builder, F4-05) y ResourceNodeLayout_Zona2.asset (vetas de metal).
 //   4. Luz por fase de la Zona 2: LP_Z2_*.asset y DayNightLighting_Zona2.asset (tinte verdoso, niebla de noche #30484F).
 //   5. Oleadas de la Zona 2: Oleada_Z2_N6..N10.asset y WaveSchedule_Zona2.asset (Chispas y Trepadores; huecos sin prefab
 //      para el Bebedor de Luz F4-07, el Ahogado F4-08 y el Capitán de Niebla F4-11).
@@ -188,7 +188,8 @@ public static class ZonesBuilder
             config = Load<IslandGenConfig>(path);
             s_log.AppendLine("creado " + path + " (copia de la Zona 1)");
         }
-        config.fixedIslands = new FixedIslandSlot[0]; // F4-05: ruinas y mina del Tío
+        // F4-05: las islas fijas (ruinas y mina del Tío) las pone FixedIslandsZona2Builder; aquí no se tocan
+        if (config.fixedIslands == null) config.fixedIslands = new FixedIslandSlot[0];
         config.biomes = new[]
         {
             new IslandBiomeWeight { biome = IslandBiome.SunkenRuins, weight = 1f },
