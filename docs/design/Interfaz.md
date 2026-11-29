@@ -66,6 +66,7 @@ Crea los assets de texto y config si faltan (si existen, los conserva), el `Pane
 | Tab o I (mando: Select) | Abre o cierra la ventana de inventario + crafteo. Con cualquier ventana abierta, la cierra. Acción nueva `Player/Inventory` en `InputSystem_Actions` |
 | E | Junto a la mesa: abre la misma ventana con el crafteo activo. Junto al cofre: abre la ventana del cofre. Otra vez E: cierra |
 | Escape (acción `UI/Cancel`) | Cierra la ventana abierta (y la mesa o el cofre) |
+| M (acción `Player/Map`) | Abre o cierra la carta de navegación (F4-03, ver [[Mapa del Timón]]). Al tomar el timón se abre sola |
 | 1–6 y rueda | Eligen ranura de la barra rápida (input de red, como antes) |
 | Ratón (ventanas) | Arrastrar, clic, clic derecho y pasar por encima (ficha del item) |
 

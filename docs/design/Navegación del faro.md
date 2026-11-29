@@ -159,7 +159,7 @@ Escenario MPPM `DosJugadores` arrancado **dos veces** (con `stop_scenario` y una
 
 ## Pendientes
 
-- **F4-03 (@ui):** mapa de navegación con los datos y eventos de arriba. Hoy la selección es el aviso [E] y el marcador. Faltan avisos en la HUD para `OnLocalNotice` (`Blocked`, `NotDaytime`, `HelmBusy`) y para todos al zarpar y anclar (`OnCourseChanged`).
+- **F4-03 (@ui):** hecho, ver [[Mapa del Timón]]: carta de navegación del timón, avisos de `OnLocalNotice` (`Blocked`, `NotDaytime`, `HelmBusy`...) y de `OnCourseChanged` para todos, y tira de viaje. Añade `LighthouseNavigation.HostSelectIndex` y `PlayerHelmsman.RequestSelect/RequestSetCourse/RequestHalt` (RPC al host).
 - **F4-04 (@mundo):** paso de zona. Gancho: `HostSetCourseToPoint(punto, NavDestinationKind.ZoneEdge)` navega a un punto del mar con las mismas reglas (de día, camino libre, frena al llegar) y lanza `OnHostArrived(-1, ZoneEdge)`. Ahí F4-04 cambia de zona y genera las islas nuevas (por ejemplo, otra semilla alrededor del faro). `NavDestination.Zone` es 0 en las procedurales.
 - **@audio:** cadena del ancla, crujidos al navegar y giro de la rueda (`OnCourseChanged`, `SpeedNow`).
 - **@personajes:** modelo del timón, de la escalera y de la cubierta del piso 3 (hoy cubos y prismas).

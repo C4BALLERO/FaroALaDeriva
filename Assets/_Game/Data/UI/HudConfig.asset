@@ -23,3 +23,4 @@ MonoBehaviour:
   pendingTimeout: 1.2
   resultSeconds: 4
   velaTutorial: {fileID: 11400000, guid: a0270be2475629749acd25cbf1c89c0f, type: 2}
+  navigationMap: {fileID: 11400000, guid: e76ec8118d3565843b2cd8c467802b64, type: 2}

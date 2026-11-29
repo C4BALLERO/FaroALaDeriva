@@ -127,6 +127,78 @@ namespace FaroALaDeriva.Lighthouse
             _previousY = y;
         }
 
+        // ---------- Peticiones del mapa del timón (F4-03) ----------
+        // Las llama la UI local del dueño. Van al host por RPC (o directas si el dueño es el host); el host comprueba
+        // que sigue llevando el timón y aplica la orden como las teclas (el aviso vuelve por OnLocalNotice).
+
+        public bool RequestSelect(int index) => SendHelmCommand(HelmCommand.Select, index);
+        public bool RequestSetCourse(int index) => SendHelmCommand(HelmCommand.SetCourse, index);
+        public bool RequestHalt() => SendHelmCommand(HelmCommand.Halt, LighthouseNavigation.NoDestination);
+
+        private enum HelmCommand : byte
+        {
+            Select = 0,
+            SetCourse = 1,
+            Halt = 2
+        }
+
+        private bool SendHelmCommand(HelmCommand command, int index)
+        {
+            if (!IsReady || !HasInputAuthority || !AtHelm)
+            {
+                return false;
+            }
+            var value = (short)Mathf.Clamp(index, short.MinValue, short.MaxValue);
+            if (HasStateAuthority)
+            {
+                ApplyHelmCommand(command, value);
+            }
+            else
+            {
+                RPC_HelmCommand((byte)command, value);
+            }
+            return true;
+        }
+
+        [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+        private void RPC_HelmCommand(byte command, short index, RpcInfo info = default)
+        {
+            if (!info.IsInvokeLocal && info.Source != Object.InputAuthority)
+            {
+                return;
+            }
+            ApplyHelmCommand((HelmCommand)command, index);
+        }
+
+        private void ApplyHelmCommand(HelmCommand command, int index)
+        {
+            var navigation = LighthouseNavigation.Instance;
+            if (!HasStateAuthority || navigation == null || !navigation.IsReady)
+            {
+                return;
+            }
+            var who = Object.InputAuthority;
+            if (!AtHelm || navigation.Helmsman != who)
+            {
+                return; // ya no lleva el timón: se ignora en silencio
+            }
+            switch (command)
+            {
+                case HelmCommand.Select:
+                    navigation.HostSelectIndex(index);
+                    break;
+                case HelmCommand.SetCourse:
+                    if (navigation.HostSelectIndex(index))
+                    {
+                        navigation.HostSetCourse(index, who);
+                    }
+                    break;
+                case HelmCommand.Halt:
+                    navigation.HostHalt(who);
+                    break;
+            }
+        }
+
         // Host (lo llaman LighthouseNavigation y el timón).
         internal void HostSetAtHelm(bool atHelm)
         {

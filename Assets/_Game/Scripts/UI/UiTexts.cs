@@ -248,6 +248,76 @@ namespace FaroALaDeriva.UI
         public string velaFreeDay = "Aprovecha el día: junta materiales antes de que anochezca.";
         public string velaFinished = "Ya sabes lo básico. Estaré en la lámpara. ¡Buena guardia!";
 
+        [Header("Mapa del timón (F4-03)")]
+        public string mapTitle = "Carta de navegación";
+        [Tooltip("{0} = número de zona.")]
+        public string mapZoneFormat = "Zona {0}";
+        public string mapNextZoneLocked = "Siguiente zona: aún sin carta";
+        public string mapLighthouseLabel = "Faro";
+        public string mapNorth = "N";
+        [Tooltip("{0} = metros.")]
+        public string mapScaleFormat = "{0} m";
+        public string mapSelectedLabel = "Isla elegida";
+        public string mapNoSelection = "Elige una isla en la carta";
+        public string mapFixedIsland = "Isla de la zona";
+        public string mapProceduralIsland = "Isla a la deriva";
+        [Tooltip("{0} = metros, {1} = segundos.")]
+        public string mapTripFormat = "{0:0} m · ~{1:0} s de viaje";
+        public string mapIslandsLabel = "Islas a la vista";
+        [Tooltip("{0} = metros.")]
+        public string mapRowDistanceFormat = "{0:0} m";
+        public string mapRowCourseTag = "rumbo";
+        public string mapRowHereTag = "aquí";
+        public string mapSailButton = "Zarpar (W)";
+        public string mapChangeCourseButton = "Cambiar rumbo (W)";
+        public string mapHaltButton = "Echar el ancla (S)";
+        [Tooltip("Estado del rumbo. {0} = isla.")]
+        public string mapStatusSailingFormat = "Rumbo a {0}";
+        public string mapStatusHalting = "Echando el ancla…";
+        [Tooltip("{0} = isla nueva.")]
+        public string mapStatusQueuedFormat = "Frenando para virar hacia {0}";
+        [Tooltip("{0} = isla.")]
+        public string mapStatusArrivedFormat = "Anclado junto a {0}";
+        public string mapStatusHalted = "Ancla echada en mar abierto";
+        public string mapStatusIdle = "Anclado";
+        [Tooltip("{0} = porcentaje, {1} = segundos que faltan.")]
+        public string mapProgressFormat = "{0:0} % · faltan ~{1:0} s";
+        [Tooltip("{0} = timonel.")]
+        public string mapHelmsmanFormat = "Al timón: {0}";
+        public string mapNoHelmsman = "Nadie lleva el timón";
+        public string mapNightWarning = "De noche no se navega: el faro espera al amanecer";
+        public string mapReadOnly = "Solo quien lleva el timón elige el rumbo (piso 3, E en la rueda)";
+        public string mapNoHelm = "Construye el piso 3 (Timón) para navegar";
+        public string mapNotReady = "La carta aún se está dibujando…";
+        public string mapHint = "Clic en una isla: elegir · Doble clic: zarpar · A/D: otra isla · W o Espacio: zarpar · S: ancla · M o Esc: cerrar · E: soltar el timón";
+        public string mapHintReadOnly = "M o Esc: cerrar";
+
+        [Header("Avisos: navegación (F4-03)")]
+        [Tooltip("Resultado de una orden del timonel. {0} = isla.")]
+        public string navCourseSetFormat = "Rumbo fijado: {0}";
+        [Tooltip("{0} = isla.")]
+        public string navQueuedFormat = "El faro frena y después vira hacia {0}";
+        public string navHalted = "Ancla echada";
+        [Tooltip("{0} = isla.")]
+        public string navAlreadyThereFormat = "Ya estás junto a {0}";
+        [Tooltip("{0} = isla.")]
+        public string navBlockedFormat = "No hay paso libre hasta {0}: hay islas en medio";
+        public string navNotDaytime = "De noche no se navega: espera al amanecer";
+        public string navNotReady = "El timón no responde";
+        public string navHelmBusy = "Otro guardafaro lleva el timón";
+        public string navNotAtHelm = "No llevas el timón";
+        public string navNotMoving = "El faro ya está parado";
+        [Tooltip("Para todos. {0} = isla.")]
+        public string navDepartFormat = "El faro zarpa hacia {0}";
+        [Tooltip("{0} = isla.")]
+        public string navArriveFormat = "El faro ancla junto a {0}";
+        public string navHaltAll = "El faro echa el ancla";
+        public string navDuskHalt = "Cae la tarde: el faro echa el ancla";
+        [Tooltip("Tira de viaje (arriba al centro). {0} = isla, {1} = segundos.")]
+        public string voyageStripFormat = "Rumbo a {0} · ~{1:0} s";
+        public string voyageStripHalting = "El faro echa el ancla…";
+        public string voyageStripMapKey = "M";
+
         // string.Format que no rompe la UI si alguien escribe mal un formato en el Inspector.
         public static string Format(string format, params object[] args)
         {

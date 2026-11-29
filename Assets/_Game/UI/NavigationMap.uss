@@ -1,0 +1,367 @@
+/* Mapa del timón y tira de viaje (F4-03). Misma paleta que Hud.uss (style.md 1.8): madera y latón; el amarillo de la
+   luz (#FFD34D) solo para el faro. Referencia 1920x1080. Los colores de la cuadrícula, los anillos y el rumbo se pintan
+   por código (NavigationMapConfig). */
+
+.hud-root {
+    --sea-deep: #14211F;
+    --sea-shallow: #1D302D;
+    --land-fixed: #6E7F45;
+    --land-procedural: #8A7A52;
+    --sand: #C2A878;
+    --lamp: #FFD34D;
+    --warn: #E5B272;
+}
+
+/* ---------- Tira de viaje (arriba al centro, para todos) ---------- */
+
+.top-center {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 72px; /* debajo de las lecturas provisionales del reloj y el faro (OnGUI); F6-01 lo recoloca */
+    align-items: center;
+}
+
+.voyage-strip {
+    min-width: 420px;
+    padding: 8px 14px 10px 14px;
+}
+
+.voyage-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.voyage-text {
+    font-size: 20px;
+    -unity-font-style: bold;
+    padding: 0;
+    margin-right: 14px;
+}
+
+.voyage-key {
+    margin-right: 0;
+}
+
+.voyage-bar {
+    flex-grow: 0;
+    height: 12px;
+}
+
+.voyage-fill {
+    background-color: var(--brass-bright);
+}
+
+.voyage-strip--halting .voyage-fill {
+    background-color: var(--warn);
+}
+
+/* ---------- Ventana del mapa ---------- */
+
+.map-window {
+    max-width: 1340px;
+}
+
+.map-zone {
+    font-size: 19px;
+    -unity-font-style: bold;
+    color: var(--brass-bright);
+}
+
+.map-body {
+    align-items: flex-start;
+}
+
+.map-chart-frame {
+    width: 712px;
+    height: 712px;
+    padding: 6px;
+    background-color: var(--wood-well);
+    border-width: 3px;
+    border-color: var(--wood-mid);
+    border-radius: 6px;
+}
+
+.map-chart {
+    flex-grow: 1;
+    background-color: var(--sea-deep);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+/* Islas, faro y etiquetas: elementos colocados por código (posición absoluta en px de la carta). */
+
+.map-island {
+    position: absolute;
+    border-width: 2px;
+    border-color: var(--sand);
+    background-color: var(--land-procedural);
+    transition-duration: 0.12s;
+}
+
+.map-island--fixed {
+    background-color: var(--land-fixed);
+    border-color: var(--brass-bright);
+}
+
+.map-island--interactive:hover {
+    border-color: var(--text-main);
+    border-width: 3px;
+}
+
+.map-island--selected {
+    border-color: var(--text-main);
+    border-width: 4px;
+}
+
+.map-island--course {
+    border-color: var(--brass-bright);
+    border-width: 5px;
+}
+
+.map-island--far {
+    opacity: 0.45;
+}
+
+.map-island-name {
+    position: absolute;
+    font-size: 16px;
+    -unity-font-style: bold;
+    -unity-text-align: upper-center;
+    white-space: nowrap;
+    padding: 1px 6px;
+    color: var(--text-main);
+    background-color: rgba(20, 14, 9, 0.62);
+    border-radius: 3px;
+}
+
+.map-island-name--selected {
+    background-color: rgba(62, 42, 28, 0.95);
+    border-width: 1px;
+    border-color: var(--text-main);
+}
+
+.map-lighthouse {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-radius: 13px;
+    background-color: var(--text-main);
+    border-width: 3px;
+    border-color: var(--lamp);
+}
+
+.map-lighthouse-label {
+    position: absolute;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: var(--lamp);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgba(10, 6, 3, 0.95);
+    padding: 0;
+}
+
+.map-compass {
+    position: absolute;
+    right: 14px;
+    top: 10px;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    border-width: 2px;
+    border-color: var(--brass);
+    background-color: rgba(42, 29, 19, 0.85);
+    font-size: 20px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: var(--brass-bright);
+    padding: 0;
+}
+
+.map-scale {
+    position: absolute;
+    left: 14px;
+    bottom: 10px;
+    font-size: 15px;
+    color: var(--text-soft);
+    padding: 2px 8px;
+    background-color: rgba(42, 29, 19, 0.85);
+    border-radius: 3px;
+}
+
+/* ---------- Columna lateral ---------- */
+
+.map-side {
+    width: 520px;
+    height: 712px;
+    margin-left: 22px;
+    padding-left: 22px;
+    border-left-width: 2px;
+    border-color: var(--wood-mid);
+}
+
+.map-status {
+    font-size: 26px;
+    -unity-font-style: bold;
+    white-space: normal;
+    margin-bottom: 6px;
+}
+
+.map-progress {
+    flex-grow: 0;
+    height: 18px;
+    margin: 2px 0 4px 0;
+}
+
+.map-progress-fill {
+    background-color: var(--brass-bright);
+}
+
+.map-progress-text {
+    font-size: 18px;
+    color: var(--text-soft);
+    margin-bottom: 4px;
+}
+
+.map-helmsman {
+    font-size: 17px;
+    color: var(--text-soft);
+    margin-bottom: 10px;
+}
+
+.map-card {
+    padding: 10px 12px;
+    background-color: var(--wood-well);
+    border-width: 2px;
+    border-color: var(--wood-mid);
+    border-radius: 4px;
+    margin-bottom: 12px;
+}
+
+.map-selected-name {
+    font-size: 26px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.map-selected-kind {
+    font-size: 17px;
+    color: var(--brass-bright);
+}
+
+.map-selected-trip {
+    font-size: 19px;
+    margin-top: 4px;
+}
+
+.map-actions {
+    flex-direction: row;
+    margin-bottom: 8px;
+}
+
+.map-action {
+    flex-grow: 1;
+    height: 52px;
+    font-size: 21px;
+    margin-right: 10px;
+}
+
+.map-action:last-child {
+    margin-right: 0;
+}
+
+.map-action--primary {
+    background-color: #9A6A3F;
+    border-color: var(--brass-bright);
+    border-width: 3px;
+}
+
+.map-warning {
+    min-height: 26px;
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: var(--warn);
+    white-space: normal;
+}
+
+.map-result {
+    margin-top: 2px;
+}
+
+.map-island-list {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 120px;
+}
+
+.map-row {
+    flex-direction: row;
+    align-items: center;
+    height: 44px;
+    padding: 0 10px;
+    margin-bottom: 4px;
+    background-color: rgba(42, 29, 19, 0.75);
+    border-width: 2px;
+    border-color: var(--wood-mid);
+    border-radius: 4px;
+}
+
+.map-row--interactive:hover {
+    border-color: var(--brass);
+}
+
+.map-row--selected {
+    border-color: var(--text-main);
+    background-color: #4A3424;
+}
+
+.map-row-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    margin-right: 10px;
+    border-width: 2px;
+    border-color: var(--sand);
+    background-color: var(--land-procedural);
+}
+
+.map-row-dot--fixed {
+    background-color: var(--land-fixed);
+    border-color: var(--brass-bright);
+}
+
+.map-row-name {
+    flex-grow: 1;
+    font-size: 19px;
+    -unity-font-style: bold;
+}
+
+.map-row-tag {
+    font-size: 15px;
+    color: var(--wood-dark);
+    background-color: var(--brass-bright);
+    border-radius: 3px;
+    padding: 1px 6px;
+    margin-right: 10px;
+    -unity-font-style: bold;
+}
+
+.map-row-distance {
+    font-size: 18px;
+    color: var(--text-soft);
+    min-width: 60px;
+    -unity-text-align: middle-right;
+}
+
+.map-next-zone {
+    margin-top: 6px;
+    font-size: 16px;
+    color: var(--text-soft);
+    -unity-font-style: italic;
+}
+
+.map-hint {
+    max-width: none;
+}

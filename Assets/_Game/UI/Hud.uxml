@@ -1,8 +1,21 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Style src="Hud.uss" />
+    <ui:Style src="NavigationMap.uss" />
     <ui:VisualElement name="hudRoot" class="hud-root" picking-mode="Ignore">
 
         <ui:Label name="respawnLabel" class="respawn hud-hidden" picking-mode="Ignore" />
+
+        <ui:VisualElement name="topCenter" class="top-center" picking-mode="Ignore">
+            <ui:VisualElement name="voyageStrip" class="panel voyage-strip hud-hidden" picking-mode="Ignore">
+                <ui:VisualElement class="voyage-row" picking-mode="Ignore">
+                    <ui:Label name="voyageText" class="voyage-text" picking-mode="Ignore" />
+                    <ui:Label name="voyageKey" class="keycap keycap--small voyage-key" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="voyageBar" class="bar voyage-bar" picking-mode="Ignore">
+                    <ui:VisualElement name="voyageFill" class="bar-fill voyage-fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
 
         <ui:VisualElement name="prompt" class="prompt hud-hidden" picking-mode="Ignore">
             <ui:VisualElement class="panel prompt-box" picking-mode="Ignore">
@@ -99,6 +112,43 @@
                     <ui:Label name="chestHint" class="hint" />
                 </ui:VisualElement>
                 <ui:Label name="chestResult" class="result-line" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="mapWindow" class="panel window map-window hud-hidden">
+                <ui:VisualElement class="window-header">
+                    <ui:Label name="mapTitle" class="window-title" />
+                    <ui:Label name="mapZone" class="window-subtitle map-zone" />
+                    <ui:Button name="mapClose" class="wood-button close-button" />
+                </ui:VisualElement>
+                <ui:VisualElement class="window-body map-body">
+                    <ui:VisualElement name="mapChartFrame" class="map-chart-frame">
+                        <ui:VisualElement name="mapChart" class="map-chart" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="mapSide" class="map-side">
+                        <ui:Label name="mapStatus" class="map-status" />
+                        <ui:VisualElement name="mapProgress" class="bar map-progress">
+                            <ui:VisualElement name="mapProgressFill" class="bar-fill map-progress-fill" />
+                        </ui:VisualElement>
+                        <ui:Label name="mapProgressText" class="map-progress-text" />
+                        <ui:Label name="mapHelmsman" class="map-helmsman" />
+                        <ui:VisualElement name="mapCard" class="map-card">
+                            <ui:Label name="mapSelectedLabel" class="section-label" />
+                            <ui:Label name="mapSelectedName" class="map-selected-name" />
+                            <ui:Label name="mapSelectedKind" class="map-selected-kind" />
+                            <ui:Label name="mapSelectedTrip" class="map-selected-trip" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="mapActions" class="map-actions">
+                            <ui:Button name="mapSail" class="wood-button map-action map-action--primary" />
+                            <ui:Button name="mapHalt" class="wood-button map-action" />
+                        </ui:VisualElement>
+                        <ui:Label name="mapWarning" class="map-warning" />
+                        <ui:Label name="mapResult" class="result-line map-result" />
+                        <ui:Label name="mapIslandsLabel" class="section-label" />
+                        <ui:ScrollView name="mapIslandList" class="map-island-list" />
+                        <ui:Label name="mapNextZone" class="map-next-zone" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="mapHint" class="hint map-hint" />
             </ui:VisualElement>
 
         </ui:VisualElement>

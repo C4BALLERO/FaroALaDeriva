@@ -38,5 +38,9 @@ namespace FaroALaDeriva.UI
         [Header("Vela (F3-15)")]
         [Tooltip("Tutorial de Vela y su presencia en la lámpara. Vacío: sin Vela.")]
         public VelaTutorialConfig velaTutorial;
+
+        [Header("Mapa del timón (F4-03)")]
+        [Tooltip("Carta de navegación y tira de viaje. Vacío: sin mapa (las teclas A/D/W/S del timón siguen).")]
+        public NavigationMapConfig navigationMap;
     }
 }

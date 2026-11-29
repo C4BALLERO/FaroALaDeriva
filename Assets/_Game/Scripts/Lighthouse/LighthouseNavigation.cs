@@ -432,6 +432,17 @@ namespace FaroALaDeriva.Lighthouse
             }
         }
 
+        // F4-03 (mapa del timón): elige una isla concreta por su índice. false si no existe.
+        public bool HostSelectIndex(int index)
+        {
+            if (!HasStateAuthority || !IsReady || !TryGetDestination(index, out _))
+            {
+                return false;
+            }
+            SelectedDestination = index;
+            return true;
+        }
+
         // Fija rumbo a una isla. Navegando: frena y sale después (cola).
         public NavCommandResult HostSetCourse(int index, PlayerRef who)
         {

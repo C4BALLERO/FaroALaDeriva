@@ -19,6 +19,7 @@ namespace FaroALaDeriva.UI
     //                                                    // Drop, Click, ClickChest, Craft, DepositResources)
     //   FaroALaDeriva.UI.HudDebug.ReloadSceneInClones()  // editor MPPM, fuera de Play: el clon reabre Bootstrap
     //   Vela (F3-15): SendToClones("VelaState" | "VelaRestart" | "VelaContinue" | "VelaSkip" | "VelaResetSaved")
+    //   Mapa del timón (F4-03): SendToClones("MapState" | "MapToggle" | "MapSelect", índice | "MapSail" | "MapHalt")
     // Llaman a los mismos métodos que el ratón (ISlotHost) y los botones.
     public static class HudDebug
     {
@@ -212,6 +213,11 @@ namespace FaroALaDeriva.UI
                     case "VelaContinue": result = VelaTutorialDebug.Continue(); break;
                     case "VelaSkip": result = VelaTutorialDebug.Skip(); break;
                     case "VelaResetSaved": result = VelaTutorialDebug.ResetSaved(); break;
+                    case "MapState": result = NavigationMapDebug.State(); break;
+                    case "MapToggle": result = NavigationMapDebug.Toggle(); break;
+                    case "MapSelect": result = NavigationMapDebug.Select(command.A); break;
+                    case "MapSail": result = NavigationMapDebug.Sail(); break;
+                    case "MapHalt": result = NavigationMapDebug.Halt(); break;
                     default: result = "orden desconocida"; break;
                 }
                 Debug.Log($"[HudDebug][MPPM] {command.Command}({command.A}, {command.B}) -> {result}");

@@ -31,7 +31,8 @@ namespace FaroALaDeriva.UI
         {
             None = 0,
             Inventory = 1, // inventario + crafteo (Tab / I, o E en una mesa)
-            Chest = 2      // cofre compartido (E en el cofre)
+            Chest = 2,     // cofre compartido (E en el cofre)
+            Map = 3        // mapa del timón (F4-03): M, o al tomar el timón
         }
 
         [SerializeField] private UiTexts texts;
@@ -49,6 +50,9 @@ namespace FaroALaDeriva.UI
         public ChestWindow ChestView => _chestWindow;
         // Tutorial de Vela (F3-15) y gancho para que Vela hable (zonas, humores). null sin VelaTutorialConfig.
         public VelaTutorial Vela => _vela;
+        // Mapa del timón y tira de viaje (F4-03). null sin HudConfig.navigationMap.
+        public NavigationMapWindow Map => _mapWindow;
+        public HudVoyageStrip Voyage => _voyage;
         public HudConfig Config => config;
         public VisualElement Root => _root;
 
@@ -64,6 +68,9 @@ namespace FaroALaDeriva.UI
         private InventoryWindow _inventoryWindow;
         private ChestWindow _chestWindow;
         private VelaTutorial _vela;
+        private NavigationMapWindow _mapWindow;
+        private HudVoyageStrip _voyage;
+        private bool _mapOpenedByHelm;
         private bool _built;
         private bool _cursorRequested;
         private bool _openedByStation;
@@ -71,6 +78,7 @@ namespace FaroALaDeriva.UI
 
         private InputAction _toggleInventory;
         private InputAction _cancel;
+        private InputAction _toggleMap;
 
         private PlayerInventory _inventory;
         private PlayerLife _life;
@@ -79,6 +87,7 @@ namespace FaroALaDeriva.UI
         private PlayerGatherer _gatherer;
         private PlayerCombat _combat;
         private PlayerLightWeapon _lightWeapon;
+        private PlayerHelmsman _helmsman;
         private GatheringConfig _gatheringConfig;
         // Botín de ecos recibido en este frame (un golpe que abate a varios llega junto): un solo aviso con el total.
         private ushort _lootItem;
@@ -104,7 +113,9 @@ namespace FaroALaDeriva.UI
             {
                 _toggleInventory = inputActions.FindAction("Player/Inventory");
                 _cancel = inputActions.FindAction("UI/Cancel");
+                _toggleMap = inputActions.FindAction("Player/Map");
                 _toggleInventory?.Enable();
+                _toggleMap?.Enable();
                 _cancel?.Enable();
             }
         }
@@ -153,6 +164,15 @@ namespace FaroALaDeriva.UI
             _inventoryWindow = new InventoryWindow(_root, texts, config, _ghost, _tooltip, CloseWindows);
             _chestWindow = new ChestWindow(_root, texts, config, _ghost, _tooltip, CloseWindows);
             _vela = config.velaTutorial != null ? new VelaTutorial(_root, texts, config.velaTutorial) : null;
+            if (config.navigationMap != null)
+            {
+                _mapWindow = new NavigationMapWindow(_root, texts, config, config.navigationMap, CloseWindows);
+                _voyage = new HudVoyageStrip(_root, texts, config.navigationMap);
+            }
+            else
+            {
+                _root.Q("voyageStrip")?.AddToClassList("hud-hidden");
+            }
             _built = true;
             _root.EnableInClassList("hud-hidden", true);
         }
@@ -202,6 +222,11 @@ namespace FaroALaDeriva.UI
             {
                 _chestWindow.Tick();
             }
+            else if (Mode == WindowMode.Map)
+            {
+                _mapWindow?.Tick();
+            }
+            _voyage?.Tick(Mode == WindowMode.Map);
             _vela?.Tick();
         }
 
@@ -215,6 +240,7 @@ namespace FaroALaDeriva.UI
             _gatherer = player.GetComponent<PlayerGatherer>();
             _combat = player.GetComponent<PlayerCombat>();
             _lightWeapon = player.GetComponent<PlayerLightWeapon>();
+            _helmsman = player.GetComponent<PlayerHelmsman>();
             _gatheringConfig = _gatherer != null ? _gatherer.Config : null;
 
             _vitals.Bind(player.GetComponent<PlayerHealth>(), player.GetComponent<PlayerStamina>(), _life);
@@ -222,6 +248,7 @@ namespace FaroALaDeriva.UI
             _prompt.Bind(player.GetComponent<PlayerInteractor>());
             _inventoryWindow.Bind(inventory, _crafting);
             _chestWindow.Bind(_storage, inventory);
+            _mapWindow?.Bind(_helmsman);
 
             _inventory.OnInventoryChanged += HandleInventoryChanged;
             _inventory.OnSelectedSlotChanged += HandleSelectedChanged;
@@ -251,6 +278,12 @@ namespace FaroALaDeriva.UI
             {
                 _lightWeapon.OnLightNotice += HandleLightNotice;
             }
+            if (_helmsman != null)
+            {
+                _helmsman.OnHelmChanged += HandleHelmChanged;
+            }
+            LighthouseNavigation.OnLocalNotice += HandleNavigationNotice;
+            LighthouseNavigation.OnCourseChanged += HandleCourseChanged;
             EnemyLoot.OnLocalLootReceived += HandleLootReceived;
             TrepadorBehaviour.OnClimbStarted += HandleClimbStarted;
             NightWaveDirector.OnWaveNotice += HandleWaveNotice;
@@ -278,6 +311,10 @@ namespace FaroALaDeriva.UI
             else if (_storage != null && _storage.OpenChest != null)
             {
                 HandleChestOpenChanged(_storage.OpenChest);
+            }
+            else if (_helmsman != null && _helmsman.IsReady && _helmsman.AtHelm)
+            {
+                HandleHelmChanged(true);
             }
         }
 
@@ -318,6 +355,12 @@ namespace FaroALaDeriva.UI
             {
                 _lightWeapon.OnLightNotice -= HandleLightNotice;
             }
+            if (_helmsman != null)
+            {
+                _helmsman.OnHelmChanged -= HandleHelmChanged;
+            }
+            LighthouseNavigation.OnLocalNotice -= HandleNavigationNotice;
+            LighthouseNavigation.OnCourseChanged -= HandleCourseChanged;
             EnemyLoot.OnLocalLootReceived -= HandleLootReceived;
             TrepadorBehaviour.OnClimbStarted -= HandleClimbStarted;
             NightWaveDirector.OnWaveNotice -= HandleWaveNotice;
@@ -349,6 +392,9 @@ namespace FaroALaDeriva.UI
             _gatherer = null;
             _combat = null;
             _lightWeapon = null;
+            _helmsman = null;
+            _mapWindow?.Bind(null);
+            _voyage?.Hide();
             _root.AddToClassList("hud-hidden");
         }
 
@@ -359,6 +405,10 @@ namespace FaroALaDeriva.UI
             if (_toggleInventory != null && _toggleInventory.WasPressedThisFrame())
             {
                 ToggleInventory();
+            }
+            if (_toggleMap != null && _toggleMap.WasPressedThisFrame())
+            {
+                ToggleMap();
             }
             if (Mode != WindowMode.None && _cancel != null && _cancel.WasPressedThisFrame())
             {
@@ -380,6 +430,32 @@ namespace FaroALaDeriva.UI
             }
             _openedByStation = false;
             SetMode(WindowMode.Inventory);
+        }
+
+        // M: abre la carta de navegación (en solo lectura si no llevas el timón); con cualquier ventana abierta, la cierra.
+        public void ToggleMap()
+        {
+            if (Mode != WindowMode.None)
+            {
+                CloseWindows();
+                return;
+            }
+            OpenMap(false);
+        }
+
+        public bool OpenMap(bool byHelm)
+        {
+            if (_mapWindow == null || (_life != null && !_life.CanAct))
+            {
+                return false;
+            }
+            if (Mode != WindowMode.None && Mode != WindowMode.Map)
+            {
+                CloseWindows();
+            }
+            _mapOpenedByHelm = byHelm;
+            SetMode(WindowMode.Map);
+            return true;
         }
 
         // Cierra la ventana y lo que la abrió (mesa o cofre): la interacción local deja de estar "en uso".
@@ -407,6 +483,11 @@ namespace FaroALaDeriva.UI
             {
                 _chestWindow.Hide();
             }
+            if (mode != WindowMode.Map)
+            {
+                _mapWindow?.Hide();
+                _mapOpenedByHelm = false;
+            }
             if (mode == WindowMode.Inventory)
             {
                 _inventoryWindow.Show();
@@ -414,6 +495,10 @@ namespace FaroALaDeriva.UI
             else if (mode == WindowMode.Chest && _storage != null && _storage.OpenChest != null)
             {
                 _chestWindow.Show(_storage.OpenChest);
+            }
+            else if (mode == WindowMode.Map)
+            {
+                _mapWindow?.Show();
             }
             _ghost.End();
             _windowLayer.EnableInClassList("hud-hidden", mode == WindowMode.None);
@@ -465,6 +550,59 @@ namespace FaroALaDeriva.UI
             {
                 SetMode(WindowMode.None);
             }
+        }
+
+        // Timón (F4-03): al tomarlo se abre la carta; al soltarlo se cierra (si la abrió el timón o closeOnReleaseHelm).
+        private void HandleHelmChanged(bool atHelm)
+        {
+            var map = config.navigationMap;
+            if (map == null || _helmsman == null || _helmsman != PlayerHelmsman.Local)
+            {
+                return;
+            }
+            if (atHelm && map.openOnTakeHelm && Mode == WindowMode.None)
+            {
+                OpenMap(true);
+            }
+            else if (!atHelm && Mode == WindowMode.Map && (_mapOpenedByHelm || map.closeOnReleaseHelm))
+            {
+                SetMode(WindowMode.None);
+            }
+        }
+
+        // Respuesta del host a una orden del timonel (solo en su instancia).
+        private void HandleNavigationNotice(NavNotice notice)
+        {
+            var text = NavigationMessages.Local(texts, notice, LighthouseNavigation.Instance, out var kind, out var push);
+            if (string.IsNullOrEmpty(text))
+            {
+                return;
+            }
+            // Con la carta abierta el resultado va en la carta (los avisos quedan detrás de la ventana)
+            if (Mode == WindowMode.Map && _mapWindow != null)
+            {
+                _mapWindow.ShowResult(text, kind);
+            }
+            else if (push)
+            {
+                _notices.Push(text, kind);
+            }
+        }
+
+        // Rumbo nuevo, ancla o llegada (todas las instancias).
+        private void HandleCourseChanged(NavCourseStatus status, int destination)
+        {
+            if (config.navigationMap == null || !config.navigationMap.announceCourseToAll)
+            {
+                return;
+            }
+            // Con la carta abierta ya se lee en su estado
+            if (Mode == WindowMode.Map)
+            {
+                return;
+            }
+            var text = NavigationMessages.Course(texts, LighthouseNavigation.Instance, out var kind);
+            _notices.Push(text, kind);
         }
 
         private void HandleLifeState(PlayerLifeState state)
