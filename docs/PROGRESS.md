@@ -121,7 +121,7 @@ tags: [faro, progreso]
 - [~] **F4-02** `@red` Piso 3 (Timón): elegir hacia qué isla va el faro. *(hecho con verificación incompleta, qa pendiente; probado en red con MPPM en parte: faltan bajar del faro anclado, el bote atado en el clon, Trepador y Medusa con el faro desplazado y un viaje largo; ver [[Navegación del faro]] y [[El faro se mueve por el mundo]])*
 - [~] **F4-03** `@ui` Mapa de navegación del Timón. *(hecho, qa pendiente; probado sin red y en MPPM host + clon; ver [[Mapa del Timón]])*
 - [~] **F4-04** `@mundo` Transición entre zonas (cambio de bioma, niebla y spawns). *(hecho, qa pendiente; probado sin red y en MPPM host + clon con entrada tardía; ver [[Zonas]] y [[Paso de zona dentro de la Bruma]])*
-- [ ] **F4-05** `@mundo` 2 islas fijas de la Zona 2: ruinas y la mina del Tío.
+- [~] **F4-05** `@mundo` 2 islas fijas de la Zona 2: ruinas y la mina del Tío.
 - [ ] **F4-06** `@personajes` Fichas y prefabs visuales de Bebedor de Luz, Ahogado, Capitán de Niebla y el Tío.
 - [ ] **F4-07** `@ia` Enemigo Bebedor de Luz (roba combustible).
 - [ ] **F4-08** `@ia` Enemigo Ahogado (sale del agua, lento y resistente).
@@ -201,6 +201,7 @@ Cada decisión tiene su nota en `decisiones/`:
 - [[Modelos propios en Blender]]
 - [[Entorno realista con texturas]]
 - [[Paso de zona dentro de la Bruma]]
+- [[Modelos de Tripo para personajes y ecos]]
 - ~~Estilo low-poly con assets del Asset Store; sin modelado 3D propio.~~ Reemplazada por [[Modelos propios en Blender]]
 
 ## Registro de sesiones
