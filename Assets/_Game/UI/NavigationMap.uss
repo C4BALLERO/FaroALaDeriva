@@ -106,6 +106,14 @@
     border-color: var(--brass-bright);
 }
 
+/* F4-04: borde de la zona (punto del mar hacia la zona siguiente) */
+.map-island--edge {
+    background-color: var(--sea-deep);
+    border-color: var(--text-soft);
+    border-width: 2px;
+    opacity: 0.9;
+}
+
 .map-island--interactive:hover {
     border-color: var(--text-main);
     border-width: 3px;
@@ -327,6 +335,11 @@
     background-color: var(--land-procedural);
 }
 
+.map-row-dot--edge {
+    background-color: var(--sea-deep);
+    border-color: var(--text-soft);
+}
+
 .map-row-dot--fixed {
     background-color: var(--land-fixed);
     border-color: var(--brass-bright);
@@ -360,6 +373,11 @@
     font-size: 16px;
     color: var(--text-soft);
     -unity-font-style: italic;
+}
+
+.map-next-zone--open {
+    color: var(--brass-bright);
+    -unity-font-style: bold-and-italic;
 }
 
 .map-hint {

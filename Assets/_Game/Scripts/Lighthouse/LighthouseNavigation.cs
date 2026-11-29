@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using FaroALaDeriva.DayNight;
 using FaroALaDeriva.World.Islands;
+using FaroALaDeriva.World.Zones;
 using Fusion;
 using UnityEngine;
 
@@ -82,6 +83,7 @@ namespace FaroALaDeriva.Lighthouse
         private readonly List<NavDestination> _destinations = new List<NavDestination>();
         private ulong _destinationsHash;
         private int _destinationsSeed;
+        private int _destinationsExit;
         private LighthouseFloat _floater;
         private ChangeDetector _changes;
 
@@ -268,11 +270,23 @@ namespace FaroALaDeriva.Lighthouse
             {
                 return;
             }
-            if (_destinations.Count > 0 && field.LayoutHash == _destinationsHash && field.Seed == _destinationsSeed)
+            // F4-04: el borde de la zona entra en la lista cuando se desbloquea la zona siguiente
+            var zones = ZoneDirector.Instance;
+            var hasExit = false;
+            var exitPoint = Vector2.zero;
+            ZoneProfile nextZone = null;
+            if (zones != null && zones.TryGetExit(out exitPoint, out _, out nextZone, out var unlocked))
+            {
+                hasExit = unlocked;
+            }
+            var exitKey = hasExit ? 1 + Mathf.RoundToInt(exitPoint.x * 10f) * 7919 + Mathf.RoundToInt(exitPoint.y * 10f) : 0;
+            if (_destinations.Count > 0 && field.LayoutHash == _destinationsHash && field.Seed == _destinationsSeed
+                && exitKey == _destinationsExit)
             {
                 return;
             }
             _destinations.Clear();
+            var zoneProfile = field.GeneratedProfile;
             var gen = field.Config;
             var beachRun = gen != null ? gen.underwaterBeachDepth / Mathf.Tan(gen.underwaterSlope * Mathf.Deg2Rad) : 0f;
             var clear = config.hullClearRadius;
@@ -298,23 +312,51 @@ namespace FaroALaDeriva.Lighthouse
                 {
                     Index = island.Index,
                     Kind = NavDestinationKind.Island,
-                    Name = fixedIsland != null ? fixedIsland.DisplayName : config.ProceduralName(island.Index - fixedCount, island.Index),
+                    Name = fixedIsland != null ? fixedIsland.DisplayName : ProceduralName(zoneProfile, island.Index - fixedCount, island.Index),
                     IslandId = fixedIsland != null ? fixedIsland.IslandId : string.Empty,
                     IsFixed = fixedIsland != null,
-                    Zone = fixedIsland != null ? fixedIsland.Zone : 0,
+                    Zone = fixedIsland != null ? fixedIsland.Zone : Mathf.Max(1, field.GeneratedZone),
                     Center = new Vector2(p.x, p.z),
                     MaxShore = maxShore,
                     ClearRadius = maxShore + beachRun + clear
                 });
             }
             _destinations.Sort((a, b) => a.Index.CompareTo(b.Index));
+            if (hasExit)
+            {
+                // Borde de la zona: un punto del mar (sin orilla). El host elige el punto libre más cercano a este.
+                _destinations.Add(new NavDestination
+                {
+                    Index = ZoneDirector.ZoneEdgeIndex,
+                    Kind = NavDestinationKind.ZoneEdge,
+                    Name = !string.IsNullOrEmpty(nextZone.edgeDestinationName) ? nextZone.edgeDestinationName : nextZone.displayName,
+                    IslandId = string.Empty,
+                    IsFixed = false,
+                    Zone = nextZone.zone,
+                    Center = exitPoint,
+                    MaxShore = 0f,
+                    ClearRadius = 0f
+                });
+            }
             _destinationsHash = field.LayoutHash;
             _destinationsSeed = field.Seed;
+            _destinationsExit = exitKey;
             if (config.logCourse)
             {
                 Debug.Log($"[Navegación][{Peer}] {_destinations.Count} destinos: {string.Join(" · ", _destinations)}", this);
             }
             OnDestinationsChanged?.Invoke(this);
+        }
+
+        // Nombre de una procedural: los de la zona (ZoneProfile.islandNames) o los de la config.
+        private string ProceduralName(ZoneProfile zone, int proceduralOrder, int islandIndex)
+        {
+            if (zone != null && zone.islandNames != null && proceduralOrder >= 0 && proceduralOrder < zone.islandNames.Length
+                && !string.IsNullOrEmpty(zone.islandNames[proceduralOrder]))
+            {
+                return zone.islandNames[proceduralOrder];
+            }
+            return config.ProceduralName(proceduralOrder, islandIndex);
         }
 
         // ---------- Host ----------
@@ -465,6 +507,11 @@ namespace FaroALaDeriva.Lighthouse
                 {
                     result = NavCommandResult.CourseSet; // ya va hacia allí
                 }
+                else if (DestinationKind == NavDestinationKind.ZoneEdge)
+                {
+                    // F4-04: en la Bruma del borde no se cambia de rumbo (se puede echar el ancla: el paso sigue)
+                    result = NavCommandResult.Blocked;
+                }
                 else
                 {
                     PendingDestination = index;
@@ -551,10 +598,12 @@ namespace FaroALaDeriva.Lighthouse
                 return NavCommandResult.NotDaytime;
             }
             var from = CurrentPlanar;
-            var result = PlanApproach(destination, from, out var anchor);
+            var result = destination.Kind == NavDestinationKind.ZoneEdge
+                ? PlanZoneEdge(destination, from, out var anchor)
+                : PlanApproach(destination, from, out anchor);
             if (result == NavCommandResult.CourseSet)
             {
-                BeginVoyage(from, anchor, index, NavDestinationKind.Island);
+                BeginVoyage(from, anchor, index, destination.Kind);
             }
             else
             {
@@ -640,6 +689,68 @@ namespace FaroALaDeriva.Lighthouse
                 }
             }
             return NavCommandResult.Blocked;
+        }
+
+        // F4-04: rumbo al borde de la zona. Las islas de la zona (con su radio libre) suelen rodear al faro y no dejan
+        // una recta hasta el borde: el faro navega hacia el borde todo lo que deja el agua libre (el rumbo de la zona o,
+        // si una isla lo tapa, otro cada approachAngleStep hasta approachMaxAngle, el que más avance hacia el borde) y
+        // ahí se para. El paso de zona no depende de llegar al borde: lo hace ZoneDirector cuando la Bruma se ha cerrado
+        // y el faro se ha parado. Nunca responde Blocked (como mucho, el faro se queda donde está mientras llega la Bruma).
+        private NavCommandResult PlanZoneEdge(NavDestination destination, Vector2 from, out Vector2 anchor)
+        {
+            anchor = from;
+            var zones = ZoneDirector.Instance;
+            if (zones == null || !zones.TryGetExit(out _, out _, out _, out var unlocked) || !unlocked)
+            {
+                return NavCommandResult.NotReady;
+            }
+            var exit = destination.Center;
+            var total = (exit - from).magnitude;
+            if (total < 0.5f)
+            {
+                return NavCommandResult.CourseSet;
+            }
+            var baseBearing = Bearing(from, exit);
+            var step = Mathf.Max(1f, config.approachAngleStep);
+            var bestScore = 0f;
+            for (var k = 0; ; k++)
+            {
+                var offset = (k + 1) / 2 * step * (k % 2 == 1 ? 1f : -1f);
+                if (Mathf.Abs(offset) > config.approachMaxAngle)
+                {
+                    break;
+                }
+                var direction = Direction(baseBearing + offset);
+                var run = ClearRun(from, direction, total, destination.Index);
+                var score = run * Mathf.Cos(offset * Mathf.Deg2Rad);
+                if (score > bestScore + 0.01f)
+                {
+                    bestScore = score;
+                    anchor = from + direction * run;
+                }
+                if (k == 0 && run >= total - 0.01f)
+                {
+                    break; // recta libre hasta el borde
+                }
+            }
+            return NavCommandResult.CourseSet;
+        }
+
+        // Metros que se puede avanzar en línea recta (a pasos de 1 m) sin entrar en el radio libre de ninguna isla.
+        private float ClearRun(Vector2 from, Vector2 direction, float maxDistance, int target)
+        {
+            var run = 0f;
+            for (var s = 1f; s <= maxDistance + 0.5f; s += 1f)
+            {
+                var d = Mathf.Min(s, maxDistance);
+                var end = from + direction * d;
+                if (!IsAnchorClear(end, target) || !IsPathClear(from, end, target, 0f))
+                {
+                    break;
+                }
+                run = d;
+            }
+            return run;
         }
 
         private bool IsAnchorClear(Vector2 point, int target)

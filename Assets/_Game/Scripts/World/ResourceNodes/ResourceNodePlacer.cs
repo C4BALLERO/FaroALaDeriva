@@ -13,6 +13,7 @@ namespace FaroALaDeriva.World.ResourceNodes
         public int IslandNodes;
         public int Trees;
         public int Rocks;
+        public int Metal; // vetas de metal (F4-04), incluidas en Rocks
         public int Debris;
         public int Plants;
         public string Summary;
@@ -36,6 +37,14 @@ namespace FaroALaDeriva.World.ResourceNodes
         // ve sus colliders y se borran con ella. seaParent: padre de los restos flotantes.
         public static ResourceNodePlacement Place(int seed, IReadOnlyList<ProceduralIsland> islands,
             IslandGenConfig islandConfig, ResourceNodeLayout layout, Transform seaParent)
+        {
+            return Place(seed, islands, islandConfig, layout, seaParent, Vector2.zero);
+        }
+
+        // origin (F4-04): centro de la zona (dónde estaba el faro al generar). La Zona 1 está en el origen: mismo
+        // resultado y mismo hash que la versión sin origen.
+        public static ResourceNodePlacement Place(int seed, IReadOnlyList<ProceduralIsland> islands,
+            IslandGenConfig islandConfig, ResourceNodeLayout layout, Transform seaParent, Vector2 origin)
         {
             var result = new ResourceNodePlacement();
             var hash = new Fnv64();
@@ -87,9 +96,15 @@ namespace FaroALaDeriva.World.ResourceNodes
                         break;
                     }
 
-                    var isTree = layout.ensureTreeAndRock && Markers.Count >= 2 && k < 2
+                    var ensured = layout.ensureTreeAndRock && Markers.Count >= 2 && k < 2;
+                    var isTree = ensured
                         ? k == 0
                         : typeRoll < layout.treeChance;
+                    // Metal (F4-04): sin tiradas nuevas (con metalChance 0 y sin ensureMetal sale lo mismo que antes)
+                    var hasMetal = layout.metalPrefabs != null && layout.metalPrefabs.Length > 0;
+                    var isMetal = !isTree && hasMetal && (ensured
+                        ? layout.ensureMetal
+                        : typeRoll >= 1f - layout.metalChance);
                     var marker = Markers[k];
                     var position = marker.transform.position;
                     ResourceNodeView[] pool;
@@ -101,7 +116,7 @@ namespace FaroALaDeriva.World.ResourceNodes
                     }
                     else
                     {
-                        pool = layout.rockPrefabs;
+                        pool = isMetal ? layout.metalPrefabs : layout.rockPrefabs;
                     }
                     var variant = Pick(pool, variantRoll);
                     if (variant < 0)
@@ -115,6 +130,7 @@ namespace FaroALaDeriva.World.ResourceNodes
                     result.Nodes.Add(node);
                     placedHere++;
                     if (isTree) result.Trees++; else result.Rocks++;
+                    if (isMetal) result.Metal++;
                 }
                 result.IslandNodes += placedHere;
                 log.Append($" [{island.Index}]{placedHere}");
@@ -134,7 +150,7 @@ namespace FaroALaDeriva.World.ResourceNodes
                 }
                 var near = i < layout.debrisNearLighthouse;
                 var range = near ? layout.nearLighthouseDistance : layout.debrisDistance;
-                if (!TryPlaceDebris(debrisRng, range, near, islands, islandConfig, layout, placedDebris, out var point))
+                if (!TryPlaceDebris(debrisRng, range, near, islands, islandConfig, layout, placedDebris, origin, out var point))
                 {
                     log.Append($" (resto {i} sin sitio)");
                     continue;
@@ -147,7 +163,7 @@ namespace FaroALaDeriva.World.ResourceNodes
                     continue;
                 }
                 placedDebris.Add(point);
-                var node = Spawn(layout.debrisPrefabs[variant], seaParent, new Vector3(point.x, 0f, point.y),
+                var node = Spawn(layout.debrisPrefabs[variant], seaParent, new Vector3(origin.x + point.x, 0f, origin.y + point.y),
                     Quaternion.Euler(0f, yaw, 0f), 1f);
                 node.Initialize(result.Nodes.Count, -1, result.Debris);
                 var motion = node.GetComponent<FloatingDebrisMotion>();
@@ -161,7 +177,7 @@ namespace FaroALaDeriva.World.ResourceNodes
             }
 
             result.Hash = hash.Value;
-            result.Summary = $"{result.Nodes.Count} nodos: {result.Trees} árboles, {result.Rocks} rocas, " +
+            result.Summary = $"{result.Nodes.Count} nodos: {result.Trees} árboles, {result.Rocks} rocas ({result.Metal} de metal), " +
                              $"{result.Plants} plantas de fibra, {result.Debris} restos; por isla{log}";
             return result;
         }
@@ -222,9 +238,10 @@ namespace FaroALaDeriva.World.ResourceNodes
         }
 
         // Rechazo en un anillo alrededor del faro: lejos de las orillas y de otros restos, y alcanzable nadando.
+        // Todo en coordenadas relativas al centro de la zona (origin); 'point' sale relativo.
         private static bool TryPlaceDebris(IslandRandom rng, Vector2 range, bool nearLighthouse,
             IReadOnlyList<ProceduralIsland> islands, IslandGenConfig config, ResourceNodeLayout layout,
-            List<Vector2> placed, out Vector2 point)
+            List<Vector2> placed, Vector2 origin, out Vector2 point)
         {
             var irregularity = config != null ? config.shoreIrregularity : 0.2f;
             var rampExit = config != null ? config.rampExit : new Vector2(8.2f, -8.2f);
@@ -243,7 +260,7 @@ namespace FaroALaDeriva.World.ResourceNodes
                 foreach (var island in islands)
                 {
                     if (island == null) continue;
-                    var center = new Vector2(island.transform.position.x, island.transform.position.z);
+                    var center = new Vector2(island.transform.position.x, island.transform.position.z) - origin;
                     var gap = Vector2.Distance(point, center);
                     if (gap < MaxShore(island, irregularity) + layout.debrisShoreClearance)
                     {

@@ -50,7 +50,11 @@ namespace FaroALaDeriva.World.ResourceNodes
             HandleCleared(field);
             _seaRoot = new GameObject("RestosFlotantes").transform;
             _seaRoot.SetParent(transform, false);
-            var result = ResourceNodePlacer.Place(field.Seed, field.Islands, field.Config, layout, _seaRoot);
+            // F4-04: cada zona puede traer su colocación (Zona 2: vetas de metal) y su centro (donde ancló el faro)
+            var profile = field.GeneratedProfile;
+            var zoneLayout = profile != null && profile.resources != null ? profile.resources : layout;
+            var result = ResourceNodePlacer.Place(field.Seed, field.Islands, field.Config, zoneLayout, _seaRoot,
+                field.GeneratedOrigin);
             ResourceNodeRegistry.Set(field.Seed, result.Hash, result.Nodes);
             if (layout == null || layout.logPlacement)
             {

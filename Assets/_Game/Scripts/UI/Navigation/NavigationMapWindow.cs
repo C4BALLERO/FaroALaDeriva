@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using FaroALaDeriva.Lighthouse;
 using FaroALaDeriva.Player;
+using FaroALaDeriva.World.Zones;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -44,6 +45,7 @@ namespace FaroALaDeriva.UI
         private readonly Label _result;
         private readonly ScrollView _list;
         private readonly Label _hint;
+        private readonly Label _nextZone;
         private readonly List<Row> _rows = new List<Row>();
 
         private PlayerHelmsman _helmsman;
@@ -88,7 +90,8 @@ namespace FaroALaDeriva.UI
             _result = _root.Q<Label>("mapResult");
             _root.Q<Label>("mapIslandsLabel").text = texts.mapIslandsLabel;
             _list = _root.Q<ScrollView>("mapIslandList");
-            _root.Q<Label>("mapNextZone").text = texts.mapNextZoneLocked;
+            _nextZone = _root.Q<Label>("mapNextZone");
+            _nextZone.text = texts.mapNextZoneLocked;
             _hint = _root.Q<Label>("mapHint");
             HudLayout.AddRivets(_root);
             _chart = new NavigationChart(_root.Q("mapChart"), texts, config);
@@ -190,7 +193,7 @@ namespace FaroALaDeriva.UI
                 return;
             }
 
-            _zone.text = UiTexts.Format(_texts.mapZoneFormat, ZoneOf(navigation));
+            RefreshZone(navigation);
             RefreshStatus(navigation);
             _helmsmanLabel.text = navigation.HasHelmsman
                 ? UiTexts.Format(_texts.mapHelmsmanFormat, PlayerName(navigation))
@@ -316,7 +319,8 @@ namespace FaroALaDeriva.UI
             }
             var d = destination.Value;
             _selectedName.text = d.Name;
-            _selectedKind.text = d.IsFixed ? _texts.mapFixedIsland : _texts.mapProceduralIsland;
+            _selectedKind.text = d.Kind == NavDestinationKind.ZoneEdge ? _texts.mapZoneEdge
+                : d.IsFixed ? _texts.mapFixedIsland : _texts.mapProceduralIsland;
             _selectedTrip.text = string.Empty;
         }
 
@@ -386,6 +390,7 @@ namespace FaroALaDeriva.UI
                 var dot = new VisualElement { pickingMode = PickingMode.Ignore };
                 dot.AddToClassList("map-row-dot");
                 dot.EnableInClassList("map-row-dot--fixed", d.IsFixed);
+                dot.EnableInClassList("map-row-dot--edge", d.Kind == NavDestinationKind.ZoneEdge);
                 var name = new Label(d.Name) { pickingMode = PickingMode.Ignore };
                 name.AddToClassList("map-row-name");
                 row.Tag = new Label { pickingMode = PickingMode.Ignore };
@@ -425,6 +430,42 @@ namespace FaroALaDeriva.UI
         }
 
         // ---------- Utilidades ----------
+
+        // Zona actual y estado de la siguiente (F4-04: bloqueada hasta derrotar al jefe, abierta con destino en la carta).
+        private void RefreshZone(LighthouseNavigation navigation)
+        {
+            var zones = ZoneDirector.Instance;
+            if (zones == null || !zones.IsReady)
+            {
+                _zone.text = UiTexts.Format(_texts.mapZoneFormat, ZoneOf(navigation));
+                _nextZone.text = _texts.mapNextZoneLocked;
+                return;
+            }
+            var current = zones.Current;
+            _zone.text = current != null
+                ? UiTexts.Format(_texts.mapZoneNamedFormat, zones.CurrentZone, current.displayName)
+                : UiTexts.Format(_texts.mapZoneFormat, zones.CurrentZone);
+            var next = zones.Next;
+            if (next == null)
+            {
+                _nextZone.text = _texts.mapLastZone;
+            }
+            else if (zones.IsNextUnlocked)
+            {
+                _nextZone.text = UiTexts.Format(_texts.mapNextZoneOpenFormat, next.displayName);
+            }
+            else
+            {
+                var boss = current != null && current.gateBoss != null ? BossName(current) : "?";
+                _nextZone.text = UiTexts.Format(_texts.mapNextZoneLockedFormat, next.displayName, boss);
+            }
+            _nextZone.EnableInClassList("map-next-zone--open", next != null && zones.IsNextUnlocked);
+        }
+
+        private static string BossName(ZoneProfile zone)
+        {
+            return !string.IsNullOrEmpty(zone.gateBossName) ? zone.gateBossName : zone.gateBoss != null ? zone.gateBoss.name : "?";
+        }
 
         private static int ZoneOf(LighthouseNavigation navigation)
         {

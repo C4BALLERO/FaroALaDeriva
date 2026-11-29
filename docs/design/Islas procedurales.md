@@ -88,12 +88,15 @@ Como todas las instancias generan lo mismo, el host puede nombrar un marcador po
 - **Builder:** `ArtSource/Environment/Islands/IslandFieldBuilder.cs`. Es idempotente y añade `IslandField` a `Mar.unity`. Orden: `MarBuilder` → `PlayerBuilder` → `LighthouseBuilder` → `BootstrapBuilder` → `IslandFieldBuilder`.
 - **Comprobación y captura:** `ArtSource/Environment/Islands/IslandFieldVerify.cs`. `Verify` recorre 300 semillas y comprueba determinismo, pendientes, distancias y marcadores; `Capture` hace la captura.
 
+> [!info] Zonas (F4-04)
+> Desde F4-04 el generador tiene biomas (`IslandGenConfig.biomes`): la Zona 2 usa ruinas de ciudad y cementerio de barcos con piezas propias (`IslandBiomeMeshes`). Sin lista de biomas (Zona 1) no gasta aleatorios nuevos: los hashes de la Zona 1 no cambian. Al pasar de zona `IslandField` regenera las islas con la semilla y el generador de la zona alrededor del faro. Ver [[Zonas]].
+
 ## Pendiente (F4)
 
-- Zonas 2 y 3 (ruinas, cementerio de barcos, roca volcánica), tipos de isla y biomas, arrecife y coral.
+- Zona 3 (roca volcánica y cristal) y arrecife y coral en las procedurales. Zona 2: hecha en F4-04 ([[Zonas]]).
 - LOD y culling de islas lejanas cuando haya más islas o estén más lejos.
 - Arte definitivo: sustituir las piezas por las de un pack low-poly (variantes de prefab) si se compra uno.
 - Si el faro deriva (fases futuras), las islas tendrán que ir por zonas o regenerarse alrededor del ancla.
 - Cofres sobre los marcadores `Chest` de las procedurales. Las islas fijas ya tienen cofres de botín (`IslandChest`, ver [[Islas fijas de la Zona 1]]): bastaría ponerlos sobre estos marcadores. Los nodos de recurso ya se colocan y se recolectan en red: ver [[Nodos de recursos]].
 
-← [[00 Inicio]] · [[GDD]] · [[style]] · [[Mar]] · [[Islas fijas de la Zona 1]]
+← [[00 Inicio]] · [[GDD]] · [[style]] · [[Mar]] · [[Islas fijas de la Zona 1]] · [[Zonas]]

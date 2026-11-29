@@ -12,6 +12,7 @@ using FaroALaDeriva.Inventory;
 using FaroALaDeriva.Player;
 using FaroALaDeriva.Storage;
 using FaroALaDeriva.World.Chests;
+using FaroALaDeriva.World.Zones;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -293,6 +294,8 @@ namespace FaroALaDeriva.UI
             LighthouseState.OnLitChanged += HandleLitChanged;
             LighthouseState.OnIntegrityZero += HandleIntegrityZero;
             BrumaFlood.OnFloodChanged += HandleFloodChanged;
+            ZoneDirector.OnZoneEntered += HandleZoneEntered;
+            ZoneDirector.OnZoneUnlocked += HandleZoneUnlocked;
             NightRetry.OnCollapseStarted += HandleCollapseStarted;
             NightRetry.OnNightRetried += HandleNightRetried;
             OilLamp.OnLocalLoadResult += HandleLampResult;
@@ -370,6 +373,8 @@ namespace FaroALaDeriva.UI
             LighthouseState.OnLitChanged -= HandleLitChanged;
             LighthouseState.OnIntegrityZero -= HandleIntegrityZero;
             BrumaFlood.OnFloodChanged -= HandleFloodChanged;
+            ZoneDirector.OnZoneEntered -= HandleZoneEntered;
+            ZoneDirector.OnZoneUnlocked -= HandleZoneUnlocked;
             NightRetry.OnCollapseStarted -= HandleCollapseStarted;
             NightRetry.OnNightRetried -= HandleNightRetried;
             OilLamp.OnLocalLoadResult -= HandleLampResult;
@@ -738,6 +743,21 @@ namespace FaroALaDeriva.UI
         }
 
         // Derrota (F3-09): avisos mínimos. La pantalla de derrota completa es de @ui.
+        // F4-04: paso de zona. Aviso para todos y, si hay Vela, su comentario (textos en el ZoneProfile).
+        private void HandleZoneEntered(ZoneProfile zone)
+        {
+            if (zone == null) return;
+            if (!string.IsNullOrEmpty(zone.enterNotice)) _notices.Push(zone.enterNotice, NoticeKind.Good);
+            if (_vela != null && !string.IsNullOrEmpty(zone.velaEnterLine)) _vela.Say(zone.velaEnterLine, 7f);
+        }
+
+        private void HandleZoneUnlocked(ZoneProfile zone)
+        {
+            if (zone == null) return;
+            if (!string.IsNullOrEmpty(zone.unlockNotice)) _notices.Push(zone.unlockNotice, NoticeKind.Good);
+            if (_vela != null && !string.IsNullOrEmpty(zone.velaUnlockLine)) _vela.Say(zone.velaUnlockLine, 7f);
+        }
+
         private void HandleFloodChanged(bool flooding)
         {
             _notices.Push(flooding ? texts.brumaFlood : texts.brumaRetreat, flooding ? NoticeKind.Bad : NoticeKind.Good);

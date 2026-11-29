@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using FaroALaDeriva.Combat;
 using FaroALaDeriva.DayNight;
 using FaroALaDeriva.World.Islands;
+using FaroALaDeriva.World.Zones;
 using Fusion;
 using UnityEngine;
 
@@ -192,7 +193,7 @@ namespace FaroALaDeriva.Enemies.Waves
             _capWaitTicks = 0;
             _discarded = 0;
             _peakActive = EnemyRegistry.Count;
-            _wave = schedule.GetForNight(night, out _growth);
+            _wave = WaveFor(night, out _growth);
             WaveNight = night;
             if (_wave == null)
             {
@@ -279,7 +280,7 @@ namespace FaroALaDeriva.Enemies.Waves
             _pending.Sort((x, y) => x.Time.CompareTo(y.Time));
             if (schedule.logWaves)
             {
-                Debug.Log($"[Waves][Host] tick {Runner.Tick.Raw}: noche {night} → {_wave.name} ({_pending.Count} ecos en " +
+                Debug.Log($"[Waves][Host] tick {Runner.Tick.Raw}: noche {night} (zona {ZoneDirector.CurrentZoneOr(1)}) → {_wave.name} ({_pending.Count} ecos en " +
                           $"{_wave.batches.Count} tandas, ×{multiplier:0.##}, activos {EnemyRegistry.Count}).");
             }
             RPC_Notice(WaveNoticeKind.Start, 0, (short)night);
@@ -470,7 +471,7 @@ namespace FaroALaDeriva.Enemies.Waves
         // Prefab del jefe de la noche en curso (o de 'night' si se indica). Depuración.
         public NetworkObject BossPrefabFor(int night)
         {
-            var data = schedule != null ? schedule.GetForNight(night, out _) : null;
+            var data = WaveFor(night, out _);
             return data != null && data.boss != null && data.boss.enabled ? data.boss.prefab : null;
         }
 
@@ -564,9 +565,25 @@ namespace FaroALaDeriva.Enemies.Waves
         // Texto de la historia de la noche (todas las instancias tienen el mismo WaveSchedule).
         public string IntroFor(int night)
         {
-            if (schedule == null) return null;
-            var data = schedule.GetForNight(night, out _);
+            var data = WaveFor(night, out _);
             return data != null ? data.intro : null;
+        }
+
+        // F4-04: la oleada sale del WaveSchedule de la zona del faro (ZoneProfile.waves; si no tiene, el de la escena) y
+        // de la noche que toque en esa zona (ZoneDirector.ResolveWaveNight: la del jefe se repite mientras siga vivo).
+        // Las reglas de aparición (distancias, límite, amanecer) son siempre las del WaveSchedule de la escena.
+        public WaveData WaveFor(int night, out float growthMultiplier)
+        {
+            growthMultiplier = 1f;
+            var zones = ZoneDirector.Instance;
+            var source = schedule;
+            var dataNight = night;
+            if (zones != null && zones.IsReady)
+            {
+                if (zones.CurrentWaves != null) source = zones.CurrentWaves;
+                dataNight = zones.ResolveWaveNight(night);
+            }
+            return source != null ? source.GetForNight(dataNight, out growthMultiplier) : null;
         }
     }
 }

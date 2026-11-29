@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e389d8d0e0f40a4a941f1193c526db3, type: 3}
+  m_Name: ResourceNodeLayout_Zona2
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.World.ResourceNodes.ResourceNodeLayout
+  sandTreePrefabs:
+  - {fileID: 2723574102642315423, guid: b9953d8ea9b77e742988c1a9207e79e4, type: 3}
+  vegetationTreePrefabs:
+  - {fileID: 2723574102642315423, guid: b9953d8ea9b77e742988c1a9207e79e4, type: 3}
+  rockPrefabs:
+  - {fileID: 4728640059836688499, guid: 9e82c5c9455e5d243b3aa1fc7aa66a66, type: 3}
+  debrisPrefabs:
+  - {fileID: 2251972119943962522, guid: b99dcf1410e90f14cbb501caf2a44308, type: 3}
+  - {fileID: 5473305591144674843, guid: e56e6147b48fc9d4abfdcbee2cc88ab3, type: 3}
+  treeChance: 0.35
+  ensureTreeAndRock: 1
+  metalPrefabs:
+  - {fileID: 2655686995833409257, guid: 97c8e4fcbf00979458b7f24274e95b4b, type: 3}
+  metalChance: 0.35
+  ensureMetal: 1
+  scaleRange: {x: 0.9, y: 1.1}
+  groundSink: 0.12
+  floatingDebrisCount: {x: 5, y: 9}
+  debrisNearLighthouse: 2
+  nearLighthouseDistance: {x: 16, y: 24}
+  debrisDistance: {x: 16, y: 40}
+  debrisMinSpacing: 6
+  debrisShoreClearance: 2.5
+  debrisMaxSwim: 22
+  debrisPlacementAttempts: 80
+  logPlacement: 1

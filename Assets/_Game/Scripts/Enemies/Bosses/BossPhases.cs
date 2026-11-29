@@ -52,6 +52,8 @@ namespace FaroALaDeriva.Enemies.Bosses
         public static readonly List<BossPhases> Active = new List<BossPhases>();
         // Todas las instancias, en local: aviso del jefe (arg = fase en Phase).
         public static event Action<BossPhases, BossNoticeKind, int> OnBossNotice;
+        // Solo host: el jefe cae a manos de los jugadores (F4-04: la Medusa Madre desbloquea la Zona 2).
+        public static event Action<BossPhases> OnHostDefeated;
 
         public BossData Data => data;
         public EnemyBrain Brain => _brain;
@@ -66,6 +68,7 @@ namespace FaroALaDeriva.Enemies.Bosses
         {
             Active.Clear();
             OnBossNotice = null;
+            OnHostDefeated = null;
         }
 
         private void Awake()
@@ -174,6 +177,10 @@ namespace FaroALaDeriva.Enemies.Bosses
             HostClearAttack();
             WeakPointLit = false;
             RPC_Notice(defeated ? BossNoticeKind.Defeated : BossNoticeKind.Retreat, Phase);
+            if (defeated)
+            {
+                OnHostDefeated?.Invoke(this);
+            }
         }
 
         [Rpc(RpcSources.StateAuthority, RpcTargets.All, Channel = RpcChannel.Reliable)]

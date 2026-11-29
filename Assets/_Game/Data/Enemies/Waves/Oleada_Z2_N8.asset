@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1671af17d9da57f4689938d3201f87f0, type: 3}
+  m_Name: Oleada_Z2_N8
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Enemies.Waves.WaveData
+  zone: 2
+  night: 8
+  intro: "La Bruma huele a \xF3xido"
+  batches:
+  - label: Enjambre
+    time: 12
+    side: 0
+    spreadDegrees: 30
+    distance: 0
+    memberInterval: 0.5
+    announce: 1
+    groups:
+    - prefab: {fileID: 1227973741935905553, guid: d35c9326ca87c2f4897f867a55727514, type: 3}
+      count: 6
+  - label: Mezcla
+    time: 45
+    side: 6
+    spreadDegrees: 30
+    distance: 0
+    memberInterval: 0.5
+    announce: 1
+    groups:
+    - prefab: {fileID: 1227973741935905553, guid: d35c9326ca87c2f4897f867a55727514, type: 3}
+      count: 6
+    - prefab: {fileID: 8796754747648947326, guid: d7ece19ff2063c142890c55e77cb9ded, type: 3}
+      count: 2
+  - label: Bebedores de Luz (hueco F4-07)
+    time: 60
+    side: 0
+    spreadDegrees: 30
+    distance: 0
+    memberInterval: 0.6
+    announce: 1
+    groups:
+    - prefab: {fileID: 0}
+      count: 3
+  - label: Trepadores
+    time: 80
+    side: 0
+    spreadDegrees: 30
+    distance: 0
+    memberInterval: 0.5
+    announce: 1
+    groups:
+    - prefab: {fileID: 8796754747648947326, guid: d7ece19ff2063c142890c55e77cb9ded, type: 3}
+      count: 3
+  - label: Ahogados (hueco F4-08)
+    time: 95
+    side: 0
+    spreadDegrees: 30
+    distance: 0
+    memberInterval: 0.6
+    announce: 1
+    groups:
+    - prefab: {fileID: 0}
+      count: 2
+  - label: Cerco
+    time: 110
+    side: 5
+    spreadDegrees: 30
+    distance: 0
+    memberInterval: 0.5
+    announce: 1
+    groups:
+    - prefab: {fileID: 1227973741935905553, guid: d35c9326ca87c2f4897f867a55727514, type: 3}
+      count: 6
+  boss:
+    enabled: 0
+    prefab: {fileID: 0}
+    time: 150
+    side: 0
+    distance: 14
+  modifier:
+    countMultiplier: 1
+    timeScale: 1
+    tag: 

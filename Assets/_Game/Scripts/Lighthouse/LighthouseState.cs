@@ -88,8 +88,9 @@ namespace FaroALaDeriva.Lighthouse
             {
                 if (config == null) return 0f;
                 var cycle = DayNightCycle.Instance;
+                // F4-04: la zona es la del mar en la que está el faro (sin ZoneDirector, la del ciclo)
                 return cycle != null && cycle.IsReady
-                    ? config.FuelForNight(cycle.Zone, cycle.IsBossNight)
+                    ? config.FuelForNight(World.Zones.ZoneDirector.CurrentZoneOr(cycle.Zone), cycle.IsBossNight)
                     : config.fuelPerNight;
             }
         }
@@ -231,7 +232,7 @@ namespace FaroALaDeriva.Lighthouse
             _nightTicks = 0;
             _nightBurned = 0f;
             _nightStartFuel = Fuel;
-            Log($"empieza la noche {_nightNumber}: consumo {FuelPerNight:0.##}/noche (zona {cycle.Zone}" +
+            Log($"empieza la noche {_nightNumber}: consumo {FuelPerNight:0.##}/noche (zona {World.Zones.ZoneDirector.CurrentZoneOr(cycle.Zone)}" +
                 $"{(cycle.IsBossNight ? ", jefe" : "")}), {FuelPerNightSecond:0.####}/s de ciclo, x{cycle.Speed:0.##}");
         }
 

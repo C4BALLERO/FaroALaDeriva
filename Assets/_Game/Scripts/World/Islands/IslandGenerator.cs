@@ -309,6 +309,10 @@ namespace FaroALaDeriva.World.Islands
             }
             shape.HillHeight = placement.Radius * rng.Range(config.hillHeightPerRadius.x, config.hillHeightPerRadius.y);
             var yaw = rng.Range(0f, 360f);
+            // Bioma (F4-04): sin lista de biomas no gasta aleatorios (la Zona 1 sale igual que antes).
+            var biome = config.biomes != null && config.biomes.Length > 0
+                ? config.PickBiome(rng.Fork(0xB10E))
+                : IslandBiome.Tropical;
 
             var root = new GameObject($"Isla_{index:00}");
             root.transform.SetParent(parent, false);
@@ -316,8 +320,13 @@ namespace FaroALaDeriva.World.Islands
             root.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
             var island = root.AddComponent<ProceduralIsland>();
             island.Setup(index, placement.Radius, shape.HillHeight);
+            island.SetBiome(biome);
             hash.Add(root.transform.position);
             hash.Add(yaw);
+            if (biome != IslandBiome.Tropical)
+            {
+                hash.Add((int)biome);
+            }
 
             // Pieza base: terreno
             var terrain = BuildTerrain(shape, config, rng);
@@ -353,6 +362,13 @@ namespace FaroALaDeriva.World.Islands
             if (hasChest)
             {
                 AddMarker(island, markers, IslandMarkerType.Chest, shape, rng, occupied, 0f, 0.5f, 0.6f, config, hash, ref markerIndex);
+            }
+
+            // Ruinas o cementerio de barcos (F4-04): otras piezas con las mismas reglas de colocación
+            if (biome != IslandBiome.Tropical)
+            {
+                BuildBiomeProps(biome, placement, shape, config, rng, pieces, occupied, hash, ref triangles);
+                return island;
             }
 
             // Palmeras
@@ -419,6 +435,263 @@ namespace FaroALaDeriva.World.Islands
             }
 
             return island;
+        }
+
+        // ---------- Biomas de la Zona 2 (F4-04) ----------
+
+        // Piezas de ruina o de naufragio (la primera es la "grande" del bioma), y después rocas, musgo y palmeras
+        // según los factores del bioma. Mismo TryPlace que la Zona 1: nada pisa marcadores ni otras piezas.
+        private static void BuildBiomeProps(IslandBiome biome, Placement placement, Shape shape, IslandGenConfig config,
+            IslandRandom rng, Transform pieces, List<Vector3> occupied, Fnv64 hash, ref int triangles)
+        {
+            var landmarks = Mathf.Max(1, Mathf.RoundToInt(placement.Radius * config.landmarksPerRadius + rng.Range(-0.5f, 0.5f)));
+            for (var i = 0; i < landmarks; i++)
+            {
+                var roll = i == 0 ? 0f : rng.Value();
+                if (biome == IslandBiome.SunkenRuins)
+                {
+                    if (roll < 0.45f) PlaceWall(i, shape, config, rng, pieces, occupied, hash, ref triangles);
+                    else if (roll < 0.7f) PlaceColumn(i, shape, config, rng, pieces, occupied, hash, ref triangles);
+                    else if (roll < 0.85f) PlaceFallenColumn(i, shape, config, rng, pieces, occupied, hash, ref triangles);
+                    else PlaceSlabs(i, shape, config, rng, pieces, occupied, hash, ref triangles);
+                }
+                else
+                {
+                    if (roll < 0.3f) PlaceHull(i, shape, config, rng, pieces, occupied, hash, ref triangles);
+                    else if (roll < 0.5f) PlaceRibs(i, shape, config, rng, pieces, occupied, hash, ref triangles);
+                    else if (roll < 0.75f) PlaceMast(i, shape, config, rng, pieces, occupied, hash, ref triangles);
+                    else PlaceCannon(i, shape, config, rng, pieces, occupied, hash, ref triangles);
+                }
+            }
+
+            // Rocas (la mitad en la orilla) con la piedra de la zona
+            var rockCount = Mathf.RoundToInt((placement.Radius * config.rocksPerRadius + rng.Range(-0.5f, 0.5f)) * config.biomeRockFactor);
+            for (var i = 0; i < rockCount; i++)
+            {
+                var size = rng.Range(config.rockSize.x, config.rockSize.y);
+                var shoreline = i % 2 == 0;
+                if (!TryPlace(shape, rng, occupied, shoreline ? 0.88f : 0.3f, shoreline ? 1.05f : 0.8f,
+                        size * 0.6f, shoreline ? -1f : 0.2f, config.minPropSpacing, out var p, out var h, out _))
+                {
+                    continue;
+                }
+                var mesh = IslandMeshes.Rock(rng, size, out var extents);
+                var go = CreatePiece(pieces, $"Roca_{i}", IslandPieceKind.Rock, new Vector3(p.x, h - extents.y * 0.25f, p.y),
+                    Quaternion.Euler(0f, rng.Range(0f, 360f), 0f), mesh, new[] { config.rock });
+                var collider = go.AddComponent<MeshCollider>();
+                collider.sharedMesh = mesh;
+                collider.convex = true;
+                triangles += CountTriangles(mesh);
+                HashPiece(hash, IslandPieceKind.Rock, go.transform, mesh);
+            }
+
+            // Matas de musgo y algas secas (sin collider)
+            var bushCount = Mathf.RoundToInt((placement.Radius * config.bushesPerRadius + rng.Range(-0.5f, 0.5f)) * config.biomeBushFactor);
+            for (var i = 0; i < bushCount; i++)
+            {
+                var size = rng.Range(config.bushSize.x, config.bushSize.y) * 0.8f;
+                if (!TryPlace(shape, rng, occupied, 0.1f, 0.8f, size * 0.5f, 0.2f, config.minPropSpacing * 0.6f, out var p, out var h, out _))
+                {
+                    continue;
+                }
+                var mesh = IslandMeshes.Bush(rng, size);
+                var go = CreatePiece(pieces, $"Arbusto_{i}", IslandPieceKind.Bush, new Vector3(p.x, h - 0.1f, p.y),
+                    Quaternion.Euler(0f, rng.Range(0f, 360f), 0f), mesh, new[] { config.palmLeaves });
+                triangles += CountTriangles(mesh);
+                HashPiece(hash, IslandPieceKind.Bush, go.transform, mesh);
+            }
+
+            // Alguna palmera superviviente (factor 0 = ninguna)
+            var palmCount = Mathf.RoundToInt((placement.Radius * config.palmsPerRadius + rng.Range(-0.5f, 0.5f)) * config.biomePalmFactor);
+            for (var i = 0; i < palmCount; i++)
+            {
+                if (!TryPlace(shape, rng, occupied, 0.12f, 0.65f, 0.6f, 0.25f, config.minPropSpacing, out var p, out var h, out var angle))
+                {
+                    continue;
+                }
+                var height = rng.Range(config.palmHeight.x, config.palmHeight.y);
+                var mesh = IslandMeshes.Palm(rng, height, out _);
+                var rotation = Quaternion.Euler(0f, angle * Mathf.Rad2Deg + rng.Range(-50f, 50f), 0f) * Quaternion.Euler(rng.Range(4f, 14f), 0f, 0f);
+                var go = CreatePiece(pieces, $"Palmera_{i}", IslandPieceKind.Palm, new Vector3(p.x, h - 0.1f, p.y),
+                    rotation, mesh, new[] { config.palmTrunk, config.palmLeaves });
+                var capsule = go.AddComponent<CapsuleCollider>();
+                capsule.direction = 1;
+                capsule.radius = 0.3f;
+                capsule.height = height;
+                capsule.center = new Vector3(0f, height * 0.5f, 0f);
+                triangles += CountTriangles(mesh);
+                HashPiece(hash, IslandPieceKind.Palm, go.transform, mesh);
+            }
+        }
+
+        private static void PlaceWall(int i, Shape shape, IslandGenConfig config, IslandRandom rng, Transform pieces,
+            List<Vector3> occupied, Fnv64 hash, ref int triangles)
+        {
+            var length = rng.Range(3f, 5.2f);
+            var height = rng.Range(1.6f, 3f);
+            var mesh = IslandBiomeMeshes.RuinWall(rng, length, height, rng.Range(0.35f, 0.5f), out var extents);
+            if (!TryPlace(shape, rng, occupied, 0.1f, 0.7f, extents.x, 0.25f, config.minPropSpacing, out var p, out var h, out var angle))
+            {
+                DestroyMesh(mesh);
+                return;
+            }
+            // Muro de través a la pendiente (paralelo a la orilla)
+            var rotation = Quaternion.Euler(0f, angle * Mathf.Rad2Deg + 90f + rng.Range(-25f, 25f), 0f);
+            var go = CreatePiece(pieces, $"Muro_{i}", IslandPieceKind.Wall, new Vector3(p.x, h, p.y), rotation, mesh,
+                new[] { Mat(config.ruinBrick, config.rock) });
+            go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            triangles += CountTriangles(mesh);
+            HashPiece(hash, IslandPieceKind.Wall, go.transform, mesh);
+        }
+
+        private static void PlaceColumn(int i, Shape shape, IslandGenConfig config, IslandRandom rng, Transform pieces,
+            List<Vector3> occupied, Fnv64 hash, ref int triangles)
+        {
+            var height = rng.Range(2.2f, 4.2f);
+            var radius = rng.Range(0.26f, 0.38f);
+            var mesh = IslandBiomeMeshes.Column(rng, height, radius);
+            if (!TryPlace(shape, rng, occupied, 0.1f, 0.7f, radius * 1.6f, 0.25f, config.minPropSpacing, out var p, out var h, out _))
+            {
+                DestroyMesh(mesh);
+                return;
+            }
+            var rotation = Quaternion.Euler(rng.Range(-4f, 4f), rng.Range(0f, 360f), rng.Range(-4f, 4f));
+            var go = CreatePiece(pieces, $"Columna_{i}", IslandPieceKind.Column, new Vector3(p.x, h, p.y), rotation, mesh,
+                new[] { Mat(config.ruinStone, config.rock) });
+            var capsule = go.AddComponent<CapsuleCollider>();
+            capsule.direction = 1;
+            capsule.radius = radius;
+            capsule.height = height;
+            capsule.center = new Vector3(0f, height * 0.5f, 0f);
+            triangles += CountTriangles(mesh);
+            HashPiece(hash, IslandPieceKind.Column, go.transform, mesh);
+        }
+
+        private static void PlaceFallenColumn(int i, Shape shape, IslandGenConfig config, IslandRandom rng, Transform pieces,
+            List<Vector3> occupied, Fnv64 hash, ref int triangles)
+        {
+            var radius = rng.Range(0.26f, 0.36f);
+            var mesh = IslandBiomeMeshes.FallenColumn(rng, rng.Range(2.2f, 3.6f), radius, out var extents);
+            if (!TryPlace(shape, rng, occupied, 0.1f, 0.75f, extents.y, 0.2f, config.minPropSpacing, out var p, out var h, out _))
+            {
+                DestroyMesh(mesh);
+                return;
+            }
+            var go = CreatePiece(pieces, $"ColumnaCaida_{i}", IslandPieceKind.Column, new Vector3(p.x, h - radius * 0.35f, p.y),
+                Quaternion.Euler(0f, rng.Range(0f, 360f), 0f), mesh, new[] { Mat(config.ruinStone, config.rock) });
+            var collider = go.AddComponent<MeshCollider>();
+            collider.sharedMesh = mesh;
+            collider.convex = true;
+            triangles += CountTriangles(mesh);
+            HashPiece(hash, IslandPieceKind.Column, go.transform, mesh);
+        }
+
+        private static void PlaceSlabs(int i, Shape shape, IslandGenConfig config, IslandRandom rng, Transform pieces,
+            List<Vector3> occupied, Fnv64 hash, ref int triangles)
+        {
+            var area = rng.Range(0.9f, 1.5f);
+            var mesh = IslandBiomeMeshes.Slabs(rng, area);
+            if (!TryPlace(shape, rng, occupied, 0.05f, 0.55f, area + 0.4f, 0.25f, config.minPropSpacing * 0.6f, out var p, out var h, out _))
+            {
+                DestroyMesh(mesh);
+                return;
+            }
+            var go = CreatePiece(pieces, $"Losas_{i}", IslandPieceKind.Slab, new Vector3(p.x, h - 0.05f, p.y),
+                Quaternion.Euler(0f, rng.Range(0f, 360f), 0f), mesh, new[] { Mat(config.ruinStone, config.rock) });
+            triangles += CountTriangles(mesh);
+            HashPiece(hash, IslandPieceKind.Slab, go.transform, mesh);
+        }
+
+        private static void PlaceHull(int i, Shape shape, IslandGenConfig config, IslandRandom rng, Transform pieces,
+            List<Vector3> occupied, Fnv64 hash, ref int triangles)
+        {
+            var length = rng.Range(6f, 8.5f);
+            var width = rng.Range(2.4f, 3.2f);
+            var height = rng.Range(1.4f, 1.9f);
+            var mesh = IslandBiomeMeshes.Hull(rng, length, width, height, out var extents);
+            // Varado en la orilla: medio en el agua
+            if (!TryPlace(shape, rng, occupied, 0.6f, 0.95f, extents.y * 0.75f, -0.6f, config.minPropSpacing, out var p, out var h, out var angle))
+            {
+                DestroyMesh(mesh);
+                PlaceRibs(i, shape, config, rng, pieces, occupied, hash, ref triangles);
+                return;
+            }
+            // De costado a la orilla (se lee el casco entero), algo escorado y medio enterrado en la arena
+            var roll = rng.Range(12f, 28f) * (rng.Chance(0.5f) ? 1f : -1f);
+            var rotation = Quaternion.Euler(0f, angle * Mathf.Rad2Deg + 90f + rng.Range(-30f, 30f), 0f)
+                           * Quaternion.Euler(rng.Range(-5f, 5f), 0f, roll);
+            var go = CreatePiece(pieces, $"Casco_{i}", IslandPieceKind.Hull, new Vector3(p.x, h - height * 0.2f, p.y), rotation,
+                mesh, new[] { Mat(config.wreckWood, config.palmTrunk) });
+            go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            triangles += CountTriangles(mesh);
+            HashPiece(hash, IslandPieceKind.Hull, go.transform, mesh);
+        }
+
+        private static void PlaceRibs(int i, Shape shape, IslandGenConfig config, IslandRandom rng, Transform pieces,
+            List<Vector3> occupied, Fnv64 hash, ref int triangles)
+        {
+            var mesh = IslandBiomeMeshes.Ribs(rng, rng.Range(3.2f, 5f), rng.Range(1.8f, 2.6f), rng.Range(1f, 1.6f), out var extents);
+            if (!TryPlace(shape, rng, occupied, 0.15f, 0.85f, extents.y * 0.8f, 0f, config.minPropSpacing, out var p, out var h, out _))
+            {
+                DestroyMesh(mesh);
+                return;
+            }
+            var rotation = Quaternion.Euler(0f, rng.Range(0f, 360f), 0f) * Quaternion.Euler(0f, 0f, rng.Range(-15f, 15f));
+            var go = CreatePiece(pieces, $"Costillar_{i}", IslandPieceKind.Ribs, new Vector3(p.x, h - 0.2f, p.y), rotation, mesh,
+                new[] { Mat(config.wreckWood, config.palmTrunk) });
+            triangles += CountTriangles(mesh);
+            HashPiece(hash, IslandPieceKind.Ribs, go.transform, mesh);
+        }
+
+        private static void PlaceMast(int i, Shape shape, IslandGenConfig config, IslandRandom rng, Transform pieces,
+            List<Vector3> occupied, Fnv64 hash, ref int triangles)
+        {
+            var height = rng.Range(3.5f, 6f);
+            var mesh = IslandBiomeMeshes.Mast(rng, height);
+            if (!TryPlace(shape, rng, occupied, 0.15f, 0.8f, 0.6f, 0.1f, config.minPropSpacing, out var p, out var h, out var angle))
+            {
+                DestroyMesh(mesh);
+                return;
+            }
+            var rotation = Quaternion.Euler(0f, angle * Mathf.Rad2Deg + rng.Range(-60f, 60f), 0f) * Quaternion.Euler(rng.Range(10f, 32f), 0f, 0f);
+            var go = CreatePiece(pieces, $"Mastil_{i}", IslandPieceKind.Mast, new Vector3(p.x, h, p.y), rotation, mesh,
+                new[] { Mat(config.wreckWood, config.palmTrunk) });
+            var capsule = go.AddComponent<CapsuleCollider>();
+            capsule.direction = 1;
+            capsule.radius = 0.18f;
+            capsule.height = height;
+            capsule.center = new Vector3(0f, height * 0.5f, 0f);
+            triangles += CountTriangles(mesh);
+            HashPiece(hash, IslandPieceKind.Mast, go.transform, mesh);
+        }
+
+        private static void PlaceCannon(int i, Shape shape, IslandGenConfig config, IslandRandom rng, Transform pieces,
+            List<Vector3> occupied, Fnv64 hash, ref int triangles)
+        {
+            var length = rng.Range(1.4f, 2.1f);
+            var radius = rng.Range(0.16f, 0.24f);
+            var mesh = IslandBiomeMeshes.Cannon(rng, length, radius);
+            if (!TryPlace(shape, rng, occupied, 0.1f, 0.8f, length * 0.6f, 0.2f, config.minPropSpacing, out var p, out var h, out _))
+            {
+                DestroyMesh(mesh);
+                return;
+            }
+            var go = CreatePiece(pieces, $"Canon_{i}", IslandPieceKind.Cannon, new Vector3(p.x, h - radius * 0.3f, p.y),
+                Quaternion.Euler(0f, rng.Range(0f, 360f), rng.Range(-8f, 8f)), mesh, new[] { Mat(config.wreckMetal, config.rock) });
+            var collider = go.AddComponent<MeshCollider>();
+            collider.sharedMesh = mesh;
+            collider.convex = true;
+            triangles += CountTriangles(mesh);
+            HashPiece(hash, IslandPieceKind.Cannon, go.transform, mesh);
+        }
+
+        private static Material Mat(Material preferred, Material fallback) => preferred != null ? preferred : fallback;
+
+        // Malla descartada (no cupo la pieza). En el editor sin Play (Verify) no se puede usar Destroy.
+        private static void DestroyMesh(Mesh mesh)
+        {
+            if (Application.isPlaying) Object.Destroy(mesh);
+            else Object.DestroyImmediate(mesh);
         }
 
         private static void AddMarker(ProceduralIsland island, Transform parent, IslandMarkerType type, Shape shape,

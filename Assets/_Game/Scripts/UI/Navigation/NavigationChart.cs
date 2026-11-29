@@ -151,6 +151,7 @@ namespace FaroALaDeriva.UI
                 marker.Shape = new VisualElement { name = $"mapIsland{d.Index}" };
                 marker.Shape.AddToClassList("map-island");
                 marker.Shape.EnableInClassList("map-island--fixed", d.IsFixed);
+                marker.Shape.EnableInClassList("map-island--edge", d.Kind == NavDestinationKind.ZoneEdge);
                 marker.Shape.EnableInClassList("map-island--interactive", _interactive);
                 marker.Shape.tooltip = d.Name;
                 var index = d.Index;
@@ -225,8 +226,9 @@ namespace FaroALaDeriva.UI
             _halfExtent = Mathf.Max(_config.minHalfExtent, Mathf.Max(size.x, size.y) * 0.5f + _config.padding);
         }
 
+        // El borde de la zona (F4-04) se ve siempre: es hacia donde se va.
         private bool IsVisible(NavDestination d) =>
-            _config.visibleRange <= 0f || (d.Center - _lighthousePos).magnitude - d.MaxShore <= _config.visibleRange;
+            d.Kind == NavDestinationKind.ZoneEdge || _config.visibleRange <= 0f || (d.Center - _lighthousePos).magnitude - d.MaxShore <= _config.visibleRange;
 
         private Rect ChartRect => _chart.contentRect;
 

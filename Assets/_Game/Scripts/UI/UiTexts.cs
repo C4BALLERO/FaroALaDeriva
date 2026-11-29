@@ -253,6 +253,14 @@ namespace FaroALaDeriva.UI
         [Tooltip("{0} = número de zona.")]
         public string mapZoneFormat = "Zona {0}";
         public string mapNextZoneLocked = "Siguiente zona: aún sin carta";
+        [Tooltip("F4-04. {0} = nombre de la zona siguiente, {1} = jefe que la abre.")]
+        public string mapNextZoneLockedFormat = "Siguiente zona: {0} (bloqueada: derrota a {1})";
+        [Tooltip("F4-04. {0} = nombre de la zona siguiente.")]
+        public string mapNextZoneOpenFormat = "Siguiente zona: {0} (carta abierta: fija rumbo al borde)";
+        [Tooltip("F4-04. {0} = nombre de la zona actual.")]
+        public string mapZoneNamedFormat = "Zona {0}: {1}";
+        public string mapLastZone = "No hay más cartas por ahora";
+        public string mapZoneEdge = "Borde de la zona: más allá, la Bruma";
         public string mapLighthouseLabel = "Faro";
         public string mapNorth = "N";
         [Tooltip("{0} = metros.")]

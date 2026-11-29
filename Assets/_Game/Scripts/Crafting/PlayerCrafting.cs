@@ -70,8 +70,8 @@ namespace FaroALaDeriva.Crafting
             }
         }
 
-        // Zona desbloqueada = la mayor entre CraftingConfig.unlockedZone y la zona del ciclo (DayNightCycle.Zone,
-        // 5 noches por zona). F4 (paso de zona) la sustituirá por la zona real del mar.
+        // Zona desbloqueada = la mayor entre CraftingConfig.unlockedZone y la zona del mar en la que está el faro
+        // (F4-04, ZoneDirector). Sin director (escena sin zonas) se usa la zona del ciclo (DayNightCycle.Zone, 5 noches).
         public int UnlockedZone
         {
             get
@@ -79,7 +79,8 @@ namespace FaroALaDeriva.Crafting
                 if (DebugUnlockedZoneOverride >= 0) return DebugUnlockedZoneOverride;
                 var zone = config != null ? config.unlockedZone : 1;
                 var cycle = DayNightCycle.Instance;
-                return cycle != null && cycle.IsReady ? Mathf.Max(zone, cycle.Zone) : zone;
+                var cycleZone = cycle != null && cycle.IsReady ? cycle.Zone : 1;
+                return Mathf.Max(zone, World.Zones.ZoneDirector.CurrentZoneOr(cycleZone));
             }
         }
 

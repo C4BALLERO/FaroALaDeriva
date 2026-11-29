@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcbaedd068a2df7459ad9bfdcf16520a, type: 3}
+  m_Name: Zona1_AguasTranquilas
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.World.Zones.ZoneProfile
+  zone: 1
+  displayName: Aguas Tranquilas
+  nights: {x: 1, y: 5}
+  islands: {fileID: 11400000, guid: ee87e2e5584d07c47b480dd6c231aded, type: 2}
+  resources: {fileID: 11400000, guid: a71f2a8b59bcab849bbbc5e6ce3f9481, type: 2}
+  seedSalt: 0
+  islandNames: []
+  lighting: {fileID: 11400000, guid: 3d07dd1fbd3a1734982de5999263b6e3, type: 2}
+  waves: {fileID: 11400000, guid: 1804d6aac062cd54191ac7f874e7970d, type: 2}
+  gateBoss: {fileID: 11400000, guid: b9503da4890faf44c8c52ac34dcfc366, type: 2}
+  gateBossName: la Medusa Madre
+  repeatBossNightUntilDefeated: 1
+  exitBearing: 20
+  exitDistance: 70
+  enterNotice: "Entr\xE1is en las Aguas Tranquilas"
+  velaEnterLine: 
+  unlockNotice: 
+  velaUnlockLine: 
+  edgeDestinationName: Rumbo a las Aguas Tranquilas

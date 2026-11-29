@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1487ec28cb45ee64380131547d344288, type: 3}
+  m_Name: WaveSchedule_Zona2
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Enemies.Waves.WaveSchedule
+  nights:
+  - {fileID: 11400000, guid: e904cc1b9236afd4f9d62fac17b06071, type: 2}
+  - {fileID: 11400000, guid: 290809d01e63c90419410d8af5d78354, type: 2}
+  - {fileID: 11400000, guid: 4dcf88ec273f4d54da3a5ea7dc74da62, type: 2}
+  - {fileID: 11400000, guid: e7ecd9c13d0fbb446995aa0a3a804c9d, type: 2}
+  - {fileID: 11400000, guid: f93e17171d615e643ac470d9db7355e7, type: 2}
+  loopDefinedNights: 1
+  growthPerNight: 0.1
+  maxGrowthMultiplier: 3
+  defaultSpawnDistance: 26
+  fallbackSpawnDistance: 13
+  islandClearance: {x: 1.25, y: 0.5}
+  maxSpawnsPerTick: 3
+  waitWhenFull: 1
+  dissolveAtDawn: 1
+  dissolvePerTick: 2
+  repopulateIslandsAtDawn: 0
+  logWaves: 1

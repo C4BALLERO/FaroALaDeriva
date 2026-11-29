@@ -64,6 +64,7 @@ namespace FaroALaDeriva.World.Lighting
         private bool _active;
         private LightingState _state;
         private float _elevation, _azimuth, _effectiveIntensity, _progress, _blend;
+        private float _zoneMix, _zoneBank;
         private DayNightPhase _phase;
         private string _source = "-";
 
@@ -160,6 +161,27 @@ namespace FaroALaDeriva.World.Lighting
             _blend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(current.blendToNextFrom, 1f, _progress));
             _state = LightingState.Lerp(LightingState.From(current), LightingState.From(next), _blend);
 
+            // F4-04: perfiles de la zona del faro, mezcla al cruzar el borde y banco de Bruma (ZoneDirector, local)
+            _zoneMix = 0f;
+            _zoneBank = 0f;
+            var zones = Zones.ZoneDirector.Instance;
+            if (zones != null && zones.EvaluateVisual(config, out var zone))
+            {
+                _zoneMix = zone.Mix;
+                _zoneBank = zone.Bank;
+                var from = zone.From != null ? zone.From : config;
+                var to = zone.To != null ? zone.To : from;
+                if (from != config || to != config)
+                {
+                    var a = PhaseState(from);
+                    _state = to == from || _zoneMix <= 0f ? a : LightingState.Lerp(a, PhaseState(to), _zoneMix);
+                }
+                if (_zoneBank > 0f)
+                {
+                    ApplyBank(ref _state, zone);
+                }
+            }
+
             // Sol / luna con el tiempo del ciclo
             if (durations != null && durations.CycleSeconds > 0f)
             {
@@ -223,6 +245,32 @@ namespace FaroALaDeriva.World.Lighting
                 elevation = Mathf.Lerp(0f, pb.elevation, Mathf.InverseLerp(boundary, startB, time));
             }
         }
+
+        // Estado de una config de zona en la fase y el progreso actuales (misma mezcla fase -> siguiente).
+        private LightingState PhaseState(DayNightLightingConfig source)
+        {
+            var current = source.ForPhase(_phase);
+            var next = source.ForPhase(DayNightConfig.Next(_phase));
+            var blend = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(current.blendToNextFrom, 1f, _progress));
+            return LightingState.Lerp(LightingState.From(current), LightingState.From(next), blend);
+        }
+
+        // Banco de Bruma del borde de la zona: la niebla se acerca y se agrisa, el horizonte desaparece en ella.
+        private static void ApplyBank(ref LightingState s, in Zones.ZoneVisual zone)
+        {
+            var w = Mathf.Clamp01(zone.Bank);
+            var bankColor = Color.Lerp(s.FogColor, zone.BankColor, zone.BankColorMix);
+            s.FogColor = Color.Lerp(s.FogColor, bankColor, w);
+            s.FogStart = Mathf.Lerp(s.FogStart, zone.BankRange.x, w);
+            s.FogEnd = Mathf.Lerp(s.FogEnd, Mathf.Max(zone.BankRange.x + 1f, zone.BankRange.y), w);
+            s.SkyHorizon = Color.Lerp(s.SkyHorizon, s.FogColor, w * zone.BankSky);
+            s.SkyZenith = Color.Lerp(s.SkyZenith, s.FogColor, w * zone.BankSky * 0.6f);
+            s.SkyDiscGlow = Mathf.Lerp(s.SkyDiscGlow, 0f, w * 0.7f);
+        }
+
+        // Mezcla de zona y banco de Bruma del último frame (depuración).
+        public float ZoneMix => _zoneMix;
+        public float ZoneBank => _zoneBank;
 
         private static float Mid(DayNightConfig durations, DayNightPhase phase) =>
             durations.SecondsBefore(phase) + durations.PhaseSeconds(phase) * 0.5f;

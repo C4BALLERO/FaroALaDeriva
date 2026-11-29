@@ -5162,6 +5162,7 @@ GameObject:
   - component: {fileID: 631742032}
   - component: {fileID: 631742033}
   - component: {fileID: 631742034}
+  - component: {fileID: 631742035}
   m_Layer: 0
   m_Name: IslandField
   m_TagString: Untagged
@@ -5183,6 +5184,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.World.Islands.IslandField
   config: {fileID: 11400000, guid: ee87e2e5584d07c47b480dd6c231aded, type: 2}
   _Seed: 0
+  _BaseSeed: 0
+  _Zone: 0
+  _ZoneOrigin: {x: 0, y: 0}
 --- !u!114 &631742030
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5204,6 +5208,7 @@ MonoBehaviour:
   - {fileID: 631742029}
   - {fileID: 631742033}
   - {fileID: 631742034}
+  - {fileID: 631742035}
   ForceRemoteRenderTimeframe: 0
 --- !u!4 &631742031
 Transform:
@@ -5261,6 +5266,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.World.Chests.IslandChestNetState
   logChests: 1
   _StateSeed: 0
+--- !u!114 &631742035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 631742028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 157dd2ee92feb4047a5bba8e7aa91aa5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.World.Zones.ZoneDirector
+  catalog: {fileID: 11400000, guid: 79711a5a6b9e8b842bf484eb0ca91629, type: 2}
+  _UnlockedZone: 0
+  _PreviousZone: 0
+  _EnteredTick: 0
+  _ZoneSerial: 0
+  _CrossingStartTick: 0
 --- !u!1 &646425002
 GameObject:
   m_ObjectHideFlags: 0

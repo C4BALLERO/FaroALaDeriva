@@ -93,9 +93,60 @@ namespace FaroALaDeriva.World.Islands
         public Material palmTrunk;
         public Material palmLeaves;
 
+        [Header("Biomas (F4-04). Vacío = Tropical (Zona 1, sin cambios)")]
+        [Tooltip("Biomas posibles de las procedurales con su peso. Cada isla elige uno con su propio stream.")]
+        public IslandBiomeWeight[] biomes = new IslandBiomeWeight[0];
+        [Tooltip("Piezas de ruina o de naufragio por cada metro de radio.")]
+        [Min(0f)] public float landmarksPerRadius = 0.45f;
+        [Tooltip("Factor de palmeras, rocas y arbustos en los biomas que no son Tropical (0 = sin palmeras, etc.).")]
+        [Range(0f, 1f)] public float biomePalmFactor = 0f;
+        [Range(0f, 1f)] public float biomeRockFactor = 0.6f;
+        [Range(0f, 1f)] public float biomeBushFactor = 0.5f;
+        [Tooltip("Ladrillo de los muros (#A0563F).")]
+        public Material ruinBrick;
+        [Tooltip("Piedra de columnas y losas.")]
+        public Material ruinStone;
+        [Tooltip("Madera podrida de los cascos y mástiles (#5B4636).")]
+        public Material wreckWood;
+        [Tooltip("Metal oxidado de cañones y calderas (#7A6A5E).")]
+        public Material wreckMetal;
+
+        // Bioma de una isla procedural (Tropical si no hay lista). Solo gasta aleatorios si hay lista.
+        public IslandBiome PickBiome(IslandRandom rng)
+        {
+            if (biomes == null || biomes.Length == 0)
+            {
+                return IslandBiome.Tropical;
+            }
+            var total = 0f;
+            foreach (var b in biomes) total += Mathf.Max(0f, b.weight);
+            var roll = rng.Value() * total;
+            foreach (var b in biomes)
+            {
+                roll -= Mathf.Max(0f, b.weight);
+                if (roll < 0f) return b.biome;
+            }
+            return biomes[biomes.Length - 1].biome;
+        }
+
         [Header("Solo editor (pruebas de red)")]
         [Tooltip("Escribe en consola la semilla y el hash de las islas generadas (para comparar host y cliente).")]
         public bool logGeneration = true;
+    }
+
+    // Bioma de una isla procedural (F4-04). No cambiar los valores (entran en el hash).
+    public enum IslandBiome : byte
+    {
+        Tropical = 0,      // Zona 1: palmeras, rocas, arbustos
+        SunkenRuins = 1,   // Zona 2: ruinas de ciudad (muros de ladrillo, columnas, losas)
+        ShipGraveyard = 2  // Zona 2: cementerio de barcos (cascos, mástiles, costillares, cañones)
+    }
+
+    [System.Serializable]
+    public struct IslandBiomeWeight
+    {
+        public IslandBiome biome;
+        [Min(0f)] public float weight;
     }
 
     // Sitio fijo de una isla especial: centro en el plano XZ de mundo (faro en el origen) y giro.

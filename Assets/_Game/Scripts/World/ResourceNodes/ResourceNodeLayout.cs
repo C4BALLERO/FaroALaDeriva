@@ -21,6 +21,14 @@ namespace FaroALaDeriva.World.ResourceNodes
         [Range(0f, 1f)] public float treeChance = 0.55f;
         [Tooltip("Con 2 o más marcadores, la isla tiene al menos un árbol y una roca.")]
         public bool ensureTreeAndRock = true;
+        [Header("Metal (F4-04, solo Zona 2: decisión Metal solo en la Zona 2)")]
+        [Tooltip("Vetas de metal. Vacío = sin metal (Zona 1).")]
+        public ResourceNodeView[] metalPrefabs = new ResourceNodeView[0];
+        [Tooltip("Probabilidad de veta de metal en los marcadores que no son árbol (sale de la misma tirada que árbol/roca).")]
+        [Range(0f, 1f)] public float metalChance;
+        [Tooltip("Con 2 o más marcadores, el segundo de cada isla es una veta de metal (en vez de la roca asegurada).")]
+        public bool ensureMetal;
+
         [Tooltip("Escala aleatoria uniforme (min, max).")]
         public Vector2 scaleRange = new Vector2(0.9f, 1.1f);
         [Tooltip("Cuánto se hunde el pivote en el suelo (m): que no flote en las pendientes.")]

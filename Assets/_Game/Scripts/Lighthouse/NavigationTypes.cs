@@ -11,7 +11,7 @@ namespace FaroALaDeriva.Lighthouse
         Halted = 3    // ancla echada a medio camino (timón, atardecer)
     }
 
-    // Tipo de destino. ZoneEdge es el gancho para el paso de zona (F4-04): aún no se usa.
+    // Tipo de destino. ZoneEdge: el borde de la zona hacia la siguiente (F4-04, índice ZoneDirector.ZoneEdgeIndex).
     public enum NavDestinationKind : byte
     {
         Island = 0,

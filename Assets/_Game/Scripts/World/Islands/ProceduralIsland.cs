@@ -11,6 +11,15 @@ namespace FaroALaDeriva.World.Islands
         [SerializeField] private float radius;
         [SerializeField] private float hillHeight;
         [SerializeField] private List<IslandMarker> markers = new List<IslandMarker>();
+        [SerializeField] private IslandBiome biome = IslandBiome.Tropical;
+
+        // Bioma de las piezas (F4-04). Las islas fijas son Tropical salvo que su prefab diga otra cosa.
+        public IslandBiome Biome => biome;
+
+        public void SetBiome(IslandBiome value)
+        {
+            biome = value;
+        }
 
         // Orden de generación (el mismo en todas las instancias con la misma semilla).
         public int Index => index;
