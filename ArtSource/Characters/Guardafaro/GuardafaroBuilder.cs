@@ -1,3 +1,5 @@
+// OBSOLETO (2026-11-29): el Guardafaro usa el modelo de Tripo (GuardafaroTripoSetup.cs). Sigue respondiendo SKIP; con
+// ForcePlaceholder = true pisaria el prefab del modelo de Tripo: despues habria que volver a pasar GuardafaroTripoSetup.Run.
 // SUSTITUIDO (2026-11-24) por el modelo de Blender: ArtSource/Blender/Guardafaro y GuardafaroBlenderSetup.cs. Run y
 // RunSwimAttack responden SKIP si existe Guardafaro.fbx, para no pisar el prefab, el controller y la mascara.
 // Faro a la Deriva - F1-02. Constructor del guardafaros PLACEHOLDER (ficha: docs/design/characters/Guardafaro.md).

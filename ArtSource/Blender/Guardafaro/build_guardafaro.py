@@ -1,3 +1,5 @@
+# OBSOLETO como modelo (2026-11-29): el Guardafaro usa el de Tripo (ArtSource/Blender/Guardafaro_Tripo/). Guardafaro.blend
+# sigue siendo la fuente de los clips Jump, Fall, Swim, SwimIdle, Attack, Row, RowIdle, Sit y Helm que se retargetean.
 # Faro a la Deriva - Guardafaro: modelo, rig y animaciones generados con Blender (reproducible).
 #
 # Uso (desde la raiz del repositorio; tarda menos de un minuto):

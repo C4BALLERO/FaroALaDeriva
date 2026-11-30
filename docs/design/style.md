@@ -221,7 +221,7 @@ Objetivo de [[PROGRESS]] F6-07: **60 FPS con 4 jugadores y 40 enemigos en un PC 
 
 | Tipo | Tris LOD0 (máx.) | LOD1 | Textura | Materiales | Huesos |
 | --- | --- | --- | --- | --- | --- |
-| [[Guardafaro]] | 5.000 (objetivo 3.500) | 2.000 | Paleta 512 compartida (1024 si el pack la trae así) | 1 | ≤ 45 (Humanoid) |
+| [[Guardafaro]] | 5.000 (objetivo 3.500; el modelo de Tripo queda en 4.199, ver [[Modelos de Tripo para personajes y ecos]]) | 2.000 (Tripo: 1.800) | Paleta 512 compartida (1024 si el pack la trae así) | 1 | ≤ 45 (Humanoid) |
 | Herramientas y armas en mano | 500 | — | Paleta compartida | 1 | — |
 | Herramientas y armas en mano (realistas, desde 2026-11-27) | 2.000 (objetivo 1.500) | — (siempre en la mano, cerca de la cámara) | PBR 512 compartidas: madera, madera vieja, cuerda, piedra, hierro, latón y red (ver 2.3) | ≤ 3 | — |
 | [[Vela]] | 800 | — | Sin textura o 256 | 1 + partículas (≤ 30) | ≤ 10 |

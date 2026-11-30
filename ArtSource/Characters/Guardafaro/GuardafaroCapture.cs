@@ -1,3 +1,4 @@
+// OBSOLETO: capturas del placeholder; las del modelo de Tripo las hace GuardafaroTripoVerify.Capture.
 // Faro a la Deriva - F1-02. Capturas de la ficha: docs/adjuntos/guardafaro-variantes.png (dia),
 // guardafaro-noche.png y guardafaro-silueta.png (prueba de style.md 3.1). Usa una escena temporal sin guardar
 // y al terminar reabre Assets/Scenes/SampleScene.unity (debe estar sin cambios pendientes). Ejecutar con:

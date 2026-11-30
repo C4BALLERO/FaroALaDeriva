@@ -1,3 +1,4 @@
+// OBSOLETO (2026-11-29): comprueba el modelo de Blender; el actual es el de Tripo (GuardafaroTripoVerify.cs).
 // Faro a la Deriva - Guardafaro con el modelo de Blender: verificacion. Solo lee (simula en una escena de previsualizacion
 // que se cierra). La ultima linea es "ERRORES: n". Ejecutar despues de GuardafaroBlenderSetup.Run:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Characters/Guardafaro/GuardafaroBlenderVerify.cs" --entry "GuardafaroBlenderVerify.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 180

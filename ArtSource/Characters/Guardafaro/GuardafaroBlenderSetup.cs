@@ -1,3 +1,7 @@
+// OBSOLETO (2026-11-29): el Guardafaro usa el modelo de Tripo (GuardafaroTripoSetup.cs y GuardafaroTripoVerify.cs).
+// Run responde SKIP mientras exista GuardafaroTripo.fbx, para no deshacerlo; con ForceBlender = true vuelve al modelo
+// de Blender (prefab, controller Guardafaro.controller y materiales Guardafaro_P*), y despues habria que repetir
+// GuardafaroTripoSetup.Run para volver al de Tripo.
 // Faro a la Deriva - Guardafaro con el modelo de Blender (ficha: docs/design/characters/Guardafaro.md).
 // Pasa el FBX que genera ArtSource/Blender/Guardafaro/build_guardafaro.py a los prefabs visuales SIN cambiar lo que usan
 // el jugador en red y las armas:
@@ -43,8 +47,13 @@ public static class GuardafaroBlenderSetup
         ("Attack", false), ("Row", true), ("RowIdle", true), ("Sit", true), ("Helm", true),
     };
 
+    public static bool ForceBlender;
+    const string TripoFbx = Root + "/GuardafaroTripo.fbx";
+
     public static string Run()
     {
+        if (!ForceBlender && System.IO.File.Exists(TripoFbx))
+            return "SKIP: existe " + TripoFbx + " (modelo de Tripo). Usa GuardafaroTripoSetup.Run, o pon GuardafaroBlenderSetup.ForceBlender = true.";
         var log = new System.Text.StringBuilder();
         if (AssetDatabase.LoadAssetAtPath<Object>(FbxPath) == null)
             AssetDatabase.ImportAsset(FbxPath, ImportAssetOptions.ForceUpdate);

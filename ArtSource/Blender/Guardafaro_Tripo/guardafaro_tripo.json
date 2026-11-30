@@ -1,0 +1,160 @@
+{
+  "scale": 1.92,
+  "fps": 60,
+  "bones": [
+    "Hips",
+    "Spine",
+    "Chest",
+    "UpperChest",
+    "Neck",
+    "Head",
+    "Left_Shoulder",
+    "Left_UpperArm",
+    "Left_LowerArm",
+    "Left_Hand",
+    "Right_Shoulder",
+    "Right_UpperArm",
+    "Right_LowerArm",
+    "Right_Hand",
+    "Left_UpperLeg",
+    "Left_LowerLeg",
+    "Left_Foot",
+    "Left_Toes",
+    "Right_UpperLeg",
+    "Right_LowerLeg",
+    "Right_Foot",
+    "Right_Toes"
+  ],
+  "tris": {
+    "LOD0": 4199,
+    "LOD1": 1800
+  },
+  "socket": {
+    "bone": "Right_Hand",
+    "position": [
+      0.6209747195243835,
+      0.938720166683197,
+      0.055316563695669174
+    ],
+    "forward": [
+      -0.10010887682437897,
+      0.1126246377825737,
+      0.9885817766189575
+    ],
+    "up": [
+      -0.6759495735168457,
+      0.7213885188102722,
+      -0.15063466131687164
+    ]
+  },
+  "tint": {
+    "coat": 0.05932798981666565,
+    "coat_px": 1129644,
+    "coat_rgb": [
+      0.13387981057167053,
+      0.039936184883117676,
+      0.031739283353090286
+    ],
+    "hat": 0.05486253276467323,
+    "hat_px": 223868,
+    "hat_rgb": [
+      0.13939127326011658,
+      0.032500918954610825,
+      0.027715139091014862
+    ]
+  },
+  "clipSpeed": {
+    "Idle": 4.801144364207831e-07,
+    "Walk": 1.1681607848917106,
+    "Run": 4.257335205943031,
+    "Hit": 1.1513872844416921e-08,
+    "Die": 0.059754848079135024
+  },
+  "clips": [
+    {
+      "name": "Guardafaro_Idle",
+      "frames": 920,
+      "loop": true,
+      "seconds": 15.333333333333334
+    },
+    {
+      "name": "Guardafaro_Walk",
+      "frames": 140,
+      "loop": true,
+      "seconds": 2.3333333333333335
+    },
+    {
+      "name": "Guardafaro_Run",
+      "frames": 75,
+      "loop": true,
+      "seconds": 1.25
+    },
+    {
+      "name": "Guardafaro_Hit",
+      "frames": 102,
+      "loop": false,
+      "seconds": 1.7
+    },
+    {
+      "name": "Guardafaro_Die",
+      "frames": 332,
+      "loop": false,
+      "seconds": 5.533333333333333
+    },
+    {
+      "name": "Guardafaro_Attack",
+      "frames": 30,
+      "loop": false,
+      "seconds": 0.5
+    },
+    {
+      "name": "Guardafaro_Jump",
+      "frames": 21,
+      "loop": false,
+      "seconds": 0.35
+    },
+    {
+      "name": "Guardafaro_Fall",
+      "frames": 36,
+      "loop": true,
+      "seconds": 0.6
+    },
+    {
+      "name": "Guardafaro_Swim",
+      "frames": 66,
+      "loop": true,
+      "seconds": 1.1
+    },
+    {
+      "name": "Guardafaro_SwimIdle",
+      "frames": 132,
+      "loop": true,
+      "seconds": 2.2
+    },
+    {
+      "name": "Guardafaro_Row",
+      "frames": 66,
+      "loop": true,
+      "seconds": 1.1
+    },
+    {
+      "name": "Guardafaro_RowIdle",
+      "frames": 180,
+      "loop": true,
+      "seconds": 3.0
+    },
+    {
+      "name": "Guardafaro_Sit",
+      "frames": 180,
+      "loop": true,
+      "seconds": 3.0
+    },
+    {
+      "name": "Guardafaro_Helm",
+      "frames": 144,
+      "loop": true,
+      "seconds": 2.4
+    }
+  ],
+  "attackImpact": 0.45
+}

@@ -1,3 +1,4 @@
+// OBSOLETO: comprueba el placeholder; el modelo actual es el de Tripo (GuardafaroTripoVerify.cs).
 // Faro a la Deriva - F1-02. Verificacion del guardafaros: parametros y estados del Animator, prefabs y variantes,
 // triangulos, keywords de materiales, overrides de material, paletas BC7 (colores exactos) y simulacion del Animator.
 // Solo lee (instancia temporal que se destruye). Ejecutar con:
