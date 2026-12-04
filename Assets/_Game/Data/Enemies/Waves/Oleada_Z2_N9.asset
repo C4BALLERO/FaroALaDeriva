@@ -38,7 +38,7 @@ MonoBehaviour:
       count: 6
     - prefab: {fileID: 8796754747648947326, guid: d7ece19ff2063c142890c55e77cb9ded, type: 3}
       count: 2
-  - label: Bebedores de Luz (hueco F4-07)
+  - label: Bebedores de Luz
     time: 55
     side: 0
     spreadDegrees: 30
@@ -46,7 +46,7 @@ MonoBehaviour:
     memberInterval: 0.6
     announce: 1
     groups:
-    - prefab: {fileID: 0}
+    - prefab: {fileID: 7670364328104836603, guid: 495bedc23bfe2484d9ce91235719ed55, type: 3}
       count: 3
   - label: Cerco
     time: 75

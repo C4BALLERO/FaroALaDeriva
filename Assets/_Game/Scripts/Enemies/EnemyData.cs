@@ -62,7 +62,7 @@ namespace FaroALaDeriva.Enemies
         [Min(0f)] public float attackRange = 1f;
         [Tooltip("Margen extra en el impacto: si el objetivo se alejó más que attackRange + esto, el golpe falla.")]
         [Min(0f)] public float attackReach = 0.4f;
-        [Tooltip("Daño por golpe: a la vida del jugador (Chispa) o a la integridad del faro (Trepador).")]
+        [Tooltip("Daño por golpe: a la vida del jugador (Chispa, mordisco del Bebedor) o a la integridad del faro (Trepador).")]
         [Min(0f)] public float attackDamage = 8f;
         [Tooltip("Desde el inicio del ataque hasta el impacto (el salto del clip llega al frente a los 0,26 s).")]
         [Min(0f)] public float attackImpactTime = 0.26f;
@@ -118,6 +118,47 @@ namespace FaroALaDeriva.Enemies
         public float deckLeapApex = 3f;
         [Tooltip("Con el objetivo a más de esto (m) va directo a él; más cerca ocupa su hueco del anillo.")]
         [Min(0f)] public float deckRingApproach = 3f;
+
+        [Header("Vuelo y robo de luz (Bebedor de Luz, ver LightDrinkerBehaviour)")]
+        [Tooltip("Velocidad de vuelo hacia la lámpara (m/s, en 3D).")]
+        [Min(0f)] public float flySpeed = 3f;
+        [Tooltip("Altura de crucero del pivote (espacio local del faro; la cubierta está a 1,2 m).")]
+        public float flyHeight = 4f;
+        [Tooltip("Radio (m desde el eje del faro) por el que rodea la torre si llega por el lado contrario a la lámpara.")]
+        [Min(1f)] public float orbitRadius = 8f;
+        [Tooltip("Con el rumbo a menos de esto (grados) del de la lámpara ya va recto a ella.")]
+        [Range(5f, 90f)] public float approachSectorDegrees = 35f;
+        [Tooltip("Distancia horizontal a su sitio de beber en la que empieza a bajar desde la altura de crucero.")]
+        [Min(0.1f)] public float descendDistance = 3.5f;
+        [Tooltip("Distancia a su sitio de beber a la que se engancha a la lámpara.")]
+        [Min(0.05f)] public float latchDistance = 0.6f;
+        [Tooltip("Tiempo para pasar de volar a estar pegado a la lámpara.")]
+        [Min(0.01f)] public float latchDuration = 0.5f;
+        [Tooltip("Punto al que acerca la boca, en el espacio local de la lámpara (+Z = frente; boca de carga a 1,1 m).")]
+        public Vector3 drinkMouthTarget = new Vector3(0f, 1.15f, 0.3f);
+        [Tooltip("Hueso Mouth respecto al pivote durante el clip Drink (medido: 0; 1,16; 1,23).")]
+        public Vector3 drinkMouthOffset = new Vector3(0f, 1.16f, 1.23f);
+        [Tooltip("Sitios alrededor de la lámpara (1 = delante; 2 y 3 giran este ángulo a cada lado de la boca).")]
+        [Range(1, 3)] public int drinkSlots = 3;
+        [Range(0f, 80f)] public float drinkSlotDegrees = 40f;
+        [Tooltip("Cada cuánto da un trago (el clip Drink hace dos tragos en 1,2 s).")]
+        [Min(0.05f)] public float sipInterval = 0.6f;
+        [Tooltip("Combustible que quita del faro en cada trago (1 Aceite de Luz = 5).")]
+        [Min(0f)] public float fuelPerSip = 1f;
+        [Tooltip("Combustible que le cabe: lleno, se va volando con lo robado.")]
+        [Min(0.1f)] public float fuelCapacity = 15f;
+        [Tooltip("Parte de lo robado que devuelve como Aceite de Luz a quien lo mata (se suma a lootAmount; redondeo hacia abajo).")]
+        [Range(0f, 1f)] public float stolenOilReturn = 0.75f;
+        [Tooltip("Velocidad al huir lleno (o con el faro apagado).")]
+        [Min(0f)] public float fleeSpeed = 2.5f;
+        [Tooltip("Al huir, a esta distancia del eje del faro desaparece con lo robado.")]
+        [Min(1f)] public float fleeDistance = 42f;
+        [Tooltip("Golpeado o aturdido se suelta de la lámpara con este empuje hacia fuera (m/s).")]
+        [Min(0f)] public float detachPushSpeed = 2f;
+        [Tooltip("Tras soltarse por un golpe, tiempo antes de volver a la lámpara.")]
+        [Min(0f)] public float detachRecoverTime = 0.4f;
+        [Tooltip("Aturdido o muerto en el aire baja a esta velocidad (m/s) hasta la cubierta o el mar.")]
+        [Min(0f)] public float stunSinkSpeed = 0.6f;
 
         [Header("Golpes, aturdido y muerte")]
         [Tooltip("Al recibir daño se queda quieto este tiempo (0 = no se frena).")]

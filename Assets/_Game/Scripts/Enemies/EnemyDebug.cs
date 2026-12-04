@@ -22,9 +22,14 @@ namespace FaroALaDeriva.Enemies
     //   FaroALaDeriva.Enemies.EnemyDebug.ResetStructureStats()     // host: pone a cero el daño medido a la estructura
     //   FaroALaDeriva.Enemies.EnemyDebug.WallJitter(true)          // cualquiera: empieza a medir los tirones en la pared
     //   FaroALaDeriva.Enemies.EnemyDebug.WallJitter()              // cualquiera: rango de la posición visual en el faro
+    // Bebedor de Luz (F4-07):
+    //   FaroALaDeriva.Enemies.EnemyDebug.SpawnBebedor(0)           // host (editor): Bebedor en el mar al norte (rumbo 0°)
+    //   FaroALaDeriva.Enemies.EnemyDebug.SpawnBebedor(225, 20)     // host (editor): rumbo y distancia
+    //   FaroALaDeriva.Enemies.EnemyDebug.Drinkers()                // cualquiera: fase, sitio, robado, bebe, combustible
+    //   FaroALaDeriva.Enemies.EnemyDebug.ResetDrinkerStats()       // host: pone a cero lo robado/devuelto medido
     //   FaroALaDeriva.Enemies.EnemyDebug.SendToClones("Climbers")  // editor MPPM: lo ejecuta cada clon
-    //     (órdenes: List, Climbers, WallJitterStart, WallJitter, SpawnTrepador(a), Leave; en un clon las de host se
-    //     rechazan. Leave: el clon sale de la partida y vuelve a entrar solo si el principal le reenvía el código)
+    //     (órdenes: List, Climbers, Drinkers, WallJitterStart, WallJitter, SpawnTrepador(a), Leave; en un clon las de
+    //     host se rechazan. Leave: el clon sale de la partida y vuelve a entrar solo si el principal le reenvía el código)
     public static class EnemyDebug
     {
         // Escribe en consola los cambios de estado y el daño recibido (lo activa EnemyDirector según su config).
@@ -33,6 +38,8 @@ namespace FaroALaDeriva.Enemies
         public static bool LogLoot = true;
         // Escribe en consola cada aviso de Trepador recibido (en cada instancia).
         public static bool LogClimbers = true;
+        // Escribe en consola cuando un Bebedor de Luz se va o escapa con lo robado (host).
+        public static bool LogDrinkers = true;
 
         public static string List()
         {
@@ -185,6 +192,65 @@ namespace FaroALaDeriva.Enemies
             return sb.ToString();
         }
 
+        // ---------- Bebedor de Luz (F4-07) ----------
+
+        // Host: eco de 'prefab' en el mar en el rumbo dado (grados en el mundo: 0 = norte/+Z, 90 = este/+X).
+        public static string SpawnAtSea(NetworkObject prefab, float bearingDegrees = 0f, float distance = 26f)
+        {
+            var director = EnemyDirector.Instance;
+            if (director == null || director.Object == null || !director.Object.IsValid) return "sin EnemyDirector";
+            if (!director.HasStateAuthority) return "SpawnAtSea solo en el host";
+            if (prefab == null) return "sin prefab";
+            var brain = director.HostSpawnAtSea(prefab, bearingDegrees, distance);
+            if (brain == null) return "no se pudo crear (límite de enemigos)";
+            var p = brain.transform.position;
+            return $"{brain.name} rumbo {Mathf.Repeat(bearingDegrees, 360f):F0}° a {distance:F0} m pos=({p.x:F1},{p.y:F2},{p.z:F1})";
+        }
+
+#if UNITY_EDITOR
+        public const string BebedorPrefabPath = "Assets/_Game/Prefabs/Enemies/BebedorDeLuz.prefab";
+
+        // Host (solo editor): Bebedor de Luz en el mar.
+        public static string SpawnBebedor(float bearingDegrees = 0f, float distance = 26f)
+        {
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<NetworkObject>(BebedorPrefabPath);
+            return prefab == null ? "falta " + BebedorPrefabPath : SpawnAtSea(prefab, bearingDegrees, distance);
+        }
+#endif
+
+        // Estado de los Bebedores. En el host incluye la fase y el sitio; en un cliente, lo que ve (red).
+        public static string Drinkers()
+        {
+            var sb = new StringBuilder();
+            var state = LighthouseState.Instance;
+            var fuel = state != null && state.IsReady ? $"{state.Fuel:0.##}/{state.FuelMax:0}" : "-";
+            sb.AppendLine($"Combustible {fuel} · robado {LightDrinkerBehaviour.HostFuelStolen:0.##} en {LightDrinkerBehaviour.HostSips} tragos · " +
+                          $"escapados {LightDrinkerBehaviour.HostFled} con {LightDrinkerBehaviour.HostFuelEscaped:0.##} · " +
+                          $"aceite devuelto {LightDrinkerBehaviour.HostOilReturned} · mordiscos {LightDrinkerBehaviour.HostBites}");
+            Transform faro = state != null ? state.transform : null;
+            foreach (var brain in EnemyRegistry.All)
+            {
+                if (brain == null || brain.Object == null || !brain.Object.IsValid) continue;
+                if (!(brain.Behaviour is LightDrinkerBehaviour drinker)) continue;
+                var visual = brain.GetComponent<LightDrinkerVisual>();
+                var p = brain.transform.position;
+                var local = faro != null ? faro.InverseTransformPoint(p) : p;
+                var peer = brain.Runner.IsServer ? "host" : "cliente";
+                var detail = brain.HasStateAuthority ? drinker.Describe() : string.Empty;
+                sb.AppendLine($"  [{peer} tick {brain.Runner.Tick.Raw}] {brain.name} {brain.State} vida={brain.Health:F1}/{brain.MaxHealth:F0} " +
+                              $"bebe={(visual != null && visual.Drinking)} robado={(visual != null ? visual.FuelStolen : 0f):0.##} " +
+                              $"plataforma={(brain.PlatformId.IsValid ? "faro" : "-")} pos=({p.x:F2},{p.y:F2},{p.z:F2}) " +
+                              $"local=({local.x:F2},{local.y:F2},{local.z:F2}) botín={brain.LootDropped} {detail}");
+            }
+            return sb.ToString();
+        }
+
+        public static string ResetDrinkerStats()
+        {
+            LightDrinkerBehaviour.ResetHostStats();
+            return "estadísticas de los Bebedores a cero";
+        }
+
         public static string ResetStructureStats()
         {
             TrepadorBehaviour.ResetHostStats();
@@ -240,6 +306,7 @@ namespace FaroALaDeriva.Enemies
                 {
                     case "List": result = List(); break;
                     case "Climbers": result = Climbers(); break;
+                    case "Drinkers": result = Drinkers(); break;
                     case "WallJitterStart": result = WallJitter(true); break;
                     case "WallJitter": result = WallJitter(); break;
                     case "SpawnTrepador": result = SpawnTrepador(command.A); break;
