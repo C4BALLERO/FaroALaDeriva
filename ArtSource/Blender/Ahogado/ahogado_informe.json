@@ -1,0 +1,70 @@
+{
+ "bones": 21,
+ "lods": {
+  "Ahogado_LOD0": {
+   "tris": 2594,
+   "verts": 1455,
+   "min": [
+    -0.964,
+    0.0,
+    -0.434
+   ],
+   "max": [
+    0.99,
+    2.33,
+    0.626
+   ]
+  },
+  "Ahogado_LOD1": {
+   "tris": 984,
+   "verts": 618,
+   "min": [
+    -0.947,
+    0.0,
+    -0.451
+   ],
+   "max": [
+    0.979,
+    2.33,
+    0.629
+   ]
+  }
+ },
+ "clips": {
+  "Ahogado_Idle": {
+   "frames": 90,
+   "length": 3.0,
+   "loop": true
+  },
+  "Ahogado_Move": {
+   "frames": 54,
+   "length": 1.8,
+   "loop": true
+  },
+  "Ahogado_Attack": {
+   "frames": 42,
+   "length": 1.4,
+   "loop": false
+  },
+  "Ahogado_Emerge": {
+   "frames": 72,
+   "length": 2.4,
+   "loop": false
+  },
+  "Ahogado_Hit": {
+   "frames": 15,
+   "length": 0.5,
+   "loop": false
+  },
+  "Ahogado_Stunned": {
+   "frames": 60,
+   "length": 2.0,
+   "loop": true
+  },
+  "Ahogado_Die": {
+   "frames": 60,
+   "length": 2.0,
+   "loop": false
+  }
+ }
+}

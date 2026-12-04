@@ -8,6 +8,8 @@ tags: [faro, arte, estilo]
 
 # Guía visual — Faro a la Deriva
 
+**Dirección vigente desde el 4 de diciembre de 2026:** [[Dirección Rubber Hose]]. Sus reglas de tinta, silueta, color y animación sustituyen la paleta artística anterior. Los presupuestos técnicos y anclajes de gameplay de esta guía siguen siendo aplicables.
+
 > Fuente única de verdad para el aspecto del juego: paleta, presupuesto de polígonos y siluetas. La usan los agentes `personajes`, `mundo`, `ui` y `audio-vfx` para decidir sin preguntar. Se deriva de la sección "Arte" del [[GDD]]. Si una decisión no está cubierta aquí, aplica las **reglas de oro** y anota la decisión en tu resumen para el orquestador.
 
 ## Reglas de oro
@@ -226,10 +228,10 @@ Objetivo de [[PROGRESS]] F6-07: **60 FPS con 4 jugadores y 40 enemigos en un PC 
 | Herramientas y armas en mano (realistas, desde 2026-11-27) | 2.000 (objetivo 1.500) | — (siempre en la mano, cerca de la cámara) | PBR 512 compartidas: madera, madera vieja, cuerda, piedra, hierro, latón y red (ver 2.3) | ≤ 3 | — |
 | [[Vela]] | 800 | — | Sin textura o 256 | 1 + partículas (≤ 30) | ≤ 10 |
 | Ecos pequeños: [[Chispa Gris]], [[Gaviota de Bruma]] | 1.500 | 600 | Sin textura (máscara de núcleo en color de vértice) | 1 (`Eco_Niebla`) | ≤ 20 |
-| Ecos medianos: [[Trepador]], [[Bebedor de Luz]] | 3.000 | 1.200 | Igual | 1 (`Eco_Niebla`) | ≤ 30 |
-| Ecos grandes: [[Ahogado]] | 5.000 | 2.000 | Igual | 1 (`Eco_Niebla`) | ≤ 40 |
-| [[El Tío]] | 5.000 | 2.000 | 512–1024 | ≤ 2 | ≤ 45 |
-| Jefes: [[Medusa Madre]], [[Capitán de Niebla]], [[Guardián Ahogado]] | 15.000 | 6.000 | 1024 (2048 solo el Guardián Ahogado) | ≤ 2 | ≤ 75 |
+| Ecos medianos: [[Trepador]], [[Bebedor de Luz]] | 3.000 (Bebedor, procedural en Blender: 1.173) | 1.200 (Bebedor: 488) | Igual | 1 (`Eco_Niebla`; el Bebedor cambia a `Bebedor_Lleno`) | ≤ 30 (Bebedor: 14) |
+| Ecos grandes: [[Ahogado]] | 5.000 (procedural en Blender: 2.594) | 2.000 (984) | Igual | 1 (`Eco_Niebla`) | ≤ 40 (21) |
+| [[El Tío]] | 5.000 (procedural en Blender: 2.848) | 2.000 (1.092) | 512–1024 (usa una paleta de 4 × 4 colores en 64 px + emisión de los ojos) | ≤ 2 (1, Simple Lit) | ≤ 45 (19) |
+| Jefes: [[Medusa Madre]], [[Capitán de Niebla]], [[Guardián Ahogado]] | 15.000 (Capitán, procedural en Blender: 3.301) | 6.000 (Capitán: 1.335) | 1024 (2048 solo el Guardián Ahogado; el Capitán no lleva textura) | ≤ 2 (Capitán: 1) | ≤ 75 (Capitán: 22) |
 | Faro, cada piso | 6.000 | 3.000 | Paleta del mundo 512 + atlas 1024 | ≤ 2 por piso | — |
 | Lámpara / sala del haz | 4.000 | 2.000 | Atlas del faro | ≤ 2 (uno emisivo) | — |
 | Faro, cada piso (realista, desde 2026-11-27) | 10.000 (orientativo 8.000–10.000) | 3.000 | PBR 1024 compartidas por todo el faro: sillería, encalado, hierro y los tablones del paso 1 (ver 2.3) | ≤ 5 por piso, los mismos en todos | — |

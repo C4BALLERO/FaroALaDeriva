@@ -1,0 +1,50 @@
+{
+ "bones": 19,
+ "lods": {
+  "ElTio_LOD0": {
+   "tris": 2848,
+   "verts": 1625,
+   "min": [
+    -0.6,
+    -0.49,
+    -0.381
+   ],
+   "max": [
+    0.6,
+    1.62,
+    0.694
+   ]
+  },
+  "ElTio_LOD1": {
+   "tris": 1092,
+   "verts": 695,
+   "min": [
+    -0.6,
+    -0.49,
+    -0.372
+   ],
+   "max": [
+    0.6,
+    1.62,
+    0.683
+   ]
+  }
+ },
+ "clips": {
+  "ElTio_Idle": {
+   "frames": 120,
+   "length": 4.0,
+   "loop": true
+  },
+  "ElTio_Bless": {
+   "frames": 78,
+   "length": 2.6,
+   "loop": false
+  },
+  "ElTio_Angry": {
+   "frames": 66,
+   "length": 2.2,
+   "loop": false
+  }
+ }
+}

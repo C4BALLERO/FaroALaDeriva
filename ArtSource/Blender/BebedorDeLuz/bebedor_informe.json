@@ -1,0 +1,70 @@
+{
+ "bones": 14,
+ "lods": {
+  "BebedorDeLuz_LOD0": {
+   "tris": 1173,
+   "verts": 726,
+   "min": [
+    -0.364,
+    0.0,
+    -0.251
+   ],
+   "max": [
+    0.364,
+    1.978,
+    0.72
+   ]
+  },
+  "BebedorDeLuz_LOD1": {
+   "tris": 488,
+   "verts": 352,
+   "min": [
+    -0.364,
+    0.0,
+    -0.251
+   ],
+   "max": [
+    0.36,
+    1.978,
+    0.72
+   ]
+  }
+ },
+ "clips": {
+  "BebedorDeLuz_Idle": {
+   "frames": 72,
+   "length": 2.4,
+   "loop": true
+  },
+  "BebedorDeLuz_Move": {
+   "frames": 48,
+   "length": 1.6,
+   "loop": true
+  },
+  "BebedorDeLuz_Attack": {
+   "frames": 30,
+   "length": 1.0,
+   "loop": false
+  },
+  "BebedorDeLuz_Drink": {
+   "frames": 36,
+   "length": 1.2,
+   "loop": true
+  },
+  "BebedorDeLuz_Hit": {
+   "frames": 15,
+   "length": 0.5,
+   "loop": false
+  },
+  "BebedorDeLuz_Stunned": {
+   "frames": 48,
+   "length": 1.6,
+   "loop": true
+  },
+  "BebedorDeLuz_Die": {
+   "frames": 42,
+   "length": 1.4,
+   "loop": false
+  }
+ }
+}

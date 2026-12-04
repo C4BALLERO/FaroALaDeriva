@@ -1,0 +1,70 @@
+{
+ "bones": 22,
+ "lods": {
+  "CapitanDeNiebla_LOD0": {
+   "tris": 3301,
+   "verts": 1993,
+   "min": [
+    -0.988,
+    0.03,
+    -0.883
+   ],
+   "max": [
+    0.988,
+    3.83,
+    0.88
+   ]
+  },
+  "CapitanDeNiebla_LOD1": {
+   "tris": 1335,
+   "verts": 902,
+   "min": [
+    -0.988,
+    0.03,
+    -0.869
+   ],
+   "max": [
+    0.978,
+    3.83,
+    0.88
+   ]
+  }
+ },
+ "clips": {
+  "CapitanDeNiebla_Idle": {
+   "frames": 90,
+   "length": 3.0,
+   "loop": true
+  },
+  "CapitanDeNiebla_Move": {
+   "frames": 60,
+   "length": 2.0,
+   "loop": true
+  },
+  "CapitanDeNiebla_Attack": {
+   "frames": 48,
+   "length": 1.6,
+   "loop": false
+  },
+  "CapitanDeNiebla_Summon": {
+   "frames": 60,
+   "length": 2.0,
+   "loop": false
+  },
+  "CapitanDeNiebla_Hit": {
+   "frames": 18,
+   "length": 0.6,
+   "loop": false
+  },
+  "CapitanDeNiebla_Stunned": {
+   "frames": 60,
+   "length": 2.0,
+   "loop": true
+  },
+  "CapitanDeNiebla_Die": {
+   "frames": 75,
+   "length": 2.5,
+   "loop": false
+  }
+ }
+}
