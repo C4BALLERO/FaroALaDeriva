@@ -3,182 +3,238 @@ tipo: personaje
 categoria: eco
 zona: 1
 estado: en-unity
-modelo: placeholder
-fecha: 2026-11-06
-tags: [personaje, eco, enemigo, trepador]
+modelo: tripo
+estilo: rubber-hose
+fecha: 2026-12-04
+tags: [personaje, eco, enemigo, trepador, tripo, rubber-hose]
 ---
 
 # Trepador
 
-> Eco largo y de patas finas que repta hasta el faro, **escala sus paredes y daña la estructura** (integridad). Aparece desde la Zona 1 (ver [[GDD]], "Enemigos (ecos)").
+> Eco de patas finas que repta hasta el faro, **escala sus paredes y daña la estructura** (integridad). Aparece desde la Zona 1 (ver [[GDD]], "Enemigos (ecos)").
 
-> [!warning] Modelo placeholder
-> El modelo actual está hecho con mallas low-poly generadas por código (elipsoides, conos y tubos), porque aún no hay packs del Asset Store (F0-07) y el proyecto no hace modelado propio. Ver [[Adelantar islas y enemigos]]. Se conservan el prefab, el Animator, los parámetros y el material cuando llegue el modelo definitivo: solo se cambia el hijo `Model`.
+> [!info] Modelo de Tripo con estilo Rubber Hose (2026-12-04)
+> El modelo es la araña que el usuario generó, rigó y animó en Tripo ([[Modelos de Tripo para personajes y ecos]]): su esqueleto de 34 huesos (preset octópodo) y su walk son la base. Los clips del juego se hicieron en Blender sobre ese mismo rig. Lleva el estilo de [[Dirección Rubber Hose]] (RH-06): contorno de tinta, sombra dura de un corte, ojos ovalados con pupila en cuña, patas en arco y anticipación y recuperación en todos los clips. Sustituye al placeholder de piezas generadas por código sin romper el contrato: mismos prefabs y GUID, mismos parámetros del Animator, mismo `CoreAnchor`, mismos componentes de red.
 
 ## Silueta
 
-Horizontal y en "X". Se reconoce a 20 m por tres rasgos ([[style]] §3.3):
+Araña baja y ancha. Se reconoce a 20 m por tres rasgos ([[style]] §3.3):
 
-- **Cuerpo largo y bajo** en tres partes (cabeza, tórax y abdomen), con púas dorsales y un aguijón detrás.
-- **Seis patas finas y largas**, más anchas que el cuerpo: delante, a los lados y detrás, formando una "X" vista desde arriba.
-- **Garras delanteras largas** que apuntan hacia delante: su rasgo único. Pegado a la pared del faro se lee de perfil, como un insecto aplastado contra la piedra.
+- **Ocho patas largas en arco**, mucho más anchas que el cuerpo (1,38 m de punta a punta, frente a 0,4 m de cuerpo). Vista desde arriba es una estrella; de perfil, una fila de arcos altos.
+- **Cuerpo en dos partes:** cefalotórax delante y un abdomen redondo y alto detrás. Es lo único macizo de la silueta.
+- **Dos ojos ovalados** cian, juntos en la frente, con pupila de tinta. Son su núcleo y el único punto de luz.
 
-Dos **ojos en fila** cian son su núcleo; es el único punto de luz.
+El **contorno de tinta** recorta las patas finas de día y de noche: sin él, se perderían en el fondo.
 
 No debe confundirse con:
 
-- La [[Chispa Gris]]: la Chispa es redonda y compacta; el Trepador es largo y delgado.
-- Un [[Guardafaro]]: el Trepador es horizontal y no llega a la rodilla del jugador.
+- La [[Chispa Gris]]: la Chispa es un perro compacto de cuatro patas y un ojo rojo; el Trepador es una araña ancha de ocho patas y dos ojos cian.
+- Un [[Guardafaro]]: el Trepador es horizontal y le llega a la cadera.
 
-**Prueba de silueta** ([[style]] §3.1): material negro sin luz, fondo `#33445C`, cámara a 20 m, 1080p, FOV vertical 60°. El Trepador mide unos 32 px de alto y unos 67 px de largo, frente a los ~85 px de alto del guardafaro. En la tira, de izquierda a derecha: guardafaro, Chispa de frente, Chispa de perfil, Trepador de frente, Trepador de perfil y Chispa en pleno salto. De frente se lee como una araña de patas abiertas; de perfil, como un cuerpo largo con patas y púas.
+**Prueba de silueta** ([[style]] §3.1): la tira de abajo es la del placeholder (2026-11-06), de seis patas y garras. La araña es más ancha y algo más baja, y la "X" de patas se lee igual o mejor. Falta repetir la tira con el modelo nuevo (ver **Pendiente**).
 
 ![[ecos-silueta.png]]
 
 ## Tamaño
 
-- Alto: **0,68 m** (lomo con púas). Largo: **1,42 m** de la punta de las garras al aguijón (0,74 m hacia delante del pivote y 0,68 m hacia atrás). Ancho: **1,48 m** con las patas abiertas.
+- Alto: **0,73 m** (lomo del abdomen). Ancho: **1,38 m** con las patas abiertas. Largo: **1,32 m** de las patas delanteras a las traseras (0,66 m a cada lado del pivote).
 - Pivote a los pies (suelo en y = 0), 1 unidad = 1 m, Y arriba, mira hacia +Z.
 - **Para trepar**, la IA gira la raíz para que su +Y coincida con la normal de la pared del faro y su +Z apunte hacia donde sube. El pivote queda sobre la superficie de la pared.
-- **Triángulos:** 600 en 3 renderers (límite de [[style]] §2.1 para ecos medianos: 3.000 en LOD0, 1.200 en LOD1). El placeholder ya cabe en el presupuesto de LOD1, así que no lleva LOD Group; el modelo definitivo sí lo necesitará.
+- **Triángulos:** LOD0 **1.488** (1.328 del cuerpo + 160 de los ojos) y LOD1 **588** (516 + 72). Objetivo de RH-06 para los ecos: unos 1.500 / 600 (el límite de [[style]] §2.1 para ecos medianos es 3.000 / 1.200). La araña de Tripo trae 20.205.
+- **Huesos:** **40**: los 34 del rig de Tripo, que se conservan, y 6 de dos patas a las que el auto-rig no les dio cadena. Pasa del objetivo de 30 de [[style]] §2.1 (ver **Pendiente**). 38 de los 40 deforman.
 
 ## Paleta
 
-Colores de [[style]] §1.5. Sin amarillo: es exclusivo de la luz del faro.
+Colores de [[style]] §1.5 y de [[Dirección Rubber Hose]]. Sin amarillo: es exclusivo de la luz del faro.
 
 | Uso | Color (hex) |
 | --- | --- |
-| Cuerpo | `#161C28` (casi negro azulado, sin especular) |
+| Cuerpo (translúcido) | `#161C28` (casi negro azulado) |
 | Borde / disolución | `#3A4A63` |
-| Núcleo (ojos) y borde fresnel | `#8FF0F5` (cian espectral, intensidad HDR 1,8) |
+| Ojos (núcleo, intensidad HDR 1,8) y borde fresnel | `#8FF0F5` (cian espectral) |
+| Contorno y pupilas (tinta Rubber Hose) | `#211923` (berenjena casi negra) |
 | Destello de golpe | `#C9D6DC` |
 
 ## Materiales
 
-- **Un solo material**, `Eco_Trepador.mat`, del shader compartido de niebla `FaroALaDeriva/Eco Niebla` (`Assets/_Game/Art/Characters/Ecos/Eco_Niebla.shader`). Los valores comunes vienen de la plantilla `Eco_Niebla_Base.mat`. El shader está descrito en la ficha de [[Chispa Gris]] (sección "Materiales"): opaco con alpha clip y dither, ruido animado, máscara de núcleo en color de vértice, niebla limitada, sin sombras, compatible con el SRP Batcher.
-- **Color de vértice:** R = núcleo (solo los dos ojos), G = deshilachado (puntas de las púas, aguijón y garras).
-- **Menos deshilachado que la Chispa** (`_FrayAmount` 0,4 en vez de 0,55) y menos bamboleo, para que las patas finas no desaparezcan con el dither.
-- Archivo: `Assets/_Game/Art/Characters/Trepador/Materials/Eco_Trepador.mat`.
+- **Un solo material**, `Eco_Trepador.mat` (mismo GUID que el del placeholder), del shader compartido de los ecos `FaroALaDeriva/Eco Niebla` (`Assets/_Game/Art/Characters/Ecos/Eco_Niebla.shader`, sin cambios). El shader está descrito en la ficha de [[Chispa Gris]] (sección "Materiales").
+- **Opciones activas:** las cinco del estilo, como la Chispa:
+  - `_ECO_TRANSLUCENT`: fantasma translúcido, cola 3000, interior al 80 % y borde al 95 %. Solo se ve la cara más cercana; los ojos son opacos.
+  - `_ECO_NORMALMAP`: `TrepadorTripo_Normal.png`, 512 BC5, horneado de la araña de Tripo. Solo en LOD0.
+  - `_ECO_OUTLINE`: contorno de tinta de grosor constante en pantalla.
+  - `_ECO_TOON`: sombra dura de un corte.
+  - `_ECO_EYE`: anillo de tinta y pupila ovalada con una cuña, pintados sobre cada ojo. Los ojos son esferas propias con UV de esfera unidad, ovaladas (0,85 × 1,2) y de 4,5 cm de radio, para que se lean de noche.
+- **Color de vértice como máscara**: R = núcleo (los dos ojos), G = deshilachado extra (puntas de las patas y de los colmillos), B = usar el mapa normal (LOD0).
+- **No proyecta ni recibe sombras.** Compatible con el SRP Batcher.
 
 **Parámetros del material**
 
 | Parámetro | Valor en el Trepador | Para qué |
 | --- | --- | --- |
-| `_BodyColor` | `#161C28` | Cuerpo |
-| `_EdgeColor` | `#3A4A63` | Borde y hacia dónde se deshilacha |
-| `_LightResponse` | 0,35 | Cuánto lo tiñe la luz de la escena |
-| `_CoreColor` | `#8FF0F5` | Núcleo y fresnel |
-| `_CoreIntensity` | **1,8** | Intensidad HDR del núcleo (1,6–2,0) |
-| `_FresnelStrength` / `_FresnelPower` | **0,32** / 2,5 | Borde que recorta la silueta |
-| `_FrayAmount` | **0,4** | Deshilachado de bordes |
-| `_NoiseScale` / `_NoiseSpeed` | **6** / 0,8 | Grano y velocidad del ruido |
-| `_WobbleAmount` | **0,01** m | Bamboleo de vértices |
-| `_HitFlash` | 0 | **Animable.** Destello de golpe (0–1) |
-| `_HitColor` | `#C9D6DC` | Color del destello |
-| `_Stunned` | 0 | **Animable.** Aturdido (0–1): los ojos parpadean y el ruido se acelera |
-| `_Dissolve` | 0 | **Animable.** Disolución al morir (0–1) |
-| `_DissolveEdge` | 0,08 | Ancho del borde cian que avanza al disolverse |
-| `_FogLimitBody` / `_FogLimitCore` | 0,6 / 0,3 | Mezcla máxima de niebla de escena |
+| `_BodyColor` / `_EdgeColor` | `#161C28` / `#3A4A63` | Cuerpo y borde |
+| `_LightResponse` | **0,5** | Cuánto lo tiñe la luz (para que se lea la sombra dura) |
+| `_CoreColor` / `_CoreIntensity` | `#8FF0F5` / 1,8 | Ojos |
+| `_RimColor` | `#8FF0F5` | Borde fresnel |
+| `_FresnelStrength` / `_FresnelPower` | **0,35** / **2,2** | Borde que recorta la silueta |
+| `_FrayAmount` / `_NoiseScale` | **0,3** / **9** | Deshilachado de bordes y grano del ruido |
+| `_WobbleAmount` | **0,006** m | Bamboleo pequeño: las patas son finas |
+| `_Translucent`, `_Opacity`, `_EdgeOpacity` | **1**, **0,8**, **0,95** | Fantasma translúcido |
+| `_UseNormalMap`, `_BumpMap` | **1**, `TrepadorTripo_Normal` | Mapa normal |
+| `_Outline`, `_OutlineColor` | **1**, **`#211923`** | Contorno de tinta |
+| `_OutlineWidth` / `_OutlineMaxWidth` | 0,006 / 0,09 | Grosor en pantalla / máximo en clip |
+| `_Toon`, `_ToonCut`, `_ToonShade` | **1**, 0,1, 0,35 | Sombra dura |
+| `_Eye`, `_PupilSize` | **1**, (0,36; 0,5; -0,06) | Pupilas en cuña |
+| `_HitFlash`, `_Stunned`, `_Dissolve` | 0 | **Animables** por `EnemyVisual` con una instancia temporal (no cambia) |
 
-En **negrita** los valores propios del Trepador; el resto son los de la plantilla.
+En **negrita** los valores que cambian respecto a la plantilla `Eco_Niebla_Base.mat`.
 
 ## Prefab
 
-`Assets/_Game/Prefabs/Enemies/Trepador_Visual.prefab`. Jerarquía (las rutas importan: los clips animan estos nombres):
+`Assets/_Game/Prefabs/Enemies/Trepador_Visual.prefab` (mismo GUID; mismos fileID de la raíz, su `Animator` y `Model`, a los que apunta `Trepador.prefab`). Jerarquía:
 
 ```
-Trepador_Visual            (Animator, sin root motion)
-└─ Model
-   └─ Root                 (se levanta al atacar, salta y se da la vuelta al morir)
-      ├─ Body              (cabeza, tórax, abdomen, púas y ojos; pivote en (0; 0,40; 0,05) m)
-      │  └─ CoreAnchor     (entre los ojos: (0; 0,42; 0,50) m desde el pivote)
-      ├─ Legs_A            (trípode: delantera izquierda, central derecha, trasera izquierda)
-      └─ Legs_B            (trípode: delantera derecha, central izquierda, trasera derecha)
+Trepador_Visual              (Animator, sin Avatar ni root motion)
+└─ Model                     (LODGroup: LOD0 hasta ~15 m, LOD1 hasta ~80 m)
+   ├─ tripo_Root             (cefalotórax, raíz del esqueleto de Tripo)
+   │  ├─ CoreAnchor          (entre los dos ojos: (0; 0,333; 0,265) m desde la raíz)
+   │  ├─ colmillos           tripo_1_Left_Limb_0 > _1, bone_3, tripo_1_Right_Limb_0
+   │  ├─ patas de Tripo      6 cadenas (bone_7…bone_33, tripo_0_Left_Limb_1…5, tripo_Spine_0)
+   │  └─ tripo_0_Left_Limb_0 (abdomen)
+   │     ├─ tr_L3_Femur > tr_L3_Tibia > tr_L3_Tarsus   (añadida)
+   │     └─ tr_R4_Femur > tr_R4_Tibia > tr_R4_Tarsus   (añadida)
+   ├─ Trepador_LOD0          (SkinnedMeshRenderer, 1.488 tris)
+   └─ Trepador_LOD1          (SkinnedMeshRenderer, 588 tris)
 ```
 
-- Solo es visual: sin `NetworkObject`, colliders ni scripts. Componentes: `Animator`, `MeshFilter`, `MeshRenderer`, `Transform`. El prefab de red de F3-05 lo anida y escribe los parámetros del Animator.
-- `Animator`: Culling Mode "Cull Update Transforms" y `Apply Root Motion` desactivado ([[style]] §2.3).
-- `CoreAnchor` marca los ojos: sirve para enganchar VFX y como punto al que apuntar.
+| Pata | Cadena |
+| --- | --- |
+| Delantera izquierda (L1) | `bone_10` … `bone_14` |
+| Segunda izquierda (L2) | `bone_7` … `bone_9` |
+| Tercera izquierda (L3) | `tr_L3_*` (añadida) |
+| Trasera izquierda (L4) | `tripo_0_Left_Limb_1` … `_5` |
+| Delantera derecha (R1) | `bone_21` … `bone_25` |
+| Segunda derecha (R2) | `bone_26` … `bone_29` |
+| Tercera derecha (R3) | `tripo_Spine_0`, `bone_31` … `bone_33` |
+| Trasera derecha (R4) | `tr_R4_*` (añadida) |
+
+- Solo es visual: sin `NetworkObject`, colliders ni scripts. Componentes: `Animator`, `SkinnedMeshRenderer`, `LODGroup` y `Transform`. `Trepador.prefab` lo anida como hijo `Visual` y `EnemyVisual` escribe los parámetros del Animator.
+- `Animator`: Generic sin Avatar (los clips animan los huesos por ruta), Culling Mode "Cull Update Transforms", `Apply Root Motion` desactivado ([[style]] §2.3).
+- `CoreAnchor` (el mismo objeto del placeholder) cuelga ahora de `tripo_Root`, entre los ojos: sigue a la cabeza en todos los clips. Ningún script lo busca por ruta.
+- Renderers sin sombras, 4 huesos por vértice, `updateWhenOffscreen` desactivado.
 
 ## Animaciones
 
-Animator Controller: `Assets/_Game/Art/Characters/Trepador/Animations/Trepador.controller`. Es el mismo esquema que el de la [[Chispa Gris]].
+Animator Controller: `Assets/_Game/Art/Characters/Trepador/Animations/TrepadorTripo.controller` (nuevo). Los clips vienen de `TrepadorTripo.fbx` (rig Generic, 30 fps). Sin eventos de animación: la lógica no depende de ellos.
 
-**Parámetros**
+**Parámetros** (los mismos del placeholder)
 
-| Parámetro | Tipo | Uso |
+| Parámetro | Tipo | Quién lo escribe |
 | --- | --- | --- |
-| `Speed` | float | Velocidad en m/s sobre la superficie (suelo o pared) |
-| `IsGrounded` | bool (por defecto `true`) | Parámetro estándar; sin uso por ahora |
-| `Attack` | trigger | Inicio de un ataque (a la pared o a un jugador) |
-| `Hit` | trigger | Recibe daño |
-| `Stunned` | bool | Aturdido (mientras sea `true`) |
-| `Die` | trigger | Muere. No hay salida de Die |
+| `Speed` | float | `EnemyVisual`: velocidad real en m/s sobre la superficie (suelo, agua o pared) |
+| `IsGrounded` | bool (por defecto `true`) | Estándar; sin uso por ahora |
+| `Attack` | trigger | `EnemyVisual`, cuando sube `EnemyBrain.AttackCount` |
+| `Hit` | trigger | `EnemyVisual`, cuando sube `EnemyBrain.HitCount` |
+| `Stunned` | bool | `EnemyVisual`, con el estado `Stunned` |
+| `Die` | trigger | `EnemyVisual`, con el estado `Dead`. No hay salida de Die |
 
 **Estados**
 
 | Estado | Clip | Entra cuando | Sale a |
 | --- | --- | --- | --- |
-| Idle (por defecto) | `Trepador_Idle` (1,6 s, bucle) | `Speed < 0,1` | Move, Attack, Hit, Stunned, Die |
-| Move | Blend tree 1D por `Speed`: `Trepador_Move` a 0,5 m/s (timeScale 0,4) y a 3 m/s (timeScale 1,2) | `Speed > 0,0999` | Idle, Attack, Hit, Stunned, Die |
-| Attack | `Trepador_Attack` (0,6 s) | trigger `Attack` desde Idle o Move | Idle, Move o Stunned al 90 % del clip; Hit, Stunned o Die en cualquier momento |
-| Hit | `Trepador_Hit` (0,35 s) | trigger `Hit` desde cualquier estado vivo | Idle, Move o Stunned al 90 %; Die en cualquier momento |
-| Stunned | `Trepador_Stunned` (1,2 s, bucle) | `Stunned = true` desde Idle, Move o Attack (y al terminar Attack o Hit) | Idle con `Stunned = false`; Hit o Die |
-| Die | `Trepador_Die` (1 s) | trigger `Die` desde cualquier estado | Ninguna |
+| Idle (por defecto) | `Trepador_Idle` (1,6 s, bucle): respira, mueve el abdomen y da golpecitos de impaciencia con las patas delanteras | `Speed < 0,1` | Move, Attack, Hit, Stunned, Die |
+| Move | `Trepador_Move` (0,867 s, bucle): el walk de Tripo, a velocidad proporcional a `Speed` (ver abajo) | `Speed > 0,0999` | Idle, Attack, Hit, Stunned, Die |
+| Attack | `Trepador_Attack` (0,6 s): golpe con las patas delanteras | trigger `Attack` desde Idle o Move | Idle, Move o Stunned al 90 %; Hit, Stunned o Die en cualquier momento |
+| Hit | `Trepador_Hit` (0,35 s): se encoge hacia atrás y vuelve con rebote | trigger `Hit` desde cualquier estado vivo | Idle, Move o Stunned al 90 %; Die |
+| Stunned | `Trepador_Stunned` (1,2 s, bucle): mareado, el cuerpo bajo y ladeado da vueltas; las patas tiemblan y se levantan por turnos | `Stunned = true` | Idle o Move con `Stunned = false`; Hit o Die |
+| Die | `Trepador_Die` (1 s): se aplasta, da un saltito, cae y recoge las patas como una araña muerta; la disolución la hace el material | trigger `Die` | Ninguna |
 
-Prioridad en cada estado: Die > Hit > Stunned > Attack > locomoción. Aturdido, un `Attack` no hace nada (el trigger queda cargado: haz `ResetTrigger("Attack")`). Las condiciones `Less 0,1` y `Greater 0,0999` garantizan una salida también con `Speed` exactamente en 0,1. La simulación de `EcosVerify` recorre todas las transiciones y pasa.
+Prioridad en cada estado: Die > Hit > Stunned > Attack > locomoción. Aturdido, `EnemyVisual` anula el trigger `Attack`.
+
+**Andar sin patinar**
+
+- **Base: el walk de Tripo** (`preset:octopod:walk`, 21 fotogramas a 24 fps). Se usan su balanceo de la raíz, el giro del abdomen y el de los colmillos. El auto-rig de Tripo solo mueve una pata en ese walk, así que las ocho patas se animan sobre el mismo rig con IK de dos segmentos en Blender.
+- **Paso tetrápodo alterno:** L1, R2, L3 y R4 contra R1, L2, R3 y L4, con un pequeño desfase en ola de delante a atrás. Apoyo al 50 %, zancada de 0,40 m, ciclo de 26 fotogramas.
+- **Pies clavados:** mientras una pata apoya, su punta se mueve hacia atrás en línea recta a la velocidad propia del clip, **0,923 m/s** (0,40 m / 0,433 s). Con las claves horneadas, el deslizamiento medido en Blender es de 0,001 mm por fotograma.
+- **En Unity:** el estado Move usa `speed` = 1 / 0,923 multiplicado por el parámetro `Speed` (m/s reales). La reproducción va siempre exactamente a la velocidad del cuerpo: a 1,5 m/s (patrulla y trepar) el ciclo dura 0,53 s y a 2,5 m/s (persecución) 0,32 s. No hay blend tree: uno con un solo clip a varios timeScales promedia mal y patina entre umbrales.
+- **Comprobado en `TrepadorTripoVerify`:** simula el Animator y mide la velocidad de las puntas apoyadas respecto al suelo. Error mediano 0,024 m/s a 1,5 m/s (1,6 %) y 0,036 m/s a 2,5 m/s (1,4 %); los picos son el despegue y el apoyo de cada pata.
 
 **Lista**
 
-- [x] Idle: respira pegado al suelo y la cabeza tantea a los lados.
-- [x] Moverse (`Speed`): reptar en trípode alterno (0,6 s por ciclo a 2,5 m/s). Es el mismo clip para el suelo y para la pared: la IA solo gira la raíz.
-- [x] Atacar (`Attack`): se levanta sobre las patas traseras y golpea con las garras.
-- [x] Recibir golpe (`Hit`): retrocede encogido.
-- [x] Aturdido (`Stunned`): el cuerpo baja y se balancea; las patas tienen espasmos.
-- [x] Morir (`Die`): da un salto, cae panza arriba con las patas recogidas; la disolución la hace el material.
-- [ ] Transición suelo → pared (subir el borde de la cubierta). Por ahora la IA puede girar la raíz en unos 0,2–0,3 s mientras el clip de Move sigue en marcha.
+- [x] Idle
+- [x] Moverse (`Speed`): walk de Tripo, ocho patas alternas, sin patinar de 0,1 a 3 m/s o más
+- [x] Atacar (`Attack`): golpe con anticipación, impacto a los 0,32 s y recuperación con rebote
+- [x] Recibir golpe (`Hit`)
+- [x] Aturdido (`Stunned`)
+- [x] Morir (`Die`): queda sobre el suelo (punto más bajo −4 mm)
+- [ ] Transición suelo → pared (subir el borde de la cubierta). Por ahora la IA gira la raíz en unos 0,2–0,35 s mientras sigue el Move.
+- [ ] Nadar: no hay parámetro para ello. Mientras nada, el Trepador usa el Move con `Speed` = velocidad de nado.
 
-Son clips por transform sobre las piezas del placeholder. Con el modelo definitivo se sustituyen por clips del pack o del generador con los mismos estados y parámetros.
+## Estilo Rubber Hose
+
+Tarea RH-06 de [[Dirección Rubber Hose]], como la [[Chispa Gris]].
+
+- **Contorno, sombra dura y ojos de dibujo:** ver **Materiales**.
+- **Patas en arco:** los pesos de cada pata se suavizan solo entre sus propios huesos (cuatro pasadas). Las rodillas se doblan en curva y no en pico.
+- **Anticipación y recuperación en todos los clips:**
+  - **Attack (0,6 s):** echa el cuerpo atrás y alza las dos patas delanteras (0–0,18 s); golpea hacia delante con todo el cuerpo (**impacto a los 0,32 s**, igual que `attackImpactTime`); recupera con un rebote (0,42–0,6 s). Medido en Unity: el núcleo retrocede 7,5 cm, avanza 12,6 cm en el golpe (máximo a 0,33 s) y la pata delantera sube 29 cm.
+  - **Hit (0,35 s):** se encoge y retrocede; vuelve pasándose un poco.
+  - **Move:** el cuerpo da un doble rebote por ciclo y las patas que avanzan se curvan.
+  - **Idle, Stunned y Die:** cada movimiento grande empieza con un gesto contrario (agacharse antes del salto de Die, por ejemplo) y acaba con un pequeño rebote.
+
+De día, junto a un [[Guardafaro]]: un Trepador en reposo, uno andando, uno en la anticipación del ataque y uno aturdido.
+
+![[rh-trepador-dia.png]]
+
+De noche, con la niebla de escena ([[style]] §1.11), a 4, 9, 15 y 22 m. Abajo, la misma imagen en grises ([[style]] §1.10): los ojos son los puntos más claros y el contorno recorta las patas.
+
+![[rh-trepador-noche.png]]
+
+El Move de perfil: seis momentos del ciclo (0; 0,14; 0,29; 0,43; 0,58 y 0,72 s). Se ve cómo alternan los dos grupos de cuatro patas.
+
+![[rh-trepador-andar.png]]
+
+El ataque de perfil en 0; 0,10; 0,18; 0,26; 0,32 (impacto); 0,42; 0,52 y 0,6 s.
+
+![[rh-trepador-ataque.png]]
 
 ## Notas para @ia (F3-03 y F3-05)
 
-Valores orientativos de la parte visual. La lógica decide; la animación solo acompaña.
+Valores orientativos de la parte visual. La lógica decide; la animación solo acompaña. Nada de esto cambia con el modelo nuevo.
 
-- **Colisión:** cápsula **horizontal** (eje Z de la raíz), radio **0,2 m**, largo 1,2 m, centro en (0; 0,4; 0) m. Como hurtbox, radio 0,3 m para que las patas cercanas cuenten. Las patas no necesitan colisión. Para un NavMeshAgent en el suelo: radio 0,5 m y altura 0,7 m.
-- **Velocidad:** unos **2,5 m/s** en el suelo (para eso está ajustado el clip) y unos **1,5 m/s** trepando. El blend tree cubre de 0,5 a 3 m/s. Es lento a propósito: da tiempo a los jugadores a bajarlo de la pared.
+- **Colisión:** la cápsula horizontal de `Trepador.prefab` (radio 0,2 m, largo 1,2 m) cubre el cuerpo; las patas no necesitan colisión.
+- **Velocidad:** el Move no patina a ninguna velocidad, así que `climbSpeed`, `swimSpeed` y las de patrulla y persecución se pueden cambiar sin tocar la animación.
 - **`Speed`:** escribe la velocidad real sobre la superficie en m/s en cada tick, también en la pared.
-- **Trepar:** gira la raíz del prefab de red para que su +Y sea la normal de la pared del faro y su +Z apunte hacia arriba. El pivote queda sobre la superficie (no hace falta separación).
-- **Ataque al faro:** pegado a la pared (a menos de 0,3 m de la superficie). En el clip, las garras golpean a los **0,32 s**: resta integridad en ese momento con un temporizador propio en `FixedUpdateNetwork()`. Cadencia de al menos 0,8 s (el clip dura 0,6 s).
-- **Ataque a un jugador** (si lo bloquean en el suelo): unos **1,2 m** del centro del Trepador al centro del jugador; las garras llegan a 0,74 m por delante del pivote, más 0,15 m del impulso.
-- **Nada de eventos de animación ni root motion para la lógica.** Con "Cull Update Transforms", un Trepador fuera de la cámara del Host deja de animarse en el Host ([[style]] §2.3).
-- **Al recibir daño:** trigger `Hit` y `_HitFlash` de 1 a 0 en unos 0,15–0,2 s.
-- **Aturdido (haz, linterna):** `Stunned = true` y `_Stunned` a 1; al terminar, los dos a 0. Si está en la pared, decide si se suelta y cae (la animación no lo hace).
-- **Al morir:** trigger `Die` y `_Dissolve` de 0 a 1 en unos **1,0 s** (lo que dura el clip). Después, `Runner.Despawn`. El clip levanta la raíz 0,76 m sobre su +Y y la da la vuelta: en la pared, eso lo despega de la piedra, que se lee bien como "cae". Si se prefiere que caiga al suelo, la IA mueve la raíz con la gravedad mientras se disuelve.
-- **Cómo animar el material:** nunca con `MaterialPropertyBlock` (rompe el SRP Batcher, ver [[style]] §2.3). Usa una instancia temporal del material (mejor de un pool), solo mientras dura el destello, el aturdido o la muerte, y luego devuelve el `sharedMaterial`. Los cambios son visuales y locales: se disparan por RPC o por un evento de estado en cada cliente.
+- **Ataque al faro:** en el clip, el golpe llega a los **0,32 s**, como `attackImpactTime`. No hay eventos de animación.
+- **Al morir:** trigger `Die` y `_Dissolve` de 0 a 1 en **1,0 s** (lo que dura el clip). El clip ya no da la vuelta al Trepador ni lo despega: lo aplasta, le hace dar un saltito y le recoge las patas sobre su superficie. En la pared se ve como una araña que se encoge contra la piedra mientras se disuelve.
+- **Material:** se anima como antes (`_HitFlash`, `_Stunned`, `_Dissolve` en una instancia temporal de `EnemyMaterialPool`). El contorno se disuelve con el cuerpo.
 
 ## Origen del modelo
 
-- **Ahora:** placeholder generado por código. Las mallas están guardadas como assets en `Assets/_Game/Art/Characters/Trepador/Meshes/`. No usa nada de `Art/ThirdParty/`.
-- **Asset Store (F0-07):** cualquier insecto o araña low-poly de patas largas con rig genérico (mantis, zancudo, escolopendra corta). El color lo da el material de niebla, así que la textura del pack no importa.
-- **O prompt para generador 3D con IA** (añadir al prompt base de [[style]] §4.2):
+- **Original:** `ArtSource/Tripo/Trepador_Arana_RH/Trepador_Arana_Tripo_Walk.fbx`. Es la araña rigada en Tripo Studio (modelo importado `01a242bc-8138-7e34-978f-27a94461fc7b`, rigado `01a242bc-e09e-7e23-89eb-bc3bc97e0169`): 20.205 tris, 34 huesos (preset octópodo) y la acción `Armature|preset:octopod:walk`. No se modifica.
+- **Adaptación en Blender (reproducible):** `ArtSource/Blender/Trepador_Tripo/build_trepador_tripo.py` y sus módulos `tr_util.py`, `tr_mesh.py`, `tr_rig.py` y `tr_anim.py`.
+  - Muestrea el walk de Tripo, escala la araña ×1,45 y la centra.
+  - Hace simétrica la mitad derecha: en el original, la segunda pata izquierda está rota en un hilo.
+  - Separa cefalotórax, abdomen, colmillos y las ocho patas, y busca el punto de apoyo de cada una.
+  - Cierra la malla por vóxeles y la reduce a cada LOD. Hornea el mapa normal.
+  - Conserva el esqueleto de Tripo, le añade las dos cadenas que faltaban y transfiere y limpia sus pesos después de reducir.
+  - Pone los ojos propios y genera los 6 clips sobre el rig de Tripo.
+  - Escribe `TrepadorTripo.fbx`, `Textures/TrepadorTripo_Normal.png`, `trepador_tripo.json` y `TrepadorTripo.blend` (este último guarda también el walk original de Tripo como referencia).
 
-  > low-poly stylized creature made of dark smoke, long low insect-like body in three segments (head, thorax, long abdomen), small dorsal spikes and a stinger at the back, six long thin legs spread wide in an X shape, two long front claws pointing forward like a mantis, two small round eyes in a row, about 0.7 m tall and 1.4 m long, single flat dark color
+  ```
+  "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup -P ArtSource/Blender/Trepador_Tripo/build_trepador_tripo.py
+  ```
 
-  Al adaptarlo ([[style]] §4.2): reducir a 3.000 tris o menos, quitar la textura, marcar los ojos en el canal R del color de vértice y las puntas en el canal G, y asignar `Eco_Trepador.mat`. El original va en `ArtSource/Characters/Trepador/` con su `prompt.txt`.
+  Ayudas de revisión en la misma carpeta: `tr_inspect.py`, `tr_views.py` y `tr_sheet.py` (hoja de fotogramas de los clips).
+- **En Unity** (scripts fuera de `Assets/`, se ejecutan contra el Editor abierto; la cabecera de cada uno trae el comando):
+  - `ArtSource/Characters/Trepador/TrepadorTripoSetup.cs`: importador del FBX y de la normal, material, controller y prefab visual (mismos GUID y fileID). Idempotente.
+  - `ArtSource/Characters/Trepador/TrepadorTripoVerify.cs`: comprueba GUID, shader, material, clips, controller, prefab, triángulos, huesos, caras hacia fuera (volumen con signo positivo) y el prefab de red. Simula el Animator: pies en el suelo, Move sin patinar a 1,5 y 2,5 m/s, anticipación e impacto del ataque, transiciones y Die sin atravesar el suelo.
+  - `ArtSource/Characters/Trepador/TrepadorTripoCapture.cs`: rehace las cuatro capturas de **Estilo Rubber Hose**.
+- El placeholder (`TrepadorBuilder.cs`, `Meshes/`, `Trepador.controller` y sus clips) queda sin uso. No borrarlo sin avisar: `EcosVerify` y `EcosCapture` aún lo citan.
 
-**Cambiar el placeholder por el modelo definitivo**
+## Pendiente
 
-1. En `Trepador_Visual`, reemplazar el hijo `Model` por el modelo nuevo (con `CoreAnchor` entre los ojos).
-2. Sustituir los clips del controller por los nuevos, con los mismos estados y parámetros.
-3. Añadir un LOD Group (LOD1 de 1.200 tris o menos, que conserve las patas y las garras).
-4. Repetir las capturas y la prueba de silueta.
-
-**Scripts del placeholder**
-
-Están en `ArtSource/Characters/`, fuera de `Assets/`, así que Unity no los compila. Se ejecutan contra el Editor abierto con `unity command "script run" --file <script> --entry <Clase>.Run`; la cabecera de cada archivo trae el comando completo.
-
-- `Trepador/TrepadorBuilder.cs`: genera o actualiza en su sitio la plantilla `Eco_Niebla_Base.mat`, las mallas, el material, los clips, el controller y el prefab. Conserva los GUID y los fileID. Su sección "Común a los ecos" es copia idéntica de la de `ChispaGrisBuilder.cs`.
-- `Ecos/EcosVerify.cs`: comprueba los dos ecos y simula sus Animator.
-- `Ecos/EcosCapture.cs`: rehace las cuatro capturas en una escena temporal sin guardar.
+- Repetir la prueba de silueta a 20 m ([[style]] §3.1) con la araña.
+- 40 huesos frente al objetivo de 30 de [[style]] §2.1. Para bajar, habría que quitar huesos del rig de Tripo, que la tarea pide conservar.
 
 ## Comportamiento (resumen)
 
@@ -253,7 +309,7 @@ Asset: `Assets/_Game/Data/Enemies/Trepador_Data.asset` (`EnemyData`). Los crea `
 - **Haz del faro:** sí le afecta, en el agua y en la pared. El cono es 2D desde el eje de la linterna, con `minRange` 0: el Trepador está a 6,5 m del eje, dentro del alcance. Con el haz quieto apuntándole, murió en 3,05 s (16 pulsos). Girando, el haz le pasa por encima 0,67 s por vuelta. Dentro del haz, el remo hace ×2. Muerto por el haz **no** da aceite (como la Chispa).
 - **Aturdido** (haz con `stunOnHit`, linterna futura): se suelta, cae al agua (unos 0,7 s, 1 m hacia fuera), flota mientras dura el aturdido y vuelve a nadar y a trepar por el mismo punto. Probado con `StunNearest`.
 - **No ataca a los jugadores** ni los busca: un jugador nadando a su lado no le distrae. Decisión: su amenaza es el faro, y así no compite con la Chispa.
-- Muere pegado a la pared: el clip `Die` lo despega y lo da la vuelta, y se disuelve en 1 s sin dejar de seguir al faro.
+- Muere pegado a la pared: el clip `Die` lo encoge y le recoge las patas, y se disuelve en 1 s sin dejar de seguir al faro.
 
 ![[trepador-combate.png]]
 
@@ -324,6 +380,8 @@ La aparición provisional de F3-05 (1–2 Trepadores por noche desde `IslandEnem
 
 ## Capturas
 
+Las capturas del modelo actual están en **Estilo Rubber Hose**. Las de abajo son del placeholder (2026-11-06) y se conservan como referencia.
+
 De día (luz del sol `#FFE2B8`, ambiente `#9FC3C9`): un Trepador subiendo por una pared de prueba (orientado como lo hará la IA) y otro en el suelo, junto a un [[Guardafaro]] y tres [[Chispa Gris|Chispas]]:
 
 ![[ecos-chispa-trepador.png]]
@@ -344,4 +402,5 @@ La prueba de silueta a 20 m está en la sección **Silueta**.
 - Decisión: [[Adelantar islas y enemigos]]
 - Faro: [[Estado del faro]] (integridad) · [[Haz de luz]] · [[Combate]]
 - Personajes: [[Chispa Gris]] · [[Guardafaro]]
-- Tareas: [[PROGRESS]]. F3-02 (esta ficha, el shader y el prefab), F3-03 (IA base `EnemyBrain`), F3-04 ([[Chispa Gris]]), F3-05 (comportamiento en juego, sección **Comportamiento en juego (F3-05)**)
+- Estilo: [[Dirección Rubber Hose]] · Modelo: [[Modelos de Tripo para personajes y ecos]]
+- Tareas: [[PROGRESS]]. F3-02 (esta ficha, el shader y el prefab), F3-03 (IA base `EnemyBrain`), F3-04 ([[Chispa Gris]]), F3-05 (comportamiento en juego, sección **Comportamiento en juego (F3-05)**), RH-06 (modelo de Tripo y estilo Rubber Hose)

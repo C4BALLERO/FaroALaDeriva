@@ -1,0 +1,210 @@
+{
+  "source": "ArtSource/Tripo/Trepador_Arana_RH/Trepador_Arana_Tripo_Walk.fbx",
+  "tripoModel": "01a242bc-e09e-7e23-89eb-bc3bc97e0169",
+  "scale": 1.45,
+  "fps": 30,
+  "bones": [
+    "tripo_Root",
+    "tripo_1_Left_Limb_0",
+    "tripo_1_Left_Limb_1",
+    "bone_3",
+    "tripo_1_Right_Limb_0",
+    "tripo_0_Right_Limb_0",
+    "tripo_0_Left_Limb_0",
+    "bone_7",
+    "bone_8",
+    "bone_9",
+    "bone_10",
+    "bone_11",
+    "bone_12",
+    "bone_13",
+    "bone_14",
+    "bone_15",
+    "tripo_0_Left_Limb_1",
+    "tripo_0_Left_Limb_2",
+    "tripo_0_Left_Limb_3",
+    "tripo_0_Left_Limb_4",
+    "tripo_0_Left_Limb_5",
+    "bone_21",
+    "bone_22",
+    "bone_23",
+    "bone_24",
+    "bone_25",
+    "bone_26",
+    "bone_27",
+    "bone_28",
+    "bone_29",
+    "tripo_Spine_0",
+    "bone_31",
+    "bone_32",
+    "bone_33",
+    "tr_L3_Femur",
+    "tr_L3_Tibia",
+    "tr_L3_Tarsus",
+    "tr_R4_Femur",
+    "tr_R4_Tibia",
+    "tr_R4_Tarsus"
+  ],
+  "addedBones": [
+    "tr_L3_Femur",
+    "tr_L3_Tibia",
+    "tr_L3_Tarsus",
+    "tr_R4_Femur",
+    "tr_R4_Tibia",
+    "tr_R4_Tarsus"
+  ],
+  "legs": {
+    "L1": [
+      "bone_10",
+      "bone_11",
+      "bone_12",
+      "bone_13",
+      "bone_14"
+    ],
+    "L2": [
+      "bone_7",
+      "bone_8",
+      "bone_9"
+    ],
+    "L3": [
+      "tr_L3_Femur",
+      "tr_L3_Tibia",
+      "tr_L3_Tarsus"
+    ],
+    "L4": [
+      "tripo_0_Left_Limb_1",
+      "tripo_0_Left_Limb_2",
+      "tripo_0_Left_Limb_3",
+      "tripo_0_Left_Limb_4",
+      "tripo_0_Left_Limb_5"
+    ],
+    "R1": [
+      "bone_21",
+      "bone_22",
+      "bone_23",
+      "bone_24",
+      "bone_25"
+    ],
+    "R2": [
+      "bone_26",
+      "bone_27",
+      "bone_28",
+      "bone_29"
+    ],
+    "R3": [
+      "tripo_Spine_0",
+      "bone_31",
+      "bone_32",
+      "bone_33"
+    ],
+    "R4": [
+      "tr_R4_Femur",
+      "tr_R4_Tibia",
+      "tr_R4_Tarsus"
+    ]
+  },
+  "feet": {
+    "L1": [
+      -0.44044,
+      0.02928,
+      0.65704
+    ],
+    "L2": [
+      -0.64752,
+      0.08208,
+      0.2324
+    ],
+    "L3": [
+      -0.68293,
+      0.04815,
+      -0.16755
+    ],
+    "L4": [
+      -0.43862,
+      0.0415,
+      -0.6518
+    ],
+    "R1": [
+      0.439,
+      0.0249,
+      0.65752
+    ],
+    "R2": [
+      0.64714,
+      0.07793,
+      0.23161
+    ],
+    "R3": [
+      0.68087,
+      0.04688,
+      -0.16742
+    ],
+    "R4": [
+      0.44066,
+      0.03734,
+      -0.65511
+    ]
+  },
+  "tris": {
+    "LOD0": 1488,
+    "LOD1": 588
+  },
+  "core": {
+    "bone": "tripo_Root",
+    "position": [
+      -0.0,
+      0.33309,
+      0.26526
+    ]
+  },
+  "eyeRadius": 0.045,
+  "clipSpeed": {
+    "Move": 0.9231
+  },
+  "moveSlipMmPerFrame": 0.001,
+  "clips": [
+    {
+      "name": "Trepador_Idle",
+      "frames": 48,
+      "lastFrame": 48.0,
+      "loop": true,
+      "seconds": 1.6
+    },
+    {
+      "name": "Trepador_Move",
+      "frames": 26,
+      "lastFrame": 26.0,
+      "loop": true,
+      "seconds": 0.8667
+    },
+    {
+      "name": "Trepador_Attack",
+      "frames": 18,
+      "lastFrame": 18.0,
+      "loop": false,
+      "seconds": 0.6
+    },
+    {
+      "name": "Trepador_Hit",
+      "frames": 11,
+      "lastFrame": 10.5,
+      "loop": false,
+      "seconds": 0.35
+    },
+    {
+      "name": "Trepador_Stunned",
+      "frames": 36,
+      "lastFrame": 36.0,
+      "loop": true,
+      "seconds": 1.2
+    },
+    {
+      "name": "Trepador_Die",
+      "frames": 30,
+      "lastFrame": 30.0,
+      "loop": false,
+      "seconds": 1.0
+    }
+  ],
+  "attackImpact": 0.32
+}
