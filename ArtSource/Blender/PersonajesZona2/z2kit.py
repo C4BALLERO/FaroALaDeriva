@@ -10,6 +10,20 @@
 #     por pieza (borde fresnel suave).
 #   - El Tio: UV al centro de una celda de una paleta de 4x4 colores (Simple Lit de URP); sombreado plano.
 # Cada pieza (MB.*) tiene sus propios vertices: el suavizado no une piezas distintas.
+#
+# Rubber Hose (RH-06, docs/Dirección Rubber Hose.md; Bebedor, Ahogado y Capitan). Ayudas opcionales (el Tio no las usa):
+#   - MB.ellip(..., eye_uv=True): ojo de dibujo. UV0 = proyeccion plana del elipsoide unidad (-1..1) vista de frente;
+#     el shader Eco_Niebla (_ECO_EYE) pinta con ellas el anillo de tinta y la pupila en cuna. Las demas caras de eco
+#     quedan en UV (0,5, 0,5), donde el ojo no pinta nada.
+#   - arc(): extremidad en arco (curva de manguera sin codo) que pasa por el punto medio dado.
+#   - hose_w(): pesos con una transicion ancha en cada articulacion, para que el codo o la rodilla se doble en curva.
+#   - MB.finger(): dedo de guante (tubo de radio casi constante con punta redonda).
+#   - sq(): escala de squash/stretch que conserva el volumen (para el hueso que lleva todo el cuerpo).
+#   - build(..., outward=True): caras y normales hacia fuera en Unity. MB.face orienta las caras en coordenadas de Unity,
+#     pero U() refleja X y eso invierte el orden: sin esta opcion las mallas salen del reves (normales hacia dentro; con
+#     Cull Back se ve la pared de atras). Con el material opaco apenas se notaba; el contorno de casco invertido y la
+#     pasada de profundidad del modo traslucido lo necesitan bien. False por defecto para no cambiar al Tio si se
+#     reconstruye sin revisarlo.
 
 import json
 import math
@@ -145,6 +159,23 @@ def bump(t, center, width):
     return 0.0 if d >= 1.0 else 0.5 + 0.5 * math.cos(math.pi * d)
 
 
+def sq(k):
+    """Squash/stretch con volumen constante: k > 1 estira en Y, k < 1 aplasta (X y Z compensan)."""
+    s = 1.0 / math.sqrt(k)
+    return (s, k, s)
+
+
+def arc(p0, p1, p2, n):
+    """n puntos de la curva cuadratica de p0 a p2 que pasa por p1 en su mitad (extremidad de manguera, sin codo)."""
+    c = vsub(vmul(p1, 2.0), vmul(vadd(p0, p2), 0.5))
+    out = []
+    for k in range(n):
+        t = k / (n - 1.0)
+        a, b, d = (1 - t) * (1 - t), 2 * (1 - t) * t, t * t
+        out.append(tuple(a * p0[x] + b * c[x] + d * p2[x] for x in range(3)))
+    return out
+
+
 def env(t, a, b, c, d):
     """0 antes de a, sube a 1 entre a y b, se mantiene hasta c y baja a 0 en d."""
     return smoothstep(a, b, t) * (1.0 - smoothstep(c, d, t))
@@ -173,6 +204,35 @@ def chain_w(points, bones):
     return f
 
 
+def hose_w(points, bones, spreads):
+    """Pesos de manguera: points[i] es el pivote de bones[i]; la transicion entre bones[i-1] y bones[i] ocupa
+    spreads[i-1] metros a cada lado de points[i] (mas ancha que chain_w: el codo se dobla en curva, no en angulo).
+    Mas alla del ultimo punto manda el ultimo hueso."""
+    segs = [vsub(points[i + 1], points[i]) for i in range(len(points) - 1)]
+    lens = [vlen(d) for d in segs]
+    acc = [0.0]
+    for l in lens:
+        acc.append(acc[-1] + l)
+
+    def f(p, j=0):
+        best, bs = 1e9, 0.0
+        for i, ab in enumerate(segs):
+            a = points[i]
+            t = vdot(vsub(p, a), ab) / max(vdot(ab, ab), 1e-9)
+            t = max(0.0, t) if i == len(segs) - 1 else clamp01(t)
+            d = vlen(vsub(p, vadd(a, vmul(ab, t))))
+            if d < best:
+                best, bs = d, acc[i] + t * lens[i]
+        w = {bones[0]: 1.0}
+        for i in range(1, len(points)):
+            h = spreads[i - 1]
+            k = smoothstep(acc[i] - h, acc[i] + h, bs)
+            if k > 0.0:
+                w = blend_w(w, {bones[i]: 1.0}, k)
+        return w
+    return f
+
+
 def blend_w(a, b, k):
     """Mezcla dos dicts de pesos (k = cuanto de b)."""
     out = {}
@@ -192,6 +252,7 @@ class MB:
     def __init__(self, q=1.0):
         self.q = q              # calidad: 1 = LOD0, ~0,5 = LOD1 (multiplica los lados y anillos)
         self.verts, self.weights, self.faces, self.attrs = [], [], [], []
+        self.vuv = {}           # UV0 propia por vertice (ojos de dibujo); el resto usa la del atributo de la cara
 
     def n(self, k, lo=3):
         """Numero de lados escalado por la calidad."""
@@ -240,8 +301,10 @@ class MB:
 
     # -- primitivas --
 
-    def ellip(self, c, r, nu, nv, attr, w, e=1.0, rot_e=None, lumpy=0.0, seed=0, squash=None):
-        """Elipsoide (e < 1: mas cuadrado, superelipsoide). attr y w pueden ser funciones (j, i) / (p, j)."""
+    def ellip(self, c, r, nu, nv, attr, w, e=1.0, rot_e=None, lumpy=0.0, seed=0, squash=None, eye_uv=False):
+        """Elipsoide (e < 1: mas cuadrado, superelipsoide). attr y w pueden ser funciones (j, i) / (p, j).
+        eye_uv: UV0 del ojo de dibujo = (-x, y) del elipsoide unidad (mirando a +Z: el lado +u queda a la derecha de
+        quien lo mira de frente)."""
         nu, nv = self.n(nu, 5), self.n(nv, 3)
 
         def sp(a):
@@ -263,6 +326,14 @@ class MB:
         top = self.v(P(0, 0), self._w(w, P(0, 0), 0))
         bot = self.v(P(nv, 0), self._w(w, P(nv, 0), nv))
         rings = [[self.v(P(j, i), self._w(w, P(j, i), j)) for i in range(nu)] for j in range(1, nv)]
+        if eye_uv:
+            def euv(j, i):
+                th, ph = math.pi * j / nv, TAU * i / nu
+                return (-sp(math.sin(th)) * sp(math.sin(ph)), sp(math.cos(th)))
+            self.vuv[top], self.vuv[bot] = euv(0, 0), euv(nv, 0)
+            for j in range(1, nv):
+                for i in range(nu):
+                    self.vuv[rings[j - 1][i]] = euv(j, i)
         for i in range(nu):
             i2 = (i + 1) % nu
             f = [top, rings[0][i], rings[0][i2]]
@@ -274,10 +345,11 @@ class MB:
                 self.face(q, self._a(attr, j + 1, i), vsub(self.center(q), c))
 
     def lathe(self, c, prof, nu, attr, w, sx=1.0, sz=1.0, phi=(0.0, 360.0), rot_e=None, deform=None,
-              two_sided=False, cap=True):
+              two_sided=False, cap=True, thick=0.0):
         """Superficie de revolucion alrededor del eje Y local: prof = [(y, r), ...] de abajo arriba (r = 0: polo).
         phi en grados desde +Z hacia +X; si no es la vuelta completa es una hoja (two_sided la duplica hacia dentro).
-        deform(p_local, j, ang) -> p_local para deformar antes de girar."""
+        deform(p_local, j, ang) -> p_local para deformar antes de girar.
+        thick: con two_sided, la capa de dentro se acerca 'thick' metros al eje (hoja con grosor, ver grid)."""
         full = abs(phi[1] - phi[0]) >= 359.9
         nu = self.n(nu, 5)
         cols = nu if full else nu + 1
@@ -301,7 +373,12 @@ class MB:
                     vi = self.v(p, self._w(w, p, j))
                     idx.append([vi] * cols)
                 else:
-                    idx.append([self.v(P(j, i), self._w(w, P(j, i), j)) for i in range(cols)])
+                    def Q(j, i):
+                        if side > 0 or thick <= 0.0:
+                            return P(j, i)
+                        p = P(j, i)
+                        return vsub(p, vmul(vnorm(vsub(p, axis(j))), thick))
+                    idx.append([self.v(Q(j, i), self._w(w, P(j, i), j)) for i in range(cols)])
             for j in range(len(prof) - 1):
                 for i in range(nu):
                     i2 = (i + 1) % cols if full else i + 1
@@ -370,18 +447,30 @@ class MB:
                 for k in range(sides):
                     self.face([rings[end][k], rings[end][(k + 1) % sides], tip], self._a(attr, end, k), d)
 
-    def grid(self, P, attr, w, out, two_sided=False, closed_u=False):
+    def grid(self, P, attr, w, out, two_sided=False, closed_u=False, thick=0.0):
         """Hoja de cuadrilateros: P[j][i] (filas j, columnas i). out(c, j, i) -> vector hacia el lado visible.
-        two_sided: segunda capa con sus propios vertices y la normal contraria (telas abiertas)."""
+        two_sided: segunda capa con sus propios vertices y la normal contraria (telas abiertas).
+        thick: la segunda capa se mete 'thick' metros hacia el lado de atras (tela con grosor). Con las dos capas en el
+        mismo sitio el contorno de casco invertido (RH-06) de la capa de atras pelea en profundidad con la de delante."""
         nv, nu = len(P), len(P[0])
         for sgn in ((1.0, -1.0) if two_sided else (1.0,)):
-            idx = [[self.v(P[j][i], self._w(w, P[j][i], j)) for i in range(nu)] for j in range(nv)]
+            def pos(j, i):
+                if sgn > 0.0 or thick <= 0.0:
+                    return P[j][i]
+                return vsub(P[j][i], vmul(vnorm(out(P[j][i], j, i)), thick))
+            idx = [[self.v(pos(j, i), self._w(w, P[j][i], j)) for i in range(nu)] for j in range(nv)]
             for j in range(nv - 1):
                 for i in range(nu if closed_u else nu - 1):
                     i2 = (i + 1) % nu
                     q = [idx[j][i], idx[j][i2], idx[j + 1][i2], idx[j + 1][i]]
                     cc = self.center(q)
                     self.face(q, self._a(attr, j, i), vmul(out(cc, j, i), sgn))
+
+    def finger(self, pts, r, sides, attr, w):
+        """Dedo de guante: tubo de radio casi constante (adelgaza un 15 %) por pts, con la punta redonda."""
+        n = len(pts)
+        self.tube(pts, [r * (1.0 - 0.15 * k / (n - 1.0)) for k in range(n)], sides, attr, w, cap0=False, cap1=False)
+        self.ellip(pts[-1], (r * 0.85, r * 0.85, r * 0.85), sides, max(3, sides // 2 + 1), attr, w)
 
     def cone(self, base, tip, r, sides, attr, w, attr_tip=None):
         """Cono de la base al pico (con tapa). attr_tip: atributo de las caras laterales (p. ej. punta deshilachada)."""
@@ -442,9 +531,10 @@ def cell_uv(c):
     return ((c % PALETTE_N + 0.5) / PALETTE_N, 1.0 - (c // PALETTE_N + 0.5) / PALETTE_N)
 
 
-def make_mesh_object(mb, name, arm, smooth=True):
+def make_mesh_object(mb, name, arm, smooth=True, outward=False):
     me = bpy.data.meshes.new(name)
-    me.from_pydata([tuple(U(v)) for v in mb.verts], [], mb.faces)
+    faces = [tuple(reversed(f)) for f in mb.faces] if outward else mb.faces   # U() refleja X: invierte el orden
+    me.from_pydata([tuple(U(v)) for v in mb.verts], [], faces)
     me.update()
     if smooth:
         me.shade_smooth()
@@ -461,7 +551,7 @@ def make_mesh_object(mb, name, arm, smooth=True):
             c, uv = a, (0.5, 0.5)
         for li in poly.loop_indices:
             col.data[li].color = (c[0], c[1], c[2], 1.0)
-            uvl.data[li].uv = uv
+            uvl.data[li].uv = mb.vuv.get(me.loops[li].vertex_index, uv)
     me.color_attributes.active_color = col
     obj = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(obj)
@@ -584,8 +674,9 @@ def log(tag, msg):
     print("[%s] %s" % (tag, msg), flush=True)
 
 
-def build(tag, bones, lods, clips, mirrored, smooth=True):
-    """lods: [(nombre_objeto, funcion(mb) que llena la malla, calidad)]. Devuelve (arm, objetos, informe)."""
+def build(tag, bones, lods, clips, mirrored, smooth=True, outward=False):
+    """lods: [(nombre_objeto, funcion(mb) que llena la malla, calidad)]. Devuelve (arm, objetos, informe).
+    outward: caras hacia fuera en Unity (ver cabecera; RH-06 lo activa en los tres ecos)."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.fps = FPS
@@ -598,7 +689,7 @@ def build(tag, bones, lods, clips, mirrored, smooth=True):
         mb = MB(q)
         fill(mb)
         check_weights(mb, names)
-        objs.append(make_mesh_object(mb, oname, arm, smooth))
+        objs.append(make_mesh_object(mb, oname, arm, smooth, outward))
         lo = [min(v[a] for v in mb.verts) for a in range(3)]
         hi = [max(v[a] for v in mb.verts) for a in range(3)]
         report["lods"][oname] = {"tris": mb.tris(), "verts": len(mb.verts),

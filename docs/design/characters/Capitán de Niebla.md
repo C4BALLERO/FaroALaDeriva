@@ -31,7 +31,7 @@ No debe confundirse con:
 
 - Alto: **3,83 m** hasta la punta del tricornio en reposo (flota 0,08 m arriba y abajo). Ancho: 1,98 m (charreteras y faldones). Fondo: 1,76 m.
 - Pivote en el suelo bajo el cuerpo (y = 0), 1 unidad = 1 m, Y arriba, mira hacia +Z. El bajo de la casaca queda a unos 0,03–0,4 m del suelo.
-- **Triángulos:** LOD0 **3.301**, LOD1 **1.335** (límite de [[style]] §2.1 para jefes: 15.000 / 6.000; queda margen para detalle si hiciera falta). **22 huesos** (límite 75). 1 material (límite 2).
+- **Triángulos:** LOD0 **3.816**, LOD1 **1.580** (con el estilo Rubber Hose; antes 3.301 / 1.335) (límite de [[style]] §2.1 para jefes: 15.000 / 6.000; queda margen para detalle si hiciera falta). **22 huesos** (límite 75). 1 material (límite 2).
 
 ## Paleta
 
@@ -56,8 +56,8 @@ Colores de [[style]] §1.5. Sin amarillo.
 
 ```
 CapitanDeNiebla_Visual     (Animator, LOD Group)
-├─ CapitanDeNiebla_LOD0    (SkinnedMeshRenderer, 3.301 tris)
-├─ CapitanDeNiebla_LOD1    (SkinnedMeshRenderer, 1.335 tris)
+├─ CapitanDeNiebla_LOD0    (SkinnedMeshRenderer, 3.816 tris)
+├─ CapitanDeNiebla_LOD1    (SkinnedMeshRenderer, 1.580 tris)
 └─ Model
    └─ Root
       └─ Hips
@@ -120,6 +120,28 @@ Prioridad: Die > Hit > Stunned > Summon / Attack > locomoción. Summon se compor
 ## Comportamiento (resumen)
 
 Aparece en la noche 10 de la Zona 2 como jefe de la oleada final. Combate con el sable a corta distancia e invoca ecos para presionar a los jugadores. Al morir, deja abierto el paso a la Zona 3. Ver [[GDD]], [[Zonas]] y [[Oleadas nocturnas]]. La lógica y las fases del combate son la tarea F4-11.
+
+## Estilo Rubber Hose
+
+> [!info] RH-06 (2026-12-04)
+> Pasado al estilo de [[Dirección Rubber Hose]], igual que la [[Chispa Gris]]. No cambian el prefab ni su GUID, los huesos, los parámetros del Animator ni la duración de los clips. Sigue sin parecerse al [[Guardafaro]]: el doble de alto, con tricornio anguloso y sin piernas.
+
+- **Material**: las cuatro opciones del shader compartido `FaroALaDeriva/Eco Niebla`, con los valores de la [[Chispa Gris]] (el shader no cambia): `_ECO_TRANSLUCENT` (fantasma traslúcido, interior al 80 %, borde al 95 %, cola Transparent 3000), `_ECO_OUTLINE` (contorno de tinta `#211923`, grosor 0,006, máximo 0,09), `_ECO_TOON` (sombra dura en N·L 0,1, parte en sombra 0,35) y `_ECO_EYE` (ojo de dibujo). `_LightResponse` sube de 0,35 a 0,5 para que se vea el corte de la sombra. Los colores del núcleo y la intensidad HDR no cambian.
+- **Ojos**: ovalados de 10 × 13 cm e inclinados hacia el centro, verde espectral. Llevan UV de ojo de dibujo: anillo de tinta y pupila en cuña. El filo del sable sigue con su brillo tenue, sin tinta.
+- **Guantes de tres dedos** con la punta redonda. El guante izquierdo es una garra abierta. El derecho tiene los dedos cerrados sobre la empuñadura del sable.
+- **Mangas en arco de manguera**: el brazo se curva hacia fuera, sin codo, y la transición de pesos del codo es ancha. El puño ancho de la manga se mantiene.
+- **Telas con grosor**: la casaca (3 cm), el cuello alto (2 cm) y el ala del tricornio (2,5 cm). Con las dos capas en el mismo sitio, el contorno de la capa de atrás salía a manchas sobre la de delante.
+- **Caras hacia fuera.** Las mallas de F4-06 salían del revés: las normales y el orden de las caras miraban hacia dentro. Con el contorno, el casco tapaba todo el eco. Ahora `z2kit.build(..., outward=True)` las invierte y el verify comprueba el volumen con signo.
+- **Triángulos**: LOD0 3.816 y LOD1 1.580 (antes 3.301 y 1.335). Siguen los 22 huesos.
+- **Animación**: squash/stretch con volumen constante en `Hips`, que lleva todo el cuerpo desde la cintura. En el sablazo se enrosca aplastado (0,55–0,7 s), se estira hacia delante al golpear (0,88 s) y se pasa un poco al recuperarse (1,3 s). El tricornio llega a destiempo. En la invocación se agacha (0,25 s) antes de alzarse (0,6 s) y se asienta pasándose un poco (1,7 s). Hay squash suave en reposo, marcha, golpe, aturdido y muerte. **Las duraciones y el momento del sablazo (0,88 s) no cambian.** Los clips no tienen eventos de animación.
+
+Día: en reposo junto a un guardafaros (1,8 m) y el sablazo.
+
+![[rh-capitan-de-niebla-dia.png]]
+
+Noche: en reposo e invocando ecos.
+
+![[rh-capitan-de-niebla-noche.png]]
 
 ## Capturas
 

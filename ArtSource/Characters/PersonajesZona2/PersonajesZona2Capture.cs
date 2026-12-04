@@ -4,6 +4,8 @@
 // Se monta en escenas de previsualizacion (no abre ni ensucia la escena del Editor). De noche: luna #8FA8CC, ambiente
 // #2C3E5C y bloom; el Tio de noche esta iluminado por las velas de su altar (#FF8A3D).
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Characters/PersonajesZona2/PersonajesZona2Capture.cs" --entry "PersonajesZona2Capture.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 300
+// Rubber Hose (RH-06): --entry "PersonajesZona2Capture.RunRH" saca solo los tres ecos con el prefijo "rh-"
+// (docs/adjuntos/rh-bebedor-de-luz-dia.png, ...); las capturas de F4-06 no se sobrescriben.
 
 using System.Collections.Generic;
 using System.IO;
@@ -20,6 +22,7 @@ public static class PersonajesZona2Capture
     const string Guard = "Assets/_Game/Prefabs/Characters/Guardafaro_Visual_P1_Rojo.prefab";
     const string Lleno = "Assets/_Game/Art/Characters/BebedorDeLuz/Materials/Bebedor_Lleno.mat";
     const int W = 640, H = 720;
+    public static int Msaa = 4;
 
     static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
 
@@ -45,10 +48,13 @@ public static class PersonajesZona2Capture
 
     class Stage { public UnityEngine.SceneManagement.Scene scene; public Camera cam; public List<GameObject> objs = new List<GameObject>(); }
 
-    public static string Run()
+    public static string Run() => Capture(Shots, "");
+    public static string RunRH() => Capture(Shots.Where(s => s.File != "el-tio").ToArray(), "rh-");
+
+    static string Capture(Shot[] shots, string prefix)
     {
         var log = new System.Text.StringBuilder();
-        foreach (var s in Shots)
+        foreach (var s in shots)
             foreach (var night in new[] { false, true })
             {
                 // cada panel se renderiza dos veces: la primera compila las variantes del shader de esa luz
@@ -60,7 +66,7 @@ public static class PersonajesZona2Capture
                 strip.SetPixels(W, 0, W, H, b.GetPixels());
                 for (int y = 0; y < H; y++) { strip.SetPixel(W - 1, y, Color.black); strip.SetPixel(W, y, Color.black); }
                 strip.Apply();
-                var file = s.File + (night ? "-noche.png" : "-dia.png");
+                var file = prefix + s.File + (night ? "-noche.png" : "-dia.png");
                 File.WriteAllBytes(Out + file, strip.EncodeToPNG());
                 Object.DestroyImmediate(a); Object.DestroyImmediate(b); Object.DestroyImmediate(strip);
                 log.AppendLine(file + " " + W * 2 + "x" + H);
@@ -204,7 +210,7 @@ public static class PersonajesZona2Capture
     static Texture2D Render(Stage st)
     {
         foreach (var lg in st.objs.SelectMany(o => o.GetComponentsInChildren<LODGroup>())) lg.ForceLOD(0);
-        var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+        var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = Msaa };
         st.cam.targetTexture = rt;
         bool prevAsync = ShaderUtil.allowAsyncCompilation;
         ShaderUtil.allowAsyncCompilation = false;

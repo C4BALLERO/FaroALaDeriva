@@ -32,7 +32,7 @@ No debe confundirse con:
 
 - Alto: **1,98 m** en reposo (de la punta de la cola a la cabeza). Ancho: 0,73 m con los brazos. Fondo: 0,97 m (la cabeza asoma 0,72 m por delante del pivote).
 - Pivote a los pies (suelo en y = 0), 1 unidad = 1 m, Y arriba, mira hacia +Z. **La IA sube la raíz** para que vuele hasta la lámpara; el modelo no se eleva solo.
-- **Triángulos:** LOD0 **1.173**, LOD1 **488** (límite de [[style]] §2.1 para ecos medianos: 3.000 / 1.200). **14 huesos** (límite 30).
+- **Triángulos:** LOD0 **1.357**, LOD1 **544** (con el estilo Rubber Hose; antes 1.173 / 488) (límite de [[style]] §2.1 para ecos medianos: 3.000 / 1.200). **14 huesos** (límite 30).
 
 ## Paleta
 
@@ -58,8 +58,8 @@ Colores de [[style]] §1.5. El amarillo solo aparece cuando ya robó luz del far
 
 ```
 BebedorDeLuz_Visual        (Animator, LOD Group)
-├─ BebedorDeLuz_LOD0       (SkinnedMeshRenderer, 1.173 tris)
-├─ BebedorDeLuz_LOD1       (SkinnedMeshRenderer, 488 tris)
+├─ BebedorDeLuz_LOD0       (SkinnedMeshRenderer, 1.357 tris)
+├─ BebedorDeLuz_LOD1       (SkinnedMeshRenderer, 544 tris)
 └─ Model
    └─ Root
       ├─ Body
@@ -120,6 +120,26 @@ Prioridad: Die > Hit > Stunned > Drink > Attack > locomoción. Se entra en Drink
 ## Comportamiento (resumen)
 
 Aparece de noche desde la Zona 2. Ignora a los jugadores y vuela recto hacia la lámpara del faro; allí se pega y bebe combustible hasta que lo echan. Si alguien lo estorba, muerde. Ver [[GDD]], [[Estado del faro]] y [[Oleadas nocturnas]]. La lógica es la tarea F4-07.
+
+## Estilo Rubber Hose
+
+> [!info] RH-06 (2026-12-04)
+> Pasado al estilo de [[Dirección Rubber Hose]], igual que la [[Chispa Gris]]. No cambian el prefab ni su GUID, los huesos, los parámetros del Animator ni la duración de los clips.
+
+- **Material**: las cuatro opciones del shader compartido `FaroALaDeriva/Eco Niebla`, con los valores de la [[Chispa Gris]] (el shader no cambia): `_ECO_TRANSLUCENT` (fantasma traslúcido, interior al 80 %, borde al 95 %, cola Transparent 3000), `_ECO_OUTLINE` (contorno de tinta `#211923`, grosor 0,006, máximo 0,09), `_ECO_TOON` (sombra dura en N·L 0,1, parte en sombra 0,35) y `_ECO_EYE` (ojo de dibujo). `_LightResponse` sube de 0,35 a 0,5 para que se vea el corte de la sombra. Los colores del núcleo y la intensidad HDR no cambian.  `Bebedor_Lleno` lleva las mismas opciones: al beber cambia el núcleo a amarillo y el contorno sigue igual.
+- **Ojos**: más grandes y ovalados, de 8,4 × 11,2 cm. Llevan UV de ojo de dibujo: anillo de tinta y pupila con una cuña recortada por donde asoma el cian. La bolsa y la garganta siguen brillando enteras, sin tinta.
+- **Brazos en arco de manguera**: los brazos no tienen codo. La transición de pesos entre el brazo y la mano es ancha, así que el brazo se dobla en curva. Las garras siguen siendo tres.
+- **Caras hacia fuera.** Las mallas de F4-06 salían del revés: las normales y el orden de las caras miraban hacia dentro. Con el contorno, el casco tapaba todo el eco. Ahora `z2kit.build(..., outward=True)` las invierte y el verify comprueba el volumen con signo.
+- **Triángulos**: LOD0 1.357 y LOD1 544 (antes 1.173 y 488). Siguen los 14 huesos.
+- **Animación**: squash/stretch con volumen constante en el hueso `Body`, que lleva todo el cuerpo. En el ataque se encoge al anticipar (0,3 s), se estira en el lanzamiento (0,45 s) y se pasa un poco hacia atrás al recuperarse (0,86 s). El cuello, la cabeza, los brazos y la cola también se pasan un poco. Hay squash/stretch suave en reposo, marcha, beber, golpe, aturdido y muerte. **Las duraciones y el momento del mordisco (0,42–0,45 s) no cambian.** Los clips no tienen eventos de animación.
+
+Día: en reposo junto a un guardafaros (1,8 m) y el mordisco.
+
+![[rh-bebedor-de-luz-dia.png]]
+
+Noche: bolsa vacía (cian) y bebiendo con `Bebedor_Lleno` (amarillo).
+
+![[rh-bebedor-de-luz-noche.png]]
 
 ## Capturas
 

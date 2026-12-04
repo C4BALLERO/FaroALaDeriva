@@ -2,24 +2,24 @@
  "bones": 22,
  "lods": {
   "CapitanDeNiebla_LOD0": {
-   "tris": 3301,
-   "verts": 1993,
+   "tris": 3816,
+   "verts": 2276,
    "min": [
-    -0.988,
+    -0.989,
     0.03,
     -0.883
    ],
    "max": [
-    0.988,
+    0.989,
     3.83,
     0.88
    ]
   },
   "CapitanDeNiebla_LOD1": {
-   "tris": 1335,
-   "verts": 902,
+   "tris": 1580,
+   "verts": 1041,
    "min": [
-    -0.988,
+    -0.989,
     0.03,
     -0.869
    ],

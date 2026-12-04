@@ -11,12 +11,16 @@ Material:
   m_Shader: {fileID: 4800000, guid: 2de02ac72f0ec044899f6282a11025ce, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _ECO_EYE
+  - _ECO_OUTLINE
+  - _ECO_TOON
+  - _ECO_TRANSLUCENT
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
+  m_CustomRenderQueue: 3000
   stringTagMap: {}
   disabledShaderPasses: []
   m_LockedProperties: 
@@ -33,29 +37,38 @@ Material:
     - _CoreIntensity: 1.8
     - _Dissolve: 0
     - _DissolveEdge: 0.08
-    - _DstBlend: 0
-    - _EdgeOpacity: 1
+    - _DstBlend: 10
+    - _EdgeOpacity: 0.95
+    - _Eye: 1
     - _FogLimitBody: 0.6
     - _FogLimitCore: 0.3
     - _FrayAmount: 0.45
     - _FresnelPower: 2.5
     - _FresnelStrength: 0.32
     - _HitFlash: 0
-    - _LightResponse: 0.35
+    - _LightResponse: 0.5
     - _NoiseScale: 6
     - _NoiseSpeed: 0.8
-    - _Opacity: 1
-    - _SrcBlend: 1
+    - _Opacity: 0.8
+    - _Outline: 1
+    - _OutlineMaxWidth: 0.09
+    - _OutlineWidth: 0.006
+    - _SrcBlend: 5
     - _Stunned: 0
-    - _Translucent: 0
+    - _Toon: 1
+    - _ToonCut: 0.1
+    - _ToonShade: 0.35
+    - _Translucent: 1
     - _UseNormalMap: 0
     - _WobbleAmount: 0.015
-    - _ZWriteFwd: 1
+    - _ZWriteFwd: 0
     m_Colors:
     - _BodyColor: {r: 0.08629996, g: 0.10979997, b: 0.15689996, a: 1}
     - _CoreColor: {r: 0.56078434, g: 0.9411765, b: 0.9607843, a: 1}
     - _EdgeColor: {r: 0.22749996, g: 0.29019997, b: 0.38819999, a: 1}
     - _HitColor: {r: 0.78819996, g: 0.8392, b: 0.8627, a: 1}
+    - _OutlineColor: {r: 0.12941177, g: 0.09803922, b: 0.13725491, a: 1}
+    - _PupilSize: {r: 0.36, g: 0.5, b: -0.06, a: 0}
     - _RimColor: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

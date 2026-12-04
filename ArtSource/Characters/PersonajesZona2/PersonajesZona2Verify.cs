@@ -11,6 +11,12 @@
 //   - Clips: todos los del FBX, con su bucle; todas las curvas encuentran su objeto en el prefab.
 //   - Simulacion: cada disparador lleva a su estado y vuelve; en cada estado la malla deformada (BakeMesh) queda dentro de
 //     los limites del renderer y sin NaN; en reposo los pies quedan en el suelo (o el Tio en su asiento).
+//   - Rubber Hose (RH-06, solo los ecos; tambien Bebedor_Lleno): keywords _ECO_TRANSLUCENT, _ECO_OUTLINE, _ECO_TOON y
+//     _ECO_EYE, cola Transparent, tinta #211923 con grosor > 0,002, sombra dura; la malla trae UV de ojo de dibujo en el
+//     nucleo (vertices con R = 1 y |UV| en el anillo) y el resto del nucleo en UV 0,5 (sin tinta).
+//   - Orientacion de las caras: volumen con signo de la malla > 0 (caras y normales hacia fuera). Del reves, el contorno
+//     de casco invertido tapa todo el eco y la pasada GhostDepth escribe la pared de atras. Error en los ecos; en el Tio
+//     (no lleva contorno) solo un AVISO, porque su FBX de F4-06 sigue del reves (z2kit.build outward=False).
 
 using System.Collections.Generic;
 using System.Linq;
@@ -189,6 +195,10 @@ public static class PersonajesZona2Verify
                 for (int q = 0; q < 16; q++) err = Mathf.Max(err, Mathf.Abs(mm[q] - Matrix4x4.identity[q]));
             }
             Check(err < 0.001f, r.name + ": error de bindpose " + err);
+            if (s.Core != null) RubberHose(r.name, r.sharedMaterial, r.sharedMesh);
+            double vol = SignedVolume(r.sharedMesh);
+            if (s.Core != null) Check(vol > 0.0, r.name + ": malla del reves (volumen con signo " + vol.ToString("0.000") + ")");
+            else if (vol <= 0.0) sb.AppendLine("AVISO: " + r.name + " del reves (volumen con signo " + vol.ToString("0.000") + "; reconstruir con outward=True)");
             rest.Add(r.name + " " + tris + " tris/" + budget + ", " + r.bones.Length + " huesos/" + s.Bones);
         }
         sb.AppendLine("Mallas: " + string.Join(" | ", rest) + " | material " + (smrs.Length > 0 ? smrs[0].sharedMaterial.name : "?"));
@@ -196,10 +206,54 @@ public static class PersonajesZona2Verify
         {
             var lleno = AssetDatabase.LoadAssetAtPath<Material>(Art + "BebedorDeLuz/Materials/Bebedor_Lleno.mat");
             Check(lleno != null && lleno.shader.name == s.Shader && ColorUtility.ToHtmlStringRGB(lleno.GetColor("_CoreColor")) == "FFC93C", "Bebedor_Lleno: falta o nucleo distinto de #FFC93C");
+            if (lleno != null) RubberHose("Bebedor_Lleno", lleno, null);
             Check(prefab.transform.Find("Model/Root/Body/Neck1/Neck2/Neck3/Head/Mouth") != null, "Bebedor: falta el hueso Mouth (punto que se pega a la lampara)");
         }
 
         if (smrs.Length == 2) Simulate(s, prefab);
+    }
+
+    // Volumen con signo (m3): > 0 si las caras miran hacia fuera (convencion de Unity, como la Chispa de Tripo)
+    static double SignedVolume(Mesh m)
+    {
+        var v = m.vertices; var t = m.triangles; double vol = 0;
+        for (int i = 0; i < t.Length; i += 3) vol += Vector3.Dot(v[t[i]], Vector3.Cross(v[t[i + 1]], v[t[i + 2]])) / 6.0;
+        return vol;
+    }
+
+    // Rubber Hose (RH-06): opciones del shader compartido y UV de los ojos de dibujo
+    static readonly string[] RhKeywords = { "_ECO_TRANSLUCENT", "_ECO_OUTLINE", "_ECO_TOON", "_ECO_EYE" };
+
+    static void RubberHose(string name, Material m, Mesh mesh)
+    {
+        var off = RhKeywords.Where(k => !m.IsKeywordEnabled(k)).ToArray();
+        Check(off.Length == 0, name + ": sin " + string.Join(", ", off));
+        Check(m.renderQueue == 3000, name + ": cola " + m.renderQueue + " (traslucido: 3000)");
+        var ink = ColorUtility.ToHtmlStringRGB(m.GetColor("_OutlineColor"));
+        Check(ink == "211923", name + ": tinta #" + ink + " (se esperaba #211923)");
+        Check(m.GetFloat("_OutlineWidth") > 0.002f, name + ": contorno demasiado fino " + m.GetFloat("_OutlineWidth"));
+        Check(m.GetFloat("_ToonShade") < 1f, name + ": sombra dura sin efecto");
+        float op = m.GetFloat("_Opacity");
+        Check(op >= 0.6f && op < 1f, name + ": opacidad del interior " + op + " (traslucido: 0,6-1)");
+        string uvInfo = "";
+        if (mesh != null)
+        {
+            var uv = mesh.uv; var col = mesh.colors;
+            int eye = 0, coreFlat = 0, core = 0;
+            for (int i = 0; i < uv.Length && i < col.Length; i++)
+            {
+                if (col[i].r < 0.5f) continue;
+                core++;
+                float len = uv[i].magnitude;
+                if (Mathf.Abs(uv[i].x - 0.5f) < 1e-4f && Mathf.Abs(uv[i].y - 0.5f) < 1e-4f) coreFlat++;
+                else if (len > 0.75f && len <= 1.001f) eye++;
+            }
+            Check(uv.Length == mesh.vertexCount, name + ": sin UV0");
+            Check(eye >= 8, name + ": el nucleo no trae UV de ojo de dibujo (" + eye + " vertices en el anillo)");
+            uvInfo = ", ojo " + eye + " vertices en el anillo, nucleo sin tinta " + coreFlat + "/" + core;
+        }
+        sb.AppendLine("Rubber Hose " + name + ": " + string.Join(" ", RhKeywords.Where(m.IsKeywordEnabled)) + ", cola " + m.renderQueue +
+                      ", tinta #" + ink + " " + m.GetFloat("_OutlineWidth") + ", N.L " + m.GetFloat("_ToonCut") + ", opacidad " + op + uvInfo);
     }
 
     // Disparadores y estados, limites de la malla deformada y apoyo en reposo

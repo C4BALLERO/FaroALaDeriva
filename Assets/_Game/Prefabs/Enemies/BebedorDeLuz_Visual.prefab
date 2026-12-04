@@ -190,23 +190,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7830598234628636595, guid: 6056722ba03a787448a33976eaac29f2, type: 3}
       propertyPath: m_AABB.m_Center.y
-      value: 1.109329
+      value: 1.1396381
       objectReference: {fileID: 0}
     - target: {fileID: 7830598234628636595, guid: 6056722ba03a787448a33976eaac29f2, type: 3}
       propertyPath: m_AABB.m_Center.z
-      value: 0.44909912
+      value: 0.4394687
       objectReference: {fileID: 0}
     - target: {fileID: 7830598234628636595, guid: 6056722ba03a787448a33976eaac29f2, type: 3}
       propertyPath: m_AABB.m_Extent.x
-      value: 0.890888
+      value: 0.89624536
       objectReference: {fileID: 0}
     - target: {fileID: 7830598234628636595, guid: 6056722ba03a787448a33976eaac29f2, type: 3}
       propertyPath: m_AABB.m_Extent.y
-      value: 1.4066713
+      value: 1.5099977
       objectReference: {fileID: 0}
     - target: {fileID: 7830598234628636595, guid: 6056722ba03a787448a33976eaac29f2, type: 3}
       propertyPath: m_AABB.m_Extent.z
-      value: 1.0123687
+      value: 1.021999
       objectReference: {fileID: 0}
     - target: {fileID: 7830598234628636595, guid: 6056722ba03a787448a33976eaac29f2, type: 3}
       propertyPath: m_ReflectionProbeUsage
@@ -238,23 +238,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8263535427525488007, guid: 6056722ba03a787448a33976eaac29f2, type: 3}
       propertyPath: m_AABB.m_Center.y
-      value: 1.109329
+      value: 1.1396381
       objectReference: {fileID: 0}
     - target: {fileID: 8263535427525488007, guid: 6056722ba03a787448a33976eaac29f2, type: 3}
       propertyPath: m_AABB.m_Center.z
-      value: 0.44909912
+      value: 0.4394687
       objectReference: {fileID: 0}
     - target: {fileID: 8263535427525488007, guid: 6056722ba03a787448a33976eaac29f2, type: 3}
       propertyPath: m_AABB.m_Extent.x
-      value: 0.890888
+      value: 0.89624536
       objectReference: {fileID: 0}
     - target: {fileID: 8263535427525488007, guid: 6056722ba03a787448a33976eaac29f2, type: 3}
       propertyPath: m_AABB.m_Extent.y
-      value: 1.4066713
+      value: 1.5099977
       objectReference: {fileID: 0}
     - target: {fileID: 8263535427525488007, guid: 6056722ba03a787448a33976eaac29f2, type: 3}
       propertyPath: m_AABB.m_Extent.z
-      value: 1.0123687
+      value: 1.021999
       objectReference: {fileID: 0}
     - target: {fileID: 8263535427525488007, guid: 6056722ba03a787448a33976eaac29f2, type: 3}
       propertyPath: m_ReflectionProbeUsage

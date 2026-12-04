@@ -32,7 +32,7 @@ No debe confundirse con:
 
 - Alto: **2,33 m** (lomo con percebes). Ancho: **1,95 m** de mano a mano. Fondo: 1,06 m.
 - Pivote a los pies (suelo en y = 0), 1 unidad = 1 m, Y arriba, mira hacia +Z.
-- **Triángulos:** LOD0 **2.594**, LOD1 **984** (límite de [[style]] §2.1 para ecos grandes: 5.000 / 2.000). **21 huesos** (límite 40).
+- **Triángulos:** LOD0 **3.442**, LOD1 **1.326** (con el estilo Rubber Hose; antes 2.594 / 984) (límite de [[style]] §2.1 para ecos grandes: 5.000 / 2.000). **21 huesos** (límite 40).
 
 ## Paleta
 
@@ -57,8 +57,8 @@ Colores de [[style]] §1.5. Sin amarillo.
 
 ```
 Ahogado_Visual             (Animator, LOD Group)
-├─ Ahogado_LOD0            (SkinnedMeshRenderer, 2.594 tris)
-├─ Ahogado_LOD1            (SkinnedMeshRenderer, 984 tris)
+├─ Ahogado_LOD0            (SkinnedMeshRenderer, 3.442 tris)
+├─ Ahogado_LOD1            (SkinnedMeshRenderer, 1.326 tris)
 └─ Model
    └─ Root
       └─ Hips
@@ -118,6 +118,27 @@ Prioridad en el resto de estados: Die > Hit > Stunned > Attack > locomoción.
 ## Comportamiento (resumen)
 
 Aparece de noche desde la Zona 2: sale del agua junto al faro, sube a la cubierta y camina despacio hacia los jugadores o el faro. Aguanta mucho daño. En las noches de marea alta salen más. Ver [[GDD]] y [[Oleadas nocturnas]]. La lógica es la tarea F4-08.
+
+## Estilo Rubber Hose
+
+> [!info] RH-06 (2026-12-04)
+> Pasado al estilo de [[Dirección Rubber Hose]], igual que la [[Chispa Gris]]. No cambian el prefab ni su GUID, los huesos, los parámetros del Animator ni la duración de los clips.
+
+- **Material**: las cuatro opciones del shader compartido `FaroALaDeriva/Eco Niebla`, con los valores de la [[Chispa Gris]] (el shader no cambia): `_ECO_TRANSLUCENT` (fantasma traslúcido, interior al 80 %, borde al 95 %, cola Transparent 3000), `_ECO_OUTLINE` (contorno de tinta `#211923`, grosor 0,006, máximo 0,09), `_ECO_TOON` (sombra dura en N·L 0,1, parte en sombra 0,35) y `_ECO_EYE` (ojo de dibujo). `_LightResponse` sube de 0,35 a 0,5 para que se vea el corte de la sombra. Los colores del núcleo y la intensidad HDR no cambian.
+- **Ojos**: ovalados de 8,4 × 11 cm, con UV de ojo de dibujo: anillo de tinta y pupila en cuña. La grieta del pecho sigue brillando entera.
+- **Guantes de tres dedos**: dedos gordos con la punta redonda y un puño abombado en la muñeca.
+- **Brazos y piernas en arco de manguera**: los brazos se curvan hacia fuera, sin codo. El codo y la rodilla tienen una transición de pesos ancha y se doblan en curva.
+- **Caras hacia fuera.** Las mallas de F4-06 salían del revés: las normales y el orden de las caras miraban hacia dentro. Con el contorno, el casco tapaba todo el eco. Ahora `z2kit.build(..., outward=True)` las invierte y el verify comprueba el volumen con signo.
+- **Triángulos**: LOD0 3.442 y LOD1 1.326 (antes 2.594 y 984). Siguen los 21 huesos.
+- **Animación**: squash/stretch con volumen constante en `Root`. El pivote está en los pies, así que el cuerpo se aplasta contra el suelo. En el ataque se agacha antes de alzar los brazos (0,25 s), se estira con los brazos arriba (0,5–0,62 s) y se aplasta al golpear (0,78 s). Al recuperarse se pasa un poco hacia atrás (1,15–1,2 s). Al salir del agua se estira y se asienta. También pisa con peso al andar y tiene squash en golpe, aturdido, reposo y muerte. **Las duraciones y el golpe del ataque (0,78 s) no cambian.** Los clips no tienen eventos de animación.
+
+Día: en reposo junto a un guardafaros (1,8 m) y el golpe con los dos brazos.
+
+![[rh-ahogado-dia.png]]
+
+Noche: en reposo y saliendo del agua.
+
+![[rh-ahogado-noche.png]]
 
 ## Capturas
 

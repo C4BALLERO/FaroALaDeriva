@@ -15,6 +15,14 @@
 # en el filo del sable. Pivote en el suelo bajo el cuerpo, mira a +Z.
 # Angulos (euler de Unity, grados, lado derecho; el izquierdo es espejo): en lo que cuelga (brazos, faldones)
 # X - = hacia delante y X + = hacia atras; Z + = hacia fuera. En el tronco X + = inclinarse hacia delante.
+#
+# Rubber Hose (RH-06, docs/Dirección Rubber Hose.md): ojos ovalados mas grandes e inclinados con UV de ojo de dibujo
+# (_ECO_EYE: anillo de tinta y pupila en cuna), mangas en arco de manguera con pesos de transicion ancha en el codo
+# (z2kit.arc / hose_w), guantes de tres dedos con punta redonda (la izquierda en garra, la derecha cerrada sobre el
+# sable) y squash/stretch con volumen constante en Hips (lleva todo el cuerpo; pivote en la cintura) para anticipar y
+# recuperar, con el tricornio a destiempo. Duraciones y tiempos de impacto sin cambios (sablazo en 0,88 s); huesos y
+# pivotes tampoco cambian. Las telas de dos caras (casaca, cuello alto y ala del tricornio) tienen grosor (thick): con las
+# dos capas en el mismo sitio el contorno de la capa de atras salia a manchas sobre la de delante.
 
 import os
 import sys
@@ -23,7 +31,7 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "PersonajesZona2"))
 import z2kit as K                                                    # noqa: E402
-from z2kit import keys, wave, math, smoothstep, lerp                 # noqa: E402
+from z2kit import keys, wave, math, smoothstep, lerp, sq             # noqa: E402
 
 TAG = "CapitanDeNiebla"
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -117,7 +125,7 @@ def fill(mb):
         S.append(s)
     mb.grid(P, lambda j, i: (0.0, smoothstep(0.55, 1.0, rows[j]), 0.0),
             lambda p, j: coat_w(p, rows[j]),
-            lambda c, j, i: (c[0], 0.0, c[2]), two_sided=True)
+            lambda c, j, i: (c[0], 0.0, c[2]), two_sided=True, thick=0.03)
     # Jirones de niebla bajo el bajo
     for ph in (60.0, 110.0, 150.0, 210.0, 250.0, 300.0):
         a = math.radians(ph)
@@ -142,11 +150,13 @@ def fill(mb):
                     attr_tip=(0.0, 0.9, 0.0))
     mb.lathe((0.0, 2.96, 0.03), [(0.0, 0.26), (0.20, 0.29), (0.42, 0.35)], 18, BODY,
              lambda p, j: {"Chest": 1.0} if j == 0 else {"Chest": 0.4, "Neck": 0.6}, phi=(38.0, 322.0),
-             two_sided=True)
+             two_sided=True, thick=0.02)
     # ---- cabeza: rostro sin rasgos, ojos verdes y barba de bruma ----
     mb.ellip((0.0, 3.27, 0.06), (0.21, 0.23, 0.20), 14, 9, BODY, {"Head": 1.0}, lumpy=0.03, seed=7)
+    # Ojos ovalados de dibujo (RH-06), inclinados hacia el centro, con UV de ojo para la pupila en cuna
     for sx in (-1.0, 1.0):
-        mb.ellip((sx * 0.08, 3.31, 0.245), (0.048, 0.03, 0.02), 10, 5, CORE, {"Head": 1.0}, rot_e=(0.0, 0.0, sx * 14.0))
+        mb.ellip((sx * 0.085, 3.32, 0.245), (0.05, 0.066, 0.03), 10, 7, CORE, {"Head": 1.0}, rot_e=(0.0, 0.0, sx * 14.0),
+                 eye_uv=True)
     for x, l in ((-0.13, 0.22), (-0.05, 0.30), (0.04, 0.32), (0.12, 0.24)):
         b = (x, 3.13, 0.18)
         mb.cone(b, (x * 1.2, 3.13 - l, 0.22), 0.055, 4, (0.0, 0.5, 0.0), {"Head": 1.0}, attr_tip=(0.0, 1.0, 0.0))
@@ -172,20 +182,28 @@ def fill(mb):
             a = math.radians(ph)
             row.append((r * math.sin(a), y, 0.04 + r * math.cos(a)))
         brim.append(row)
-    mb.grid(brim, BODY, {"Hat": 1.0}, lambda c, j, i: (0.0, 1.0, 0.0), two_sided=True, closed_u=True)
-    # ---- brazos: mangas con puno ancho; la izquierda en garra, la derecha con el sable ----
+    mb.grid(brim, BODY, {"Hat": 1.0}, lambda c, j, i: (0.0, 1.0, 0.0), two_sided=True, closed_u=True, thick=0.025)
+    # ---- brazos: mangas en arco de manguera con puno ancho; guante izquierdo en garra, el derecho con el sable ----
     for sx, t in ((-1.0, "L"), (1.0, "R")):
         sh, el, wr = side(SHOULDER, sx), side(ELBOW, sx), side(WRIST, sx)
-        aw = K.chain_w([sh, el, wr], ["Arm_" + t, "Forearm_" + t, "Hand_" + t])
-        mb.tube([sh, (sx * 0.67, 2.68, 0.03), el, (sx * 0.79, 2.12, 0.13), wr, (sx * 0.825, 1.86, 0.19)],
-                [0.17, 0.15, 0.13, 0.13, 0.17, 0.15], 10, BODY, aw, cap1=False)
+        aw = K.hose_w([sh, el, wr], ["Arm_" + t, "Forearm_" + t, "Hand_" + t], [0.30, 0.06])
+        path = K.arc(sh, (sx * 0.80, 2.42, 0.06), wr, 8) + [(sx * 0.825, 1.86, 0.19)]
+        radii = [K.lerp(0.17, 0.13, k / 6.0) for k in range(7)] + [0.17, 0.15]
+        mb.tube(path, radii, 10, BODY, aw, cap1=False)
         hc = (sx * 0.83, 1.78, 0.20)
         mb.ellip(hc, (0.09, 0.11, 0.08), 10, 6, BODY, {"Hand_" + t: 1.0})
         if t == "L":
-            for dz in (-0.06, 0.0, 0.06):
+            # garra: tres dedos de guante abiertos y curvados hacia dentro
+            for dz in (-0.065, 0.0, 0.065):
                 f0 = (hc[0], 1.72, hc[2] + dz)
-                mb.tube([f0, (f0[0] - 0.02, 1.60, f0[2] + 0.04), (f0[0] - 0.03, 1.52, f0[2] + 0.09)],
-                        [0.03, 0.025, 0.0], 5, BODY, {"Hand_L": 1.0}, cap0=False)
+                mb.finger([f0, (f0[0] - 0.015, 1.63, f0[2] + 0.03), (f0[0] - 0.04, 1.57, f0[2] + 0.07)], 0.034, 6,
+                          BODY, {"Hand_L": 1.0})
+        else:
+            # tres dedos de guante cerrados sobre la empunadura del sable (por delante de ella)
+            for k in range(3):
+                y = 1.755 - 0.038 * k
+                mb.finger([(0.91, y, 0.20), (0.925, y - 0.004, 0.26), (0.875, y - 0.008, 0.30)], 0.03, 6, BODY,
+                          {"Hand_R": 1.0})
     # Sable curvo: hoja hacia abajo y adelante, filo con nucleo tenue
     base, ln = (0.84, 1.70, 0.25), 1.0
     d = K.vnorm((0.02, -0.92, 0.40))
@@ -218,6 +236,7 @@ def idle(t):
         "Arm": (2.0 * wave(t, L, 1, 0.3), 0.0, 6.0 + 2.0 * wave(t, L, 1, 0.2)),
         "Forearm": (-15.0 + 3.0 * wave(t, L, 1, 0.4), 0.0, 0.0),
         "off": {"Root": (0.0, 0.08 * wave(t, L, 1), 0.0)},
+        "scale": {"Hips": sq(1.0 + 0.02 * wave(t, L, 1, -0.1))},
     }
 
 
@@ -234,15 +253,19 @@ def move(t):
         "Arm": (12.0 + 3.0 * wave(t, L, 2, 0.3), 0.0, 8.0),
         "Forearm": (-20.0, 0.0, 0.0),
         "off": {"Root": (0.0, 0.06 * wave(t, L, 2), 0.0)},
+        "scale": {"Hips": sq(1.03 + 0.015 * wave(t, L, 2, -0.1))},
     }
 
 
 def attack(t):
+    # RH-06: se enrosca (0-0,7, aplastado), sablazo en 0,88 (sin cambios) estirandose hacia delante, y al recuperarse
+    # se pasa un poco (1,3) antes del reposo en 1,6; el tricornio llega a destiempo.
     return {
-        "Spine": (keys(t, 0, 0, 0.55, -10, 0.88, 18, 1.6, 0), 0.0, 0.0),
+        "Spine": (keys(t, 0, 0, 0.55, -10, 0.88, 18, 1.3, -3, 1.6, 0), 0.0, 0.0),
         "Chest": (0.0, keys(t, 0, 0, 0.55, -30, 0.88, 30, 1.1, 25, 1.6, 0), 0.0),
         "Head": (keys(t, 0, 0, 0.88, 10, 1.6, 0), keys(t, 0, 0, 0.55, -15, 0.88, 20, 1.6, 0), 0.0),
-        "Arm_R": (keys(t, 0, 0, 0.55, -150, 0.7, -150, 0.88, -35, 1.1, -30, 1.6, 0), 0.0,
+        "Hat": (keys(t, 0, 0, 0.55, 6, 0.88, -10, 1.05, 8, 1.3, -3, 1.6, 0), 0.0, 0.0),
+        "Arm_R": (keys(t, 0, 0, 0.55, -150, 0.7, -150, 0.88, -35, 1.1, -30, 1.35, 6, 1.6, 0), 0.0,
                   keys(t, 0, 0, 0.55, 20, 0.88, -30, 1.1, -25, 1.6, 0)),
         "Forearm_R": (keys(t, 0, -15, 0.55, -60, 0.88, -10, 1.6, -15), 0.0, 0.0),
         "Sword": (keys(t, 0, 0, 0.55, -30, 0.88, 20, 1.6, 0), 0.0, 0.0),
@@ -251,7 +274,8 @@ def attack(t):
         "Coat_B": (keys(t, 0, 0, 0.55, -10, 0.88, 35, 1.3, 10, 1.6, 0), 0.0, 0.0),
         "Coat_B2": (keys(t, 0, 0, 0.6, -10, 0.95, 30, 1.35, 8, 1.6, 0), 0.0, 0.0),
         "Coat_F": (keys(t, 0, 0, 0.88, 25, 1.6, 0), 0.0, 0.0),
-        "off": {"Root": (0.0, 0.0, keys(t, 0, 0, 0.55, -0.1, 0.88, 0.35, 1.1, 0.3, 1.6, 0))},
+        "off": {"Root": (0.0, 0.0, keys(t, 0, 0, 0.55, -0.1, 0.88, 0.35, 1.1, 0.3, 1.3, -0.03, 1.6, 0))},
+        "scale": {"Hips": sq(keys(t, 0, 1, 0.55, 0.92, 0.7, 0.9, 0.88, 1.1, 1.1, 1.05, 1.3, 0.97, 1.6, 1))},
     }
 
 
@@ -268,7 +292,9 @@ def summon(t):
         "Coat_B": (25.0 * a, 0.0, 10.0 * a),
         "Coat_B2": (15.0 * a + 5.0 * wave(t, 2.0, 6, 0.2) * a, 0.0, 0.0),
         "Coat_F": (-20.0 * a, 0.0, -10.0 * a),
-        "off": {"Root": (0.0, 0.4 * a, 0.0)},
+        # RH-06: se agacha (0,25) antes de alzarse (0,6) y se asienta pasandose un poco (1,7)
+        "off": {"Root": (0.0, 0.4 * a + keys(t, 0, 0, 0.25, -0.12, 0.6, 0, 2.0, 0), 0.0)},
+        "scale": {"Hips": sq(keys(t, 0, 1, 0.25, 0.9, 0.6, 1.1, 1.4, 1.06, 1.7, 0.96, 2.0, 1))},
     }
 
 
@@ -281,6 +307,7 @@ def hit(t):
         "Coat_B": (keys(t, 0, 0, 0.12, -15, 0.35, 8, 0.6, 0), 0.0, 0.0),
         "Arm": (keys(t, 0, 0, 0.1, 15, 0.6, 0), 0.0, keys(t, 0, 0, 0.1, 12, 0.6, 0)),
         "off": {"Root": (0.0, 0.0, keys(t, 0, 0, 0.1, -0.15, 0.6, 0))},
+        "scale": {"Hips": sq(keys(t, 0, 1, 0.1, 0.9, 0.25, 1.05, 0.4, 0.98, 0.6, 1))},
     }
 
 
@@ -297,6 +324,7 @@ def stunned(t):
         "Coat_B": (5.0 * wave(t, L, 1, 0.3), 0.0, 0.0),
         "Coat_B2": (8.0 * wave(t, L, 1, 0.45), 0.0, 0.0),
         "off": {"Root": (0.0, -0.15 + 0.04 * wave(t, L, 2), 0.0)},
+        "scale": {"Hips": sq(1.0 + 0.03 * wave(t, L, 2, 0.25))},
     }
 
 
@@ -312,6 +340,7 @@ def die(t):
         "Coat_B": (keys(t, 0, 0, 2.5, 40), 0.0, 0.0),
         "off": {"Root": (0.0, keys(t, 0, 0, 0.4, 0.25, 2.5, -2.4), 0.0),
                 "Hat": (0.0, keys(t, 0, 0, 0.4, 0.25, 1.0, 0.5, 2.5, 1.4), 0.0)},
+        "scale": {"Hips": sq(keys(t, 0, 1, 0.4, 1.08, 1.2, 0.94, 2.5, 0.9))},
     }
 
 
@@ -328,7 +357,8 @@ CLIPS = [
 
 def main():
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    arm, objs, rep = K.build(TAG, BONES, [(TAG + "_LOD0", fill, 1.0), (TAG + "_LOD1", fill, 0.5)], CLIPS, MIRRORED)
+    arm, objs, rep = K.build(TAG, BONES, [(TAG + "_LOD0", fill, 1.0), (TAG + "_LOD1", fill, 0.5)], CLIPS, MIRRORED,
+                            outward=True)
     K.save_and_export(TAG, arm, objs, os.path.join(HERE, TAG + ".blend"), FBX, os.path.join(HERE, "capitan_informe.json"), rep)
     for o in a:
         if o.startswith("--preview="):

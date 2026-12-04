@@ -16,6 +16,10 @@
 //   4. Prefab visual = variante del FBX (se actualiza solo al reexportar): Animator con el controller, LOD Group
 //      (LOD0/LOD1), materiales y limites de los SkinnedMeshRenderer. Los ecos no proyectan ni reciben sombra.
 //        Ecos: Assets/_Game/Prefabs/Enemies/<Id>_Visual.prefab. Tio: Assets/_Game/Prefabs/Characters/ElTio_Visual.prefab.
+// Rubber Hose (RH-06, docs/Dirección Rubber Hose.md): los materiales de eco activan ademas las opciones del shader
+// compartido (sin tocarlo), con los mismos valores que Eco_ChispaGris: _ECO_TRANSLUCENT (cola Transparent, interior
+// 0,8 y borde 0,95), _ECO_OUTLINE (tinta #211923), _ECO_TOON (sombra dura en N.L 0,1) y _ECO_EYE (los ojos traen UV
+// de ojo de dibujo desde z2kit; el resto del nucleo queda en UV 0,5 y no se pinta). Ver RubberHose().
 // Idempotente (conserva GUIDs). Vive fuera de Assets/: se ejecuta en memoria contra el Editor abierto:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Characters/PersonajesZona2/PersonajesZona2Setup.cs" --entry "PersonajesZona2Setup.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 300
 //   (o --entry PersonajesZona2Setup.RunBebedor / RunAhogado / RunCapitan / RunTio para uno solo)
@@ -54,6 +58,34 @@ public static class PersonajesZona2Setup
     public const string TioEmission = "Assets/_Game/Art/Characters/ElTio/Textures/Tio_Emision.png";
 
     static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
+
+    // Rubber Hose (RH-06): mismos valores que ChispaGrisTripoSetup salvo la opacidad del interior (ecos mas grandes)
+    public const string InkHex = "#211923";
+    public const float RhOpacity = 0.8f, RhEdgeOpacity = 0.95f, RhOutlineWidth = 0.006f, RhOutlineMaxWidth = 0.09f;
+    public const float RhToonCut = 0.1f, RhToonShade = 0.35f, RhLightResponse = 0.5f;
+    public static readonly Vector4 RhPupilSize = new Vector4(0.36f, 0.5f, -0.06f, 0f);
+
+    static void RubberHose(Material m)
+    {
+        m.SetFloat("_Translucent", 1f); m.EnableKeyword("_ECO_TRANSLUCENT");
+        m.SetFloat("_Opacity", RhOpacity);
+        m.SetFloat("_EdgeOpacity", RhEdgeOpacity);
+        m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        m.SetFloat("_ZWriteFwd", 0f);
+        m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        m.SetFloat("_Outline", 1f); m.EnableKeyword("_ECO_OUTLINE");
+        m.SetColor("_OutlineColor", Hex(InkHex));
+        m.SetFloat("_OutlineWidth", RhOutlineWidth);
+        m.SetFloat("_OutlineMaxWidth", RhOutlineMaxWidth);
+        m.SetFloat("_Toon", 1f); m.EnableKeyword("_ECO_TOON");
+        m.SetFloat("_ToonCut", RhToonCut);
+        m.SetFloat("_ToonShade", RhToonShade);
+        m.SetFloat("_LightResponse", RhLightResponse);
+        m.SetFloat("_Eye", 1f); m.EnableKeyword("_ECO_EYE");
+        m.SetVector("_PupilSize", RhPupilSize);
+        m.SetFloat("_UseNormalMap", 0f); m.DisableKeyword("_ECO_NORMALMAP");
+    }
 
     public static readonly Def[] Defs =
     {
@@ -222,6 +254,7 @@ public static class PersonajesZona2Setup
             setup(mat);
             mat.enableInstancing = false;
             mat.renderQueue = -1;
+            RubberHose(mat);                    // cola Transparent (3000)
             EditorUtility.SetDirty(mat);
             return mat;
         }
@@ -234,6 +267,8 @@ public static class PersonajesZona2Setup
             list.Add(Make(BebedorLlenoPath, x => { d.EcoSetup(x); x.SetColor("_CoreColor", Hex("#FFC93C")); x.SetFloat("_CoreIntensity", 1.8f); }));
         }
         log.AppendLine("Materiales: " + string.Join(", ", list.Select(x => x.name + " nucleo #" + ColorUtility.ToHtmlStringRGB(x.GetColor("_CoreColor")) + " x" + x.GetFloat("_CoreIntensity").ToString("0.0"))));
+        log.AppendLine("Rubber Hose: traslucido (" + RhOpacity + "/" + RhEdgeOpacity + ", cola 3000), contorno " + InkHex + " " + RhOutlineWidth +
+                       " (max " + RhOutlineMaxWidth + "), sombra dura N.L " + RhToonCut + " (" + RhToonShade + "), ojo con pupila en cuna " + RhPupilSize);
         return list.ToArray();
     }
 
