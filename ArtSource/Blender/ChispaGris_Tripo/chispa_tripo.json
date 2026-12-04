@@ -1,0 +1,100 @@
+{
+  "scale": 0.68,
+  "fps": 30,
+  "bones": [
+    "Hips",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "Jaw",
+    "Front_L_Upper",
+    "Front_L_Lower",
+    "Front_L_Paw",
+    "Front_R_Upper",
+    "Front_R_Lower",
+    "Front_R_Paw",
+    "Tail1",
+    "Tail2",
+    "Hind_L_Thigh",
+    "Hind_L_Shin",
+    "Hind_L_Foot",
+    "Hind_R_Thigh",
+    "Hind_R_Shin",
+    "Hind_R_Foot"
+  ],
+  "tris": {
+    "LOD0": 1498,
+    "LOD1": 598
+  },
+  "core": {
+    "bone": "Head",
+    "position": [
+      0.00812,
+      0.49257,
+      0.32526
+    ]
+  },
+  "eyeRadius": 0.03257,
+  "clipSpeed": {
+    "Walk": 2.0,
+    "Run": 5.5
+  },
+  "clips": [
+    {
+      "name": "ChispaGris_Idle",
+      "frames": 60,
+      "loop": true,
+      "seconds": 2.0
+    },
+    {
+      "name": "ChispaGris_Walk",
+      "frames": 8,
+      "loop": true,
+      "seconds": 0.26666666666666666
+    },
+    {
+      "name": "ChispaGris_Run",
+      "frames": 7,
+      "loop": true,
+      "seconds": 0.23333333333333334
+    },
+    {
+      "name": "ChispaGris_Swim",
+      "frames": 18,
+      "loop": true,
+      "seconds": 0.6
+    },
+    {
+      "name": "ChispaGris_Jump",
+      "frames": 22,
+      "loop": false,
+      "seconds": 0.7333333333333333
+    },
+    {
+      "name": "ChispaGris_Attack",
+      "frames": 15,
+      "loop": false,
+      "seconds": 0.5
+    },
+    {
+      "name": "ChispaGris_Hit",
+      "frames": 9,
+      "loop": false,
+      "seconds": 0.3
+    },
+    {
+      "name": "ChispaGris_Stunned",
+      "frames": 30,
+      "loop": true,
+      "seconds": 1.0
+    },
+    {
+      "name": "ChispaGris_Die",
+      "frames": 24,
+      "loop": false,
+      "seconds": 0.8
+    }
+  ],
+  "attackImpact": 0.26
+}

@@ -227,7 +227,7 @@ Objetivo de [[PROGRESS]] F6-07: **60 FPS con 4 jugadores y 40 enemigos en un PC 
 | Herramientas y armas en mano | 500 | — | Paleta compartida | 1 | — |
 | Herramientas y armas en mano (realistas, desde 2026-11-27) | 2.000 (objetivo 1.500) | — (siempre en la mano, cerca de la cámara) | PBR 512 compartidas: madera, madera vieja, cuerda, piedra, hierro, latón y red (ver 2.3) | ≤ 3 | — |
 | [[Vela]] | 800 | — | Sin textura o 256 | 1 + partículas (≤ 30) | ≤ 10 |
-| Ecos pequeños: [[Chispa Gris]], [[Gaviota de Bruma]] | 1.500 | 600 | Sin textura (máscara de núcleo en color de vértice) | 1 (`Eco_Niebla`) | ≤ 20 |
+| Ecos pequeños: [[Chispa Gris]], [[Gaviota de Bruma]] | 1.500 (Chispa, perro de Tripo: 1.498 con el ojo) | 600 (Chispa: 598) | Sin textura (máscara de núcleo en color de vértice); la Chispa lleva además un mapa normal 512 BC5 horneado del modelo de Tripo | 1 (`Eco_Niebla`; la Chispa en modo traslúcido con contorno Rubber Hose) | ≤ 20 (Chispa: 20) |
 | Ecos medianos: [[Trepador]], [[Bebedor de Luz]] | 3.000 (Bebedor, procedural en Blender: 1.173) | 1.200 (Bebedor: 488) | Igual | 1 (`Eco_Niebla`; el Bebedor cambia a `Bebedor_Lleno`) | ≤ 30 (Bebedor: 14) |
 | Ecos grandes: [[Ahogado]] | 5.000 (procedural en Blender: 2.594) | 2.000 (984) | Igual | 1 (`Eco_Niebla`) | ≤ 40 (21) |
 | [[El Tío]] | 5.000 (procedural en Blender: 2.848) | 2.000 (1.092) | 512–1024 (usa una paleta de 4 × 4 colores en 64 px + emisión de los ojos) | ≤ 2 (1, Simple Lit) | ≤ 45 (19) |

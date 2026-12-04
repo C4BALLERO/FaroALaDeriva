@@ -3,188 +3,193 @@ tipo: personaje
 categoria: eco
 zona: 1
 estado: en-unity
-modelo: placeholder
-fecha: 2026-11-06
-tags: [personaje, eco, enemigo, chispa-gris]
+modelo: tripo
+estilo: rubber-hose
+fecha: 2026-12-04
+tags: [personaje, eco, enemigo, chispa-gris, tripo, rubber-hose]
 ---
 
 # Chispa Gris
 
-> El eco más pequeño y común de la Bruma: una bola de humo con púas que corre a saltos y ataca **en grupos** a los guardafaros. Aparece desde la Zona 1 (ver [[GDD]], "Enemigos (ecos)").
+> El eco más pequeño y común de la Bruma: un **perro fantasma cíclope**, translúcido y oscuro, con un solo ojo rojo que brilla. Corre en jauría y ataca **en grupos** a los guardafaros. Aparece desde la Zona 1 (ver [[GDD]], "Enemigos (ecos)").
 
-> [!warning] Modelo placeholder
-> El modelo actual está hecho con mallas low-poly generadas por código (elipsoides, conos y tubos), porque aún no hay packs del Asset Store (F0-07) y el proyecto no hace modelado propio. Ver [[Adelantar islas y enemigos]]. Se conservan el prefab, el Animator, los parámetros y el material cuando llegue el modelo definitivo: solo se cambia el hijo `Model`.
+> [!info] Modelo de Tripo con estilo Rubber Hose (2026-12-04)
+> El modelo es el perro fantasma cíclope que el usuario generó en Tripo ([[Modelos de Tripo para personajes y ecos]]), con rig cuadrúpedo y clips propios hechos en Blender. Desde el 2026-12-04 lleva el estilo de [[Dirección Rubber Hose]] (RH-06): contorno de tinta, sombra dura de un corte, ojo ovalado con pupila en cuña, patas en arco y ataque con anticipación y recuperación. Sustituye al placeholder de bola con púas sin romper el contrato: mismos prefabs y GUID, mismos parámetros del Animator, mismo `CoreAnchor`, mismos componentes de red.
 
 ## Silueta
 
-Baja, redonda y erizada. Se reconoce a 20 m por tres rasgos ([[style]] §3.3):
+Perro bajo y compacto de cabeza grande. Se reconoce a 20 m por tres rasgos ([[style]] §3.3):
 
-- **Bola de humo baja con púas**: 8 púas asimétricas, exageradas para que sobrevivan a la distancia.
-- **Cola de chispas en zigzag**: sube por detrás y asoma por encima de la bola vista de frente; de perfil se lee como un rayo.
-- **Siempre en grupo**: la lectura de grupo (varias bolas que saltan juntas) es parte de su silueta.
+- **Cuatro patas y cabeza grande**: un cuadrúpedo pequeño, horizontal, con orejas caídas y cola corta y alta.
+- **Un solo ojo rojo** en mitad de la cara, que brilla (núcleo). A más de 30 m la niebla se come el cuerpo y queda el ojo.
+- **Siempre en jauría**: la lectura de grupo (varios perros que trotan juntos) es parte de su silueta.
 
-Un **ojo central** cian es su único punto de luz (núcleo). A más de 30 m la niebla se come el cuerpo y queda el ojo.
+El **contorno de tinta** recorta la silueta de día y de noche.
 
 No debe confundirse con:
 
-- El [[Trepador]]: el Trepador es largo, delgado y en "X"; la Chispa es redonda y compacta.
+- El [[Trepador]]: el Trepador es largo, delgado y en "X", con patas finas de araña; la Chispa es un perro compacto.
 - La [[Gaviota de Bruma]] posada: la Chispa no tiene alas.
 - Un [[Guardafaro]]: mide un tercio de su altura y es horizontal, no vertical.
 
-**Prueba de silueta** ([[style]] §3.1): material negro sin luz, fondo `#33445C`, cámara a 20 m, 1080p, FOV vertical 60°. La Chispa mide unos 28 px de alto frente a los ~85 px del guardafaro. En la tira, de izquierda a derecha: guardafaro, Chispa de frente, Chispa de perfil, Trepador de frente, Trepador de perfil y Chispa en pleno salto de ataque. La bola con púas y la cola en zigzag se leen en todas las poses.
+**Prueba de silueta** ([[style]] §3.1): material negro sin luz, fondo `#33445C`, cámara a 20 m, 1080p, FOV vertical 60°. La Chispa mide unos 29 px de alto frente a los ~85 px del guardafaro. De izquierda a derecha: guardafaro, Chispa de frente, Chispa corriendo de perfil y Chispa en el mordisco. Las cuatro patas, la cabeza grande y las orejas se leen en las tres poses.
 
-![[ecos-silueta.png]]
+![[chispa-perro-silueta.png]]
 
 ## Tamaño
 
-- Alto: **0,6 m** la bola con púas; **0,86 m** con la punta de la cola.
-- Largo: **0,9 m** con la cola (0,34 m hacia delante del pivote y 0,56 m hacia atrás). Ancho: 0,65 m.
+- Alto: **0,61 m** (suelo a la oreja). Largo: **0,68 m** (hocico a la cola). Ancho: 0,29 m.
+- Cabe en la esfera de colisión de 0,3–0,35 m de la Chispa (centro a 0,3 m), como el placeholder.
 - Pivote a los pies (suelo en y = 0), 1 unidad = 1 m, Y arriba, mira hacia +Z.
-- **Triángulos:** 420 en 4 renderers (límite de [[style]] §2.1 para ecos pequeños: 1.500 en LOD0, 600 en LOD1). El placeholder ya cabe en el presupuesto de LOD1, así que no lleva LOD Group; el modelo definitivo sí lo necesitará.
+- **Triángulos:** LOD0 **1.498** (1.398 del cuerpo + 100 del ojo) y LOD1 **598** (562 + 36). Límite de [[style]] §2.1 para ecos pequeños: 1.500 / 600. El modelo de Tripo trae 19.239.
+- **Huesos:** 20 (límite 20).
 
 ## Paleta
 
-Colores de [[style]] §1.5. Sin amarillo: es exclusivo de la luz del faro.
+Colores de [[style]] §1.5 y de [[Dirección Rubber Hose]]. Sin amarillo: es exclusivo de la luz del faro.
 
 | Uso | Color (hex) |
 | --- | --- |
-| Cuerpo | `#161C28` (casi negro azulado, sin especular) |
+| Cuerpo (translúcido) | `#161C28` (casi negro azulado) |
 | Borde / disolución | `#3A4A63` |
-| Núcleo (ojo) y borde fresnel | `#8FF0F5` (cian espectral, intensidad HDR 1,8) |
+| Ojo (núcleo, intensidad HDR 1,8) | `#FF2E45` (rojo, pedido por el usuario) |
+| Borde fresnel | `#8FF0F5` (cian espectral) |
+| Contorno y pupila (tinta Rubber Hose) | `#211923` (berenjena casi negra) |
 | Destello de golpe | `#C9D6DC` |
 
 ## Materiales
 
-- **Un solo material**, `Eco_ChispaGris.mat`, del shader compartido de niebla de los ecos `FaroALaDeriva/Eco Niebla` (`Assets/_Game/Art/Characters/Ecos/Eco_Niebla.shader`). Los valores comunes vienen de la plantilla `Eco_Niebla_Base.mat`; el material de la Chispa solo cambia los que se indican abajo.
-- **Opaco con alpha clip y dither** en los bordes (aspecto deshilachado sin transparencia real ni overdraw), ruido animado en el tiempo y un ligero bamboleo de vértices. Cada eco ondula distinto según su posición en el mundo, sin propiedades por instancia.
-- **Color de vértice como máscara**: R = núcleo (1 = brilla; solo el ojo), G = deshilachado extra (puntas de las púas y cola). No hace falta textura.
-- **Niebla de escena limitada** ([[style]] §1.10): como máximo un 60 % sobre el cuerpo y un 30 % sobre el núcleo, para que el eco no desaparezca a 20–30 m.
-- **No proyecta ni recibe sombras** (el shader no tiene pasada ShadowCaster y los renderers tienen las sombras apagadas).
-- Compatible con el SRP Batcher y con Forward+. Sin GPU Instancing.
-- Archivo: `Assets/_Game/Art/Characters/ChispaGris/Materials/Eco_ChispaGris.mat`.
-
-> [!note] Shader escrito a mano
-> [[style]] §2.3 pedía un Shader Graph. Se hizo en HLSL porque el límite de niebla por capa, el dither Bayer compartido entre el color y las pasadas de profundidad y el bucle de luces de Forward+ son más sencillos de controlar así. Los parámetros son los que pide la guía, así que para quien lo use no cambia nada.
+- **Un solo material**, `Eco_ChispaGris.mat` (mismo GUID que el del placeholder), del shader compartido de niebla de los ecos `FaroALaDeriva/Eco Niebla` (`Assets/_Game/Art/Characters/Ecos/Eco_Niebla.shader`).
+- **Fantasma translúcido** (`_ECO_TRANSLUCENT`): cola Transparent (3000) con mezcla alfa. Una pasada previa de profundidad (`GhostDepth`) hace que solo se vea la cara más cercana: no se ven las patas por dentro del cuerpo. Interior al 75 % y borde al 95 %; el ojo es opaco.
+- **Mapa normal** (`_ECO_NORMALMAP`): `ChispaGrisTripo_Normal.png`, 512 BC5, horneado del modelo de Tripo. Solo en LOD0 (color de vértice B = 1). Da el detalle del pelo y los pliegues al borde fresnel.
+- **Rubber Hose (RH-06)**, tres opciones del shader compartido, pensadas para todos los ecos:
+  - **Contorno de tinta** (`_ECO_OUTLINE`): casco invertido en la pasada `InkOutline`, de grosor constante en pantalla (unos 3 px a 1080p hasta 15 m; a lo lejos adelgaza), como `TintaEntorno.shader` del entorno. Se disuelve con el cuerpo al morir y recibe como mucho un 30 % de niebla, así que se ve de noche.
+  - **Sombra dura de un corte** (`_ECO_TOON`): luz del sol cortada en N·L = 0,1, con la normal de la malla (sin el mapa normal) para que el corte sea limpio.
+  - **Ojo de dibujo** (`_ECO_EYE`): anillo de tinta y pupila ovalada con una cuña recortada (ojo "de pastel") pintados sobre el núcleo. Por la cuña asoma el rojo del ojo, que sigue brillando.
+- **Color de vértice como máscara**: R = núcleo (1 = el ojo), G = deshilachado extra (patas hacia el suelo, punta de la cola, orejas), B = usar el mapa normal.
+- **Niebla de escena limitada** ([[style]] §1.10): como máximo un 60 % sobre el cuerpo y un 30 % sobre el ojo y el contorno.
+- **No proyecta ni recibe sombras.** Compatible con el SRP Batcher y Forward+. Sin GPU Instancing.
 
 **Parámetros del material**
 
 | Parámetro | Valor en la Chispa | Para qué |
 | --- | --- | --- |
-| `_BodyColor` | `#161C28` | Cuerpo |
-| `_EdgeColor` | `#3A4A63` | Borde y hacia dónde se deshilacha |
-| `_LightResponse` | 0,35 | Cuánto lo tiñe la luz de la escena |
-| `_CoreColor` | `#8FF0F5` | Núcleo y fresnel |
-| `_CoreIntensity` | **1,8** | Intensidad HDR del núcleo (1,6–2,0) |
-| `_FresnelStrength` / `_FresnelPower` | **0,3** / 2,5 | Borde que recorta la silueta |
-| `_FrayAmount` | **0,55** | Deshilachado de bordes (más que el Trepador) |
-| `_NoiseScale` / `_NoiseSpeed` | **7** / 0,8 | Grano y velocidad del ruido |
-| `_WobbleAmount` | **0,02** m | Bamboleo de vértices |
-| `_HitFlash` | 0 | **Animable.** Destello de golpe (0–1) |
-| `_HitColor` | `#C9D6DC` | Color del destello |
-| `_Stunned` | 0 | **Animable.** Aturdido (0–1): el núcleo parpadea y el ruido se acelera |
-| `_Dissolve` | 0 | **Animable.** Disolución al morir (0–1) |
-| `_DissolveEdge` | 0,08 | Ancho del borde cian que avanza al disolverse |
-| `_FogLimitBody` / `_FogLimitCore` | 0,6 / 0,3 | Mezcla máxima de niebla de escena |
+| `_BodyColor` / `_EdgeColor` | `#161C28` / `#3A4A63` | Cuerpo y borde |
+| `_LightResponse` | **0,5** | Cuánto lo tiñe la luz (algo más que otros ecos, para que se lea la sombra dura) |
+| `_CoreColor` / `_CoreIntensity` | **`#FF2E45`** / 1,8 | Ojo |
+| `_RimColor` | **`#8FF0F5`** | Borde fresnel (cian aunque el ojo sea rojo) |
+| `_FresnelStrength` / `_FresnelPower` | **0,4** / **2,2** | Borde que recorta la silueta |
+| `_FrayAmount` / `_NoiseScale` | **0,3** / **9** | Deshilachado de bordes y grano del ruido |
+| `_WobbleAmount` | **0,008** m | Bamboleo pequeño (la malla lleva piel) |
+| `_Translucent`, `_Opacity`, `_EdgeOpacity` | **1**, **0,75**, **0,95** | Fantasma translúcido |
+| `_UseNormalMap`, `_BumpMap` | **1**, `ChispaGrisTripo_Normal` | Mapa normal |
+| `_Outline`, `_OutlineColor` | **1**, **`#211923`** | Contorno de tinta |
+| `_OutlineWidth` / `_OutlineMaxWidth` | 0,006 / 0,09 | Grosor en pantalla / máximo en clip |
+| `_Toon`, `_ToonCut`, `_ToonShade` | **1**, 0,1, 0,35 | Sombra dura |
+| `_Eye`, `_PupilSize` | **1**, (0,36; 0,5; -0,06) | Ojo de dibujo: radios de la pupila y altura de su centro |
+| `_HitFlash`, `_Stunned`, `_Dissolve` | 0 | **Animables** por `EnemyVisual` con una instancia temporal (no cambia) |
 
-En **negrita** los valores propios de la Chispa; el resto son los de la plantilla.
+En **negrita** los valores propios de la Chispa. Los demás ecos siguen con las opciones apagadas y se ven igual que antes (comprobado en Unity con Trepador, Bebedor de Luz, Ahogado, Capitán de Niebla y Medusa Madre).
+
+> [!tip] Reutilizar en los demás ecos (RH-06)
+> Para pasar otro eco a Rubber Hose basta con activar en su material `_Outline` (y `_OutlineColor` `#211923`) y `_Toon`. No hace falta otro shader. `_Eye` solo sirve en mallas cuyo núcleo trae UV0 de esfera unidad, como el ojo de la Chispa (`cg_mesh.make_eye`). En los ecos opacos el contorno necesita normales suaves: con aristas duras el casco se abre en ellas.
 
 ## Prefab
 
-`Assets/_Game/Prefabs/Enemies/ChispaGris_Visual.prefab`. Jerarquía (las rutas importan: los clips animan estos nombres):
+`Assets/_Game/Prefabs/Enemies/ChispaGris_Visual.prefab` (mismo GUID; mismos fileID de la raíz, su `Animator` y `Model`, a los que apuntan `ChispaGris.prefab`, `ChispaGris_Noche.prefab` y `ChispaGris_Data`). Jerarquía:
 
 ```
-ChispaGris_Visual          (Animator, sin root motion)
-└─ Model
-   └─ Root                 (salto del ataque y del correr)
-      ├─ Body              (bola, ojo y púas; y = 0,28 m)
-      │  ├─ Tail           (cola de chispas)
-      │  └─ CoreAnchor     (el ojo: (0; 0,33; 0,30) m desde el pivote)
-      ├─ Legs_Front
-      └─ Legs_Back
+ChispaGris_Visual            (Animator, sin Avatar ni root motion)
+└─ Model                     (LODGroup: LOD0 hasta ~15 m, LOD1 hasta ~40 m)
+   ├─ Hips                   (raíz del esqueleto)
+   │  ├─ Spine > Chest > Neck > Head > Jaw
+   │  │                       Head > CoreAnchor (centro del ojo: (0,008; 0,493; 0,325) m)
+   │  │  Chest > Front_{L,R}_Upper > _Lower > _Paw
+   │  ├─ Tail1 > Tail2
+   │  └─ Hind_{L,R}_Thigh > _Shin > _Foot
+   ├─ ChispaGris_LOD0        (SkinnedMeshRenderer, 1.498 tris)
+   └─ ChispaGris_LOD1        (SkinnedMeshRenderer, 598 tris)
 ```
 
-- Solo es visual: sin `NetworkObject`, colliders ni scripts. Componentes: `Animator`, `MeshFilter`, `MeshRenderer`, `Transform`. El prefab de red de F3-04 lo anida y escribe los parámetros del Animator.
-- `Animator`: Culling Mode "Cull Update Transforms" y `Apply Root Motion` desactivado ([[style]] §2.3).
-- `CoreAnchor` marca el ojo: sirve para enganchar VFX (muerte, golpe) y como punto al que apuntar.
+- Solo es visual: sin `NetworkObject`, colliders ni scripts. Componentes: `Animator`, `SkinnedMeshRenderer`, `LODGroup` y `Transform`. Los prefabs de red lo anidan como hijo `Visual` y `EnemyVisual` escribe los parámetros del Animator.
+- `Animator`: Generic sin Avatar (los clips animan los huesos por ruta), Culling Mode "Cull Update Transforms", `Apply Root Motion` desactivado ([[style]] §2.3).
+- `CoreAnchor` (el mismo objeto del placeholder) cuelga ahora de `Head`, en el centro del ojo: sigue a la cabeza en todos los clips. Sirve para enganchar VFX y como punto al que apuntar.
+- Renderers sin sombras, 4 huesos por vértice, `updateWhenOffscreen` desactivado.
 
 ## Animaciones
 
-Animator Controller: `Assets/_Game/Art/Characters/ChispaGris/Animations/ChispaGris.controller`. Es el mismo esquema que el del [[Trepador]].
+Animator Controller: `Assets/_Game/Art/Characters/ChispaGris/Animations/ChispaGrisTripo.controller`. Los clips vienen de `ChispaGrisTripo.fbx` (rig Generic, 30 fps). Sin eventos de animación: la lógica no depende de ellos.
 
 **Parámetros**
 
-| Parámetro | Tipo | Uso |
+| Parámetro | Tipo | Quién lo escribe |
 | --- | --- | --- |
-| `Speed` | float | Velocidad horizontal en m/s |
-| `IsGrounded` | bool (por defecto `true`) | Parámetro estándar; sin uso por ahora |
-| `Attack` | trigger | Inicio de un ataque |
-| `Hit` | trigger | Recibe daño |
-| `Stunned` | bool | Aturdido (mientras sea `true`) |
-| `Die` | trigger | Muere. No hay salida de Die |
+| `Speed` | float | `EnemyVisual`: velocidad horizontal real en m/s |
+| `IsGrounded` | bool (por defecto `true`) | Estándar; sin uso por ahora |
+| `Attack` | trigger | `EnemyVisual`, cuando sube `EnemyBrain.AttackCount` |
+| `Hit` | trigger | `EnemyVisual`, cuando sube `EnemyBrain.HitCount` |
+| `Stunned` | bool | `EnemyVisual`, con el estado `Stunned` |
+| `Die` | trigger | `EnemyVisual`, con el estado `Dead`. No hay salida de Die |
+| `Swimming` | bool (por defecto `false`) | **Nuevo y opcional:** nadie lo escribe todavía (pendiente de @ia). Con `true`: nado y salto a la cubierta |
 
 **Estados**
 
 | Estado | Clip | Entra cuando | Sale a |
 | --- | --- | --- | --- |
-| Idle (por defecto) | `ChispaGris_Idle` (1,2 s, bucle) | `Speed < 0,1` | Move, Attack, Hit, Stunned, Die |
-| Move | Blend tree 1D por `Speed`: `ChispaGris_Move` a 1 m/s (timeScale 0,5) y a 6 m/s (timeScale 1,2) | `Speed > 0,0999` | Idle, Attack, Hit, Stunned, Die |
-| Attack | `ChispaGris_Attack` (0,5 s) | trigger `Attack` desde Idle o Move | Idle, Move o Stunned al 90 % del clip; Hit, Stunned o Die en cualquier momento |
-| Hit | `ChispaGris_Hit` (0,3 s) | trigger `Hit` desde cualquier estado vivo | Idle, Move o Stunned al 90 %; Die en cualquier momento |
-| Stunned | `ChispaGris_Stunned` (1 s, bucle) | `Stunned = true` desde Idle, Move o Attack (y al terminar Attack o Hit) | Idle con `Stunned = false`; Hit o Die |
-| Die | `ChispaGris_Die` (0,8 s) | trigger `Die` desde cualquier estado | Ninguna |
+| Idle (por defecto) | `ChispaGris_Idle` (2 s, bucle): flota a 2–5 cm del suelo, respira, mira a los lados y mueve la cola | `Speed < 0,1` | Move, Swim, Attack, Hit, Stunned, Die |
+| Move | Blend tree 1D por `Speed`: `Walk` (trote) a 1, 2 y 3 m/s y `Run` (galope) a 3,8, 5,5 y 7 m/s, con timeScale = umbral / velocidad propia del clip (2 y 5,5 m/s): no patina | `Speed > 0,0999` | Idle, Swim, Attack, Hit, Stunned, Die |
+| Swim | `ChispaGris_Swim` (0,6 s, bucle): remada de perro | `Swimming = true` | Jump (con `Attack`), Idle o Move, Hit, Stunned, Die |
+| Jump | `ChispaGris_Jump` (0,73 s): salto a la cubierta, dura `deckLeapDuration` | trigger `Attack` nadando | Idle, Move, Swim o Stunned al 90 % |
+| Attack | `ChispaGris_Attack` (0,5 s): mordisco | trigger `Attack` desde Idle o Move | Idle, Move, Swim o Stunned al 90 %; Hit, Stunned o Die en cualquier momento |
+| Hit | `ChispaGris_Hit` (0,3 s) | trigger `Hit` desde cualquier estado vivo | Idle, Move, Swim o Stunned al 90 %; Die |
+| Stunned | `ChispaGris_Stunned` (1 s, bucle): tambaleo con la cabeza sacudida y la cola caída | `Stunned = true` | Idle, Move o Swim con `Stunned = false`; Hit o Die |
+| Die | `ChispaGris_Die` (0,8 s): se le doblan las patas y se hunde ladeado; la disolución la hace el material | trigger `Die` | Ninguna |
 
-Prioridad en cada estado: Die > Hit > Stunned > Attack > locomoción. Aturdido, un `Attack` no hace nada (el trigger queda cargado: haz `ResetTrigger("Attack")`). Las condiciones `Less 0,1` y `Greater 0,0999` garantizan una salida también con `Speed` exactamente en 0,1. La simulación de `EcosVerify` recorre todas las transiciones y pasa.
+Prioridad en cada estado: Die > Hit > Stunned > Attack > locomoción. Aturdida, `EnemyVisual` anula el trigger `Attack`.
+
+**Rubber Hose (RH-06)**
+
+- **Mordisco con anticipación y recuperación:** se encoge y echa atrás con la cabeza gacha (0–0,17 s), se estira hacia delante y cierra la mandíbula en el impacto (**0,26 s**, `EnemyData.attackImpactTime`), y vuelve con un pequeño rebote (0,42 s). La duración (0,5 s), el impacto, las colisiones y la autoridad de red no cambian: solo se mueve la malla.
+- **Golpe con rebote:** retrocede aplastada y vuelve pasándose un poco (0,3 s, sin cambiar).
+- **Patas en arco:** los pesos de cada pata se suavizan solo entre sus propios huesos, así codos, rodillas y corvejones se doblan en curva en vez de en pico.
+
+![[chispa-perro-ataque.png]]
+
+De izquierda a derecha: el mordisco en 0; 0,10; 0,17; 0,22; 0,26 (impacto); 0,33; 0,42 y 0,5 s.
 
 **Lista**
 
-- [x] Idle: la bola respira, mira a los lados y la cola chisporrotea.
-- [x] Moverse (`Speed`): carrera a saltos, con estirar y aplastar; un salto de 0,4 s (unos 2 m a 5 m/s).
-- [x] Atacar (`Attack`): se encoge, salta 0,45 m al frente erizada y vuelve.
-- [x] Recibir golpe (`Hit`): retrocede aplastada.
-- [x] Aturdido (`Stunned`): se tambalea despacio con la cola caída.
-- [x] Morir (`Die`): se aplasta y se ladea; la disolución la hace el material.
+- [x] Idle (flotar)
+- [x] Moverse (`Speed`): trote y galope sin patinar
+- [x] Atacar (`Attack`): mordisco con anticipación y recuperación
+- [x] Recibir golpe (`Hit`)
+- [x] Aturdido (`Stunned`)
+- [x] Morir (`Die`)
+- [x] Nadar y saltar a la cubierta (`Swimming`): hechos, pero sin conectar (pendiente de @ia)
+- [ ] Ladrido o aullido como habilidad: no hay un trigger para él en el código. Si @ia lo añade, se hace un clip `Bark` sobre el mismo rig
 
-Son clips por transform sobre las piezas del placeholder. Con el modelo definitivo se sustituyen por clips del pack o del generador con los mismos estados y parámetros.
+## Notas para @ia
 
-## Notas para @ia (F3-03 y F3-04)
+La lógica decide; la animación solo acompaña. Lo que ya existe no cambia con el modelo nuevo.
 
-Valores orientativos de la parte visual. La lógica decide; la animación solo acompaña.
-
-- **Colisión:** esfera de **0,3 m** de radio con el centro en y = 0,3 m (alto total 0,6 m). Como hurtbox se puede usar 0,35 m para que las púas cuenten. Para un NavMeshAgent: radio 0,3 m y altura 0,6 m.
-- **Velocidad:** unos **5,5 m/s**. Alcanza a quien camina (4 m/s), pero quien corre (7 m/s) se escapa. El blend tree cubre de 1 a 6 m/s; si se cambia mucho la velocidad, ajusta los umbrales para que los saltos no patinen.
-- **`Speed`:** escribe la velocidad horizontal real en m/s en cada tick.
-- **Ataque:** distancia de unos **1,0 m** del centro de la Chispa al centro del jugador. En el clip, el salto llega al punto más lejano a los **0,26 s**: aplica el daño en ese momento con un temporizador propio en `FixedUpdateNetwork()`. Cadencia de al menos 0,6 s (el clip dura 0,5 s).
-- **Nada de eventos de animación ni root motion para la lógica.** Con "Cull Update Transforms", una Chispa fuera de la cámara del Host deja de animarse en el Host ([[style]] §2.3).
-- **Al recibir daño:** trigger `Hit` y `_HitFlash` de 1 a 0 en unos 0,15–0,2 s.
-- **Aturdido (haz, linterna):** `Stunned = true` y `_Stunned` a 1; al terminar, los dos a 0.
-- **Al morir:** trigger `Die` y `_Dissolve` de 0 a 1 en unos **0,8 s** (lo que dura el clip). Después, `Runner.Despawn`.
-- **Cómo animar el material:** nunca con `MaterialPropertyBlock` (rompe el SRP Batcher, ver [[style]] §2.3). Usa una instancia temporal del material (mejor de un pool), solo mientras dura el destello, el aturdido o la muerte, y luego devuelve el `sharedMaterial`. Los cambios son visuales y locales: se disparan por RPC o por un evento de estado en cada cliente.
-- **Grupo:** el rasgo de la Chispa es ir en enjambre. El material ya ondula distinto en cada una (el ruido depende de la posición), pero los saltos del Animator no: conviene darle a cada Chispa un pequeño desfase en el tiempo de ataque y empezar su Animator en un punto distinto del ciclo (por ejemplo, `animator.Play("Idle", 0, Random.value)` al aparecer, solo en local).
+- **Colisión:** esfera de 0,3 m de radio con el centro en y = 0,3 m (hurtbox 0,35 m). El perro cabe dentro.
+- **Ataque:** el clip cierra la mandíbula a los **0,26 s**, igual que `attackImpactTime`. No hay eventos de animación.
+- **`Swimming` (nuevo, opcional):** si `EnemyVisual` lo escribe (por ejemplo, `true` mientras `DeckRaiderBehaviour` nada hacia el faro), la Chispa nocturna nada con su clip y el `Attack` del salto a la cubierta usa `Jump` (0,73 s, como `deckLeapDuration`). Sin él, sigue como ahora: corre por el agua y el salto usa el mordisco.
+- **Material:** se anima como antes (`_HitFlash`, `_Stunned`, `_Dissolve` en una instancia temporal de `EnemyMaterialPool`). El contorno se disuelve con el cuerpo.
 
 ## Origen del modelo
 
-- **Ahora:** placeholder generado por código. Las mallas están guardadas como assets en `Assets/_Game/Art/Characters/ChispaGris/Meshes/`. No usa nada de `Art/ThirdParty/`.
-- **Asset Store (F0-07):** cualquier criatura pequeña y redonda (erizo, bola de pinchos, slime con púas) de un pack low-poly. El color lo da el material de niebla, así que la textura del pack no importa.
-- **O prompt para generador 3D con IA** (añadir al prompt base de [[style]] §4.2):
+- **Original:** `ArtSource/Tripo/ChispaGris_Perro/` (FBX de Tripo sin rig, 19.239 tris, textura de color). No se modifica.
+- **Adaptación en Blender (reproducible):** `ArtSource/Blender/ChispaGris_Tripo/build_chispa_tripo.py` y sus módulos `cg_*.py`. Endereza la columna (el perro de Tripo viene curvado), lo escala a 0,68, lo cierra por vóxeles y lo reduce a cada LOD, hornea el mapa normal, crea el esqueleto de 20 huesos con pesos limpios y patas en arco, pone un ojo propio ovalado (un 45 % mayor que el de Tripo, con UV para la pupila) y genera los 9 clips. Escribe `ChispaGrisTripo.fbx`, `Textures/ChispaGrisTripo_Normal.png`, `chispa_tripo.json` y `ChispaGrisTripo.blend`.
 
-  > low-poly stylized small smoke creature, round low body like a ball of dark smoke, 8 asymmetric sharp spikes on top and sides, one big round eye in the center of the face, zigzag tail of sparks rising behind it, four tiny stubby legs, no wings, about 0.6 m tall and 0.7 m long, single flat dark color
+  ```
+  "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python ArtSource/Blender/ChispaGris_Tripo/build_chispa_tripo.py
+  ```
 
-  Al adaptarlo ([[style]] §4.2): reducir a 1.500 tris o menos, quitar la textura, marcar el ojo en el canal R del color de vértice y las puntas y la cola en el canal G, y asignar `Eco_ChispaGris.mat`. El original va en `ArtSource/Characters/ChispaGris/` con su `prompt.txt`.
-
-**Cambiar el placeholder por el modelo definitivo**
-
-1. En `ChispaGris_Visual`, reemplazar el hijo `Model` por el modelo nuevo (con `CoreAnchor` en el ojo).
-2. Sustituir los clips del controller por los nuevos, con los mismos estados y parámetros.
-3. Añadir un LOD Group (LOD1 de 600 tris o menos, que conserve las púas y la cola).
-4. Repetir las capturas y la prueba de silueta.
-
-**Scripts del placeholder**
-
-Están en `ArtSource/Characters/`, fuera de `Assets/`, así que Unity no los compila. Se ejecutan contra el Editor abierto con `unity command "script run" --file <script> --entry <Clase>.Run`; la cabecera de cada archivo trae el comando completo.
-
-- `ChispaGris/ChispaGrisBuilder.cs`: genera o actualiza en su sitio la plantilla `Eco_Niebla_Base.mat`, las mallas, el material, los clips, el controller y el prefab. Conserva los GUID y los fileID.
-- `Ecos/EcosVerify.cs`: comprueba shader, parámetros, estados, prefabs, triángulos, medidas, sombras, material y máscara de núcleo, y simula el Animator (Chispa Gris y Trepador).
-- `Ecos/EcosCapture.cs`: rehace las cuatro capturas en una escena temporal sin guardar.
+- **En Unity** (scripts fuera de `Assets/`, se ejecutan contra el Editor abierto; la cabecera de cada uno trae el comando):
+  - `ArtSource/Characters/ChispaGris/ChispaGrisTripoSetup.cs`: importador del FBX y de la normal, material, controller (lo rehace en el mismo asset, conserva el GUID) y prefab visual (mismos GUID y fileID). Idempotente.
+  - `ArtSource/Characters/ChispaGris/ChispaGrisTripoVerify.cs`: `Run` comprueba GUID, shader y el resto de materiales de ecos, material, clips y sus curvas, controller, prefab visual, triángulos, huesos, prefabs de red y simula el Animator (flotación, pies en el suelo, anticipación del mordisco). `Capture` rehace las capturas de esta ficha.
+- El placeholder (`ChispaGrisBuilder.cs`, `Meshes/`, `ChispaGris.controller` y sus clips) queda sin uso. No borrarlo sin avisar: `EcosVerify`/`EcosCapture` aún lo citan.
 
 ## Botín
 
@@ -253,23 +258,38 @@ De día vive en las islas (prefab `ChispaGris`, `SwarmAttackBehaviour`, NavMesh 
 
 ## Capturas
 
-De día (luz del sol `#FFE2B8`, ambiente `#9FC3C9`), tres Chispas junto a un [[Guardafaro]] y dos Trepadores, uno de ellos subiendo por una pared de prueba:
+Poses de los 9 clips (de derecha a izquierda: Idle, Walk, Run, Swim, Jump, Attack, Hit, Stunned y Die):
 
-![[ecos-chispa-trepador.png]]
+![[chispa-perro-poses.png]]
 
-De noche (luna `#8FA8CC`, ambiente `#2C3E5C`, niebla lineal `#33445C` de 15 a 90 m) con ecos a 5, 12, 20 y 30 m, vistos desde la cámara de tercera persona. A 20–30 m del cuerpo de la Chispa casi solo queda el ojo:
+Primer plano de día (arriba) y de noche (abajo): contorno de tinta, ojo ovalado con la pupila en cuña y el borde cian. A la derecha, la anticipación del mordisco.
 
-![[ecos-noche.png]]
+![[chispa-perro-ojo.png]]
 
-Prueba de grises ([[style]] §1.10): el guardafaro se ve más claro que los ecos, y los núcleos son los puntos más blancos.
+De día (sol `#FFE2B8`, ambiente `#9FC3C9`), en jauría junto a un [[Guardafaro]]:
 
-![[ecos-noche-grises.png]]
+![[chispa-perro-estudio.png]]
 
-La prueba de silueta a 20 m está en la sección **Silueta**.
+De noche (luna `#8FA8CC`, ambiente `#2C3E5C`, niebla lineal `#33445C` de 15 a 90 m) a 5, 12, 20 y 30 m. El ojo rojo y el borde cian se leen lejos; de cerca el contorno de tinta separa el cuerpo del fondo:
+
+![[chispa-perro-noche-estudio.png]]
+
+Prueba de grises ([[style]] §1.10): el guardafaro se ve más claro que los ecos, y los ojos son los puntos más claros de cada Chispa.
+
+![[chispa-perro-noche-grises.png]]
+
+La prueba de silueta a 20 m está en la sección **Silueta**. Capturas del placeholder anterior: [[ecos-chispa-trepador.png]], [[ecos-noche.png]].
+
+## Pendiente
+
+- **@ia:** escribir `Swimming` en `EnemyVisual` para la Chispa nocturna (ver Notas para @ia). Opcional.
+- **@ia / diseño:** el usuario pidió un clip de ladrido o habilidad, pero el código no tiene un trigger para eso. Si se añade (por ejemplo, `Bark`), @personajes hace el clip.
+- **@personajes (RH-06, resto de ecos):** activar `_Outline` y `_Toon` en los materiales de los demás ecos y jefes.
+- [[style]] §3.3 aún describe la silueta del placeholder (bola con púas y cola en zigzag).
 
 ## Relacionado
 
-- Guía visual: [[style]] (§1.5 niebla y ecos, §1.10 legibilidad, §2 presupuesto y materiales, §3 siluetas)
-- Decisiones: [[Adelantar islas y enemigos]] · [[Aceite de Luz de las Chispas]]
+- Guía visual: [[style]] (§1.5 niebla y ecos, §1.10 legibilidad, §2 presupuesto y materiales, §3 siluetas) · [[Dirección Rubber Hose]]
+- Decisiones: [[Modelos de Tripo para personajes y ecos]] · [[Adelantar islas y enemigos]] · [[Aceite de Luz de las Chispas]]
 - Personajes: [[Trepador]] · [[Guardafaro]] · [[Gaviota de Bruma]]
-- Tareas: [[PROGRESS]]. F3-02 (esta ficha, el shader y el prefab), F3-03 (IA base `EnemyBrain`), F3-04 (enemigo Chispa Gris), F3-05 ([[Trepador]])
+- Tareas: [[PROGRESS]]. F3-02 (ficha, shader y prefab), F3-03 (IA base `EnemyBrain`), F3-04 (enemigo Chispa Gris), F3-05 ([[Trepador]]), RH-06 (estilo Rubber Hose)
