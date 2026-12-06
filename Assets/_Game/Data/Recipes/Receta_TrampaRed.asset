@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebbff87453cc6fe48b1c29442f15de78, type: 3}
+  m_Name: Receta_TrampaRed
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Crafting.RecipeData
+  id: 151
+  category: 3
+  result: {fileID: 11400000, guid: e2f161aef51f2f4438eaf2f7c1a14291, type: 2}
+  resultAmount: 1
+  ingredients:
+  - item: {fileID: 11400000, guid: 721dfe8a513f80843b62a2165f2731af, type: 2}
+    amount: 6
+  - item: {fileID: 11400000, guid: 949b01038c8e0ac4cbaa7c53949c51da, type: 2}
+    amount: 2
+  - item: {fileID: 11400000, guid: 042570fe6f35d444eae01235cb58fa41, type: 2}
+    amount: 2
+  station: 1
+  requiredFloor: 2
+  unlockZone: 1
+  craftSeconds: 0

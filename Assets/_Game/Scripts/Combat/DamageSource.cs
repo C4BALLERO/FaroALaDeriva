@@ -12,7 +12,8 @@ namespace FaroALaDeriva.Combat
         Debug,       // herramientas de prueba
         Melee,       // armas cuerpo a cuerpo del jugador (F3-07)
         LightBeam,   // haz del faro (F3-01): atacante = NetworkObject del faro, no da botín
-        Bruma        // la Bruma inunda el faro apagado (F3-09): atacante = NetworkObject del faro
+        Bruma,       // la Bruma inunda el faro apagado (F3-09): atacante = NetworkObject del faro
+        Trap         // trampas de la cubierta (F4-09): atacante = NetworkObject de la trampa, no da botín
     }
 
     // Quién y dónde hizo el daño. Solo vive en el host durante la llamada: no se sincroniza.

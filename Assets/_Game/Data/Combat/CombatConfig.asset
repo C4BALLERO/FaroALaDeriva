@@ -39,3 +39,4 @@ MonoBehaviour:
   noticeSeconds: 1.2
   noticeFontSize: 20
   logLightWeapons: 1
+  traps: {fileID: 11400000, guid: 273d1bc77e31ce24f866aa9c0345f7ab, type: 2}

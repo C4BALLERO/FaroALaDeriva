@@ -79,6 +79,11 @@ namespace FaroALaDeriva.Combat
         [Tooltip("El host escribe en consola al encender y apagar la linterna, cada Aceite gastado y los ecos aturdidos.")]
         public bool logLightWeapons = true;
 
+        [Header("Trampas (F4-09)")]
+        [Tooltip("Trampas de la cubierta (Assets/_Game/Data/Traps/TrapConfig.asset). Con una trampa seleccionada en la " +
+                 "barra rápida, el clic la coloca (PlayerCombat) en vez de atacar o recolectar.")]
+        public FaroALaDeriva.Traps.TrapConfig traps;
+
         private Dictionary<ushort, WeaponData> _byItemId;
         private Dictionary<ushort, LightWeaponData> _lightByItemId;
 

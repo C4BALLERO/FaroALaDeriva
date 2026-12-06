@@ -6,6 +6,7 @@ using FaroALaDeriva.Inventory;
 using FaroALaDeriva.Items;
 using FaroALaDeriva.Lighthouse;
 using FaroALaDeriva.Player;
+using FaroALaDeriva.Traps;
 using Fusion;
 using UnityEngine;
 
@@ -29,6 +30,10 @@ namespace FaroALaDeriva.Combat
     // F3-08: con un arma de luz (CombatConfig.lightWeapons) seleccionada, el clic ni ataca ni recolecta: el clic
     // mantenido se pasa cada tick a PlayerLightWeapon.HostTick (encender, gastar aceite, aturdir).
     // Arma inicial provisional (hasta F2-08): la da el host una sola vez por jugador (StarterGiven).
+    // F4-09: con una trampa (CombatConfig.traps) seleccionada, el clic ni ataca ni recolecta: la instancia del jugador
+    // (autoridad de input, en un tick hacia delante) lee el flanco del clic con GetInput y pide al host por RPC colocarla
+    // en la casilla que muestra la previsualización local (TrapPlacementPreview). El host valida (lleva la trampa en la
+    // mano, está sobre la cubierta, alcance, casilla libre, límite), gasta una unidad y hace Runner.Spawn (DeckTrap).
     [RequireComponent(typeof(PlayerInventory))]
     public class PlayerCombat : NetworkBehaviour, IPrimaryActionRouter
     {
@@ -50,6 +55,8 @@ namespace FaroALaDeriva.Combat
         public event Action<WeaponData> OnAttack;
         // Solo en el jugador que golpeó: resultado del impacto (para la HUD y el aviso de depuración).
         public event Action<AttackNotice> OnAttackResult;
+        // F4-09: solo en el jugador que pidió colocar una trampa: resultado (llega por RPC del host). Para la HUD.
+        public event Action<TrapPlaceResult, ushort> OnTrapPlaceResult;
 
         public static PlayerCombat Local { get; private set; }
 
@@ -59,6 +66,13 @@ namespace FaroALaDeriva.Combat
         public WeaponData SelectedWeapon => config != null && _inventory != null && _inventory.IsReady
             ? config.GetWeapon(_inventory.SelectedStack.ItemId)
             : null;
+        // F4-09: trampa de la ranura seleccionada, null si no hay.
+        public TrapData SelectedTrap => config != null && config.traps != null && _inventory != null && _inventory.IsReady
+            ? config.traps.GetTrap(_inventory.SelectedStack.ItemId)
+            : null;
+        // F4-09: previsualización local de la trampa (solo en el jugador local).
+        public TrapPlacementPreview TrapPreview => _trapPreview;
+        public TrapPlaceResult LastTrapResult { get; private set; } = TrapPlaceResult.NotHolding;
         // Arma de luz de la ranura seleccionada (F3-08: linterna), null si no hay.
         public LightWeaponData SelectedLightWeapon => config != null && _inventory != null && _inventory.IsReady
             ? config.GetLightWeapon(_inventory.SelectedStack.ItemId)
@@ -70,6 +84,9 @@ namespace FaroALaDeriva.Combat
         private PlayerLightWeapon _lightWeapon;
         private ChangeDetector _changes;
         private PropertyReader<int> _attackReader;
+        // F4-09 (solo jugador local): botones del último tick hacia delante, para el flanco del clic de colocar trampa
+        private NetworkButtons _trapPreviousButtons;
+        private TrapPlacementPreview _trapPreview;
 
         private struct Candidate
         {
@@ -108,6 +125,11 @@ namespace FaroALaDeriva.Combat
             if (HasInputAuthority)
             {
                 Local = this;
+                if (config != null && config.traps != null)
+                {
+                    _trapPreview = gameObject.AddComponent<TrapPlacementPreview>();
+                    _trapPreview.Init(config.traps, () => SelectedTrap, () => _life == null || _life.CanAct);
+                }
             }
         }
 
@@ -117,12 +139,21 @@ namespace FaroALaDeriva.Combat
             {
                 Local = null;
             }
+            if (_trapPreview != null)
+            {
+                Destroy(_trapPreview);
+                _trapPreview = null;
+            }
         }
 
         // ---------- Host ----------
 
         public override void FixedUpdateNetwork()
         {
+            if (HasInputAuthority && Runner.IsForward)
+            {
+                LocalTrapInput();
+            }
             if (!HasStateAuthority || config == null)
             {
                 return;
@@ -167,6 +198,10 @@ namespace FaroALaDeriva.Combat
         // Un clic: decide entre atacar y recolectar (ver cabecera).
         private void HandlePrimary(float viewYaw)
         {
+            if (SelectedTrap != null)
+            {
+                return; // F4-09: con una trampa en la mano el clic la coloca (RPC_RequestTrap)
+            }
             if (!Cooldown.ExpiredOrNotRunning(Runner))
             {
                 return; // golpe de arma en curso
@@ -378,6 +413,112 @@ namespace FaroALaDeriva.Combat
                           $"{(given ? "sí" : "no cabe en el inventario")}.");
             }
             return given;
+        }
+
+        // ---------- Trampas (F4-09) ----------
+
+        // Jugador local, una vez por tick (hacia delante): flanco del clic con una trampa en la mano -> pide colocarla.
+        private void LocalTrapInput()
+        {
+            if (!GetInput(out PlayerInputData input))
+            {
+                return;
+            }
+            var pressed = input.Buttons.GetPressed(_trapPreviousButtons);
+            _trapPreviousButtons = input.Buttons;
+            if (!pressed.IsSet(PlayerButton.Gather) || _trapPreview == null)
+            {
+                return;
+            }
+            var trap = SelectedTrap;
+            if (trap == null)
+            {
+                return;
+            }
+            if (!_trapPreview.HasCell || _trapPreview.Status != TrapPlaceResult.Ok)
+            {
+                // Aviso local sin molestar al host (la casilla no vale o no está en la cubierta)
+                LastTrapResult = _trapPreview.Status;
+                OnTrapPlaceResult?.Invoke(_trapPreview.Status, trap.ItemId);
+                return;
+            }
+            RequestTrap(trap.ItemId, _trapPreview.Cell);
+        }
+
+        // Jugador local: pide al host colocar la trampa 'itemId' en la casilla (también desde TrapDebug).
+        public void RequestTrap(ushort itemId, Vector2Int cell)
+        {
+            if (!HasInputAuthority)
+            {
+                return;
+            }
+            RPC_RequestTrap(itemId, (short)cell.x, (short)cell.y);
+        }
+
+        [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority, Channel = RpcChannel.Reliable)]
+        private void RPC_RequestTrap(ushort itemId, short cellX, short cellZ)
+        {
+            var result = HostPlaceTrap(itemId, new Vector2Int(cellX, cellZ));
+            if (config != null && config.traps != null && config.traps.logTraps)
+            {
+                Debug.Log($"[Trampas][Host] {Object.InputAuthority} pide trampa {itemId} en ({cellX},{cellZ}): " +
+                          $"{TrapPlacement.Describe(result)}.");
+            }
+            RPC_TrapResult((byte)result, itemId);
+        }
+
+        // Host: valida la petición, gasta una unidad de la ranura seleccionada y crea la trampa.
+        private TrapPlaceResult HostPlaceTrap(ushort itemId, Vector2Int cell)
+        {
+            var traps = config != null ? config.traps : null;
+            var trap = traps != null ? traps.GetTrap(itemId) : null;
+            if (trap == null || !_inventory.IsReady || _inventory.SelectedStack.ItemId != itemId || _inventory.SelectedStack.Count < 1)
+            {
+                return TrapPlaceResult.NotHolding;
+            }
+            if (_life != null && !_life.CanAct)
+            {
+                return TrapPlaceResult.CannotAct;
+            }
+            var lighthouse = TrapContacts.Lighthouse;
+            if (lighthouse == null || traps.deck == null)
+            {
+                return TrapPlaceResult.NoLighthouse;
+            }
+            var pose = lighthouse.EvaluatePoseAtTick(Runner.Tick);
+            var localFeet = Quaternion.Inverse(pose.rotation) * (transform.position - pose.position);
+            if (!TrapPlacement.IsOnDeck(traps, localFeet))
+            {
+                return TrapPlaceResult.NotOnDeck;
+            }
+            var check = TrapPlacement.CheckCell(traps, cell, LighthouseFloors.CurrentFloors);
+            if (check != TrapPlaceResult.Ok)
+            {
+                return check;
+            }
+            if (TrapPlacement.PlanarDistance(traps, localFeet, cell) > traps.placeReach)
+            {
+                return TrapPlaceResult.TooFar;
+            }
+            var slot = _inventory.SelectedSlot;
+            if (!_inventory.TryRemoveFromSlot(slot, itemId, 1))
+            {
+                return TrapPlaceResult.NotHolding;
+            }
+            if (DeckTrap.HostSpawn(Runner, traps, trap, cell) == null)
+            {
+                // Devuelve la unidad (a su ranura o donde quepa)
+                if (!_inventory.TryAddToSlot(slot, itemId, 1)) _inventory.TryAdd(itemId, 1, out _);
+                return TrapPlaceResult.SpawnFailed;
+            }
+            return TrapPlaceResult.Ok;
+        }
+
+        [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority, Channel = RpcChannel.Reliable)]
+        private void RPC_TrapResult(byte result, ushort itemId)
+        {
+            LastTrapResult = (TrapPlaceResult)result;
+            OnTrapPlaceResult?.Invoke((TrapPlaceResult)result, itemId);
         }
 
         [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority, Channel = RpcChannel.Reliable)]

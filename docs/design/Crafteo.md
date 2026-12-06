@@ -26,6 +26,7 @@ Solo con items que ya existen ([[Items]]) y recursos que ya se pueden conseguir 
 | 52 | Linterna (152) ×1 | 4 Madera + 3 Fibra + 2 Aceite de Luz | Arma | Mesa de trabajo | 1 | 1 | Instantáneo |
 
 - **La linterna (52, F3-08)** ya no lleva Metal (F3-12, decisión [[Metal solo en la Zona 2]]): 4 Madera + 3 Fibra + 2 Aceite de Luz. Ver [[Linterna]].
+- **Trampas (Taller, piso 2, F4-09):** púas (150: 4 Piedra + 3 Metal + 2 Madera) y red (151: 6 Fibra + 2 Madera + 2 Piedra), con `unlockZone` 1. Ver [[Trampas]].
 - **Recetas del Taller (piso 2, F3-12):** hacha, pico y red de metal (11–13) y espada de faro (53), en la mesa del Taller, con `unlockZone` 2. Tabla en [[Pisos del faro#Recetas del Taller]].
 - **El pico no lleva Piedra:** sin pico no sale piedra ([[Nodos de recursos]]). Si llevara Piedra y se apagan las herramientas iniciales, nunca se podría hacer el primero.
 - Orden natural de la partida: madera a mano → pico y red → piedra → hacha y arpón.

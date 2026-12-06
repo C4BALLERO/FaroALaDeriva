@@ -60,6 +60,7 @@ namespace FaroALaDeriva.UI
         public string categoryTool = "Herramienta";
         public string categoryWeapon = "Arma";
         public string categoryConsumable = "Consumible";
+        public string categoryTrap = "Trampa";
         [Tooltip("{0} = categoría, {1} = cantidad, {2} = pila máxima.")]
         public string tooltipMetaFormat = "{0} · {1}/{2}";
 
@@ -350,6 +351,7 @@ namespace FaroALaDeriva.UI
                 case ItemCategory.Tool: return categoryTool;
                 case ItemCategory.Weapon: return categoryWeapon;
                 case ItemCategory.Consumable: return categoryConsumable;
+                case ItemCategory.Trap: return categoryTrap;
                 default: return categoryResource;
             }
         }

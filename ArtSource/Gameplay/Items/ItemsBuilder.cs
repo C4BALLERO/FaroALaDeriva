@@ -134,6 +134,11 @@ public static class ItemsBuilder
         }
         else
         {
+            // F4-09: conserva los items que no son de este builder (trampas de TrapsBuilder)
+            foreach (var other in database.Items)
+            {
+                if (other != null && !items.Contains(other) && !items.Exists(i => i != null && i.Id == other.Id)) items.Add(other);
+            }
             database.EditorSetItems(items);
         }
         EditorUtility.SetDirty(database);

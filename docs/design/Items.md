@@ -31,6 +31,8 @@ Definición de datos de los items (tarea F2-03). Cada item es un `ItemData` (Scr
 | 151 | Arpón | `Arpon.asset` | Arma | 1 | Solo depuración por ahora (`CombatDebug.GiveWeapons`) | Golpe largo, estrecho y lento | `#6E7C88` |
 | 152 | Linterna | `Linterna.asset` | Arma (de luz) | 1 | Mesa de trabajo (receta 52: 4 Madera + 3 Fibra + 2 Aceite de Luz) | Cono que aturde a los ecos; gasta Aceite de Luz. Ver [[Linterna]] | `#8F7650` |
 | 153 | Espada de faro | `EspadaFaro.asset` | Arma | 1 | Taller, piso 2 (receta 53, zona 2) | Golpe rápido y fuerte (20 de daño, 2,2 m, 80°). Ver [[Pisos del faro]] | `#A9B4BE` |
+| 300 | Trampa de púas | `TrampaPuas.asset` | Trampa | 5 | Taller, piso 2 (receta 150, zona 1) | Se coloca en la cubierta: pincha a los ecos que la pisan. Ver [[Trampas]] | `#9AA3AB` |
+| 301 | Trampa de red | `TrampaRed.asset` | Trampa | 5 | Taller, piso 2 (receta 151, zona 1) | Se coloca en la cubierta: inmoviliza unos segundos a los ecos. Ver [[Trampas]] | `#B89A6A` |
 
 Los números de combate de las armas (daño, alcance, arco, cadencia…) no están en el `ItemData`: van en su `WeaponData` (`Assets/_Game/Data/Weapons/`). Ver [[Combate]].
 
@@ -45,7 +47,7 @@ El amarillo queda reservado a la luz ([[style]]): solo el Aceite de Luz lo usa. 
 - **0 = espacio vacío.** Ningún item puede tener id 0.
 - **Los ids no se cambian ni se reutilizan nunca:** el inventario en red y las partidas guardadas guardan solo el id.
 - **Herramientas (100–149):** id = 100 + (nivel − 1) × 10 + (tipo − 1), con tipo 1 hacha, 2 pico y 3 red. Madera: 100, 101 y 102. Metal: **110–112** (F3-12). Quedan reservados **120–122** (cristal, Zona 3); el resto del rango, libre.
-- Rangos reservados: **1–99** recursos, **100–149** herramientas de recolección (F2-07), **150–199** armas (F3-07: 150 remo-garrote, 151 arpón; F3-08: 152 linterna; F3-12: 153 espada de faro), **200–299** consumibles (vendas, bombas de luz).
+- Rangos reservados: **1–99** recursos, **100–149** herramientas de recolección (F2-07), **150–199** armas (F3-07: 150 remo-garrote, 151 arpón; F3-08: 152 linterna; F3-12: 153 espada de faro), **200–299** consumibles (vendas, bombas de luz), **300–349** trampas (F4-09: 300 púas, 301 red; categoría `Trap` = 4, datos en `TrapData`).
 - `ItemDatabase` avisa en la consola (al editarla) de huecos vacíos, ids 0 y ids duplicados.
 
 ## Cómo se usa en código

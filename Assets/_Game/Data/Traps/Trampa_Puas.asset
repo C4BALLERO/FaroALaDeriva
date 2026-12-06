@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 341de8ff89472f44bbd17eda3a093e6e, type: 3}
+  m_Name: Trampa_Puas
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Traps.TrapData
+  item: {fileID: 11400000, guid: e3b74ed222187504da95b9e2c7f321fe, type: 2}
+  kind: 0
+  prefab: {fileID: 8251112819697138882, guid: 82384ae8d7a7a9548ba5610126d96033, type: 3}
+  visualPrefab: {fileID: 3915428087494383888, guid: c42261a9bfb6f3e4ab4c2daa360a7e42, type: 3}
+  uses: 30
+  breakSeconds: 0.6
+  triggerRadius: 0.5
+  damage: 10
+  pulseSeconds: 0.75
+  beamDamageMultiplier: 2
+  hitsClimbers: 1
+  stunSeconds: 3.5
+  rearmSeconds: 5
+  ringColor: {r: 0.8156863, g: 0.34509805, b: 0.22745098, a: 1}
