@@ -21,139 +21,235 @@ AvatarMask:
     m_Weight: 0
   - m_Path: Model/Root/Bell
     m_Weight: 0
-  - m_Path: Model/Root/Bell/BeamTarget
+  - m_Path: Model/Root/Bell/tripo_Root
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_1
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_1/bone_2
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5/bone_6
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_7
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_7/bone_8
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_7/bone_8/bone_9
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_10
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_10/bone_11
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16/bone_17
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_18
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_18/bone_19
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23/mt_A3_Tip
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_24
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_24/bone_25
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27/bone_28
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_24/bone_29
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30/bone_31
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_32
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_32/bone_33
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35/bone_36
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_37
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_37/bone_38
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_37/bone_38/bone_39
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_40
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_40/tripo_Head_0
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_42
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_42/bone_43
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_42/bone_43/bone_44
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/tripo_Spine_0
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48/bone_49
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_50
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_50/bone_51
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55/bone_56
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_57
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_57/bone_58
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_57/bone_58/bone_59
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_60
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_60/bone_61
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62/bone_63
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_64
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_64/bone_65
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70/bone_71
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_72
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_72/bone_73
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_72/bone_73/bone_74
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_75
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_75/bone_76
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_75/bone_76/bone_77
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_78
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_78/bone_79
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84/bone_85
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_86
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_86/bone_87
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89/bone_90
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_91
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_91/bone_92
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/bone_91/bone_92/bone_93
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/Bell_Rim_0
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/Bell_Rim_1
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/Bell_Rim_2
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/Bell_Rim_3
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/Bell_Rim_4
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/Bell_Rim_5
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/Bell_Rim_6
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/Bell_Rim_7
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/mt_A6_0
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3/mt_A6_4
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/Tentacle_00
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1/Tentacle_00_2
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/Tentacle_01
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1
+    m_Weight: 0
+  - m_Path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1/Tentacle_01_2
     m_Weight: 0
   - m_Path: Model/Root/Bell/Spikes
     m_Weight: 1
-  - m_Path: Model/Root/Bell/Bell_Rim_0
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_1/Tentacle_00
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_1/Tentacle_00/Tentacle_00_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_1/Tentacle_01
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_1/Tentacle_01/Tentacle_01_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_2
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_2/Tentacle_02
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_2/Tentacle_02/Tentacle_02_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_2/Tentacle_03
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_2/Tentacle_03/Tentacle_03_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_3
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_3/Tentacle_04
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_3/Tentacle_04/Tentacle_04_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_3/Tentacle_05
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_3/Tentacle_05/Tentacle_05_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_3/Tentacle_06
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_3/Tentacle_06/Tentacle_06_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_4
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_4/Tentacle_07
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_4/Tentacle_07/Tentacle_07_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_4/Tentacle_08
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_4/Tentacle_08/Tentacle_08_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_5
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_5/Tentacle_09
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_5/Tentacle_09/Tentacle_09_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_5/Tentacle_10
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_5/Tentacle_10/Tentacle_10_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_5/Tentacle_11
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_5/Tentacle_11/Tentacle_11_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_6
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_6/Tentacle_12
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_6/Tentacle_12/Tentacle_12_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_6/Tentacle_13
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_6/Tentacle_13/Tentacle_13_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_7
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_7/Tentacle_14
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_7/Tentacle_14/Tentacle_14_1
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_7/Tentacle_15
-    m_Weight: 0
-  - m_Path: Model/Root/Bell/Bell_Rim_7/Tentacle_15/Tentacle_15_1
-    m_Weight: 0
   - m_Path: Model/Root/Core
     m_Weight: 1
-  - m_Path: Model/Root/Core/WeakPoint
-    m_Weight: 0
-  - m_Path: Model/Root/Core/SummonOrigin
-    m_Weight: 0
-  - m_Path: Model/Root/OralArms
-    m_Weight: 0
-  - m_Path: Model/Root/OralArms/OralArm_0
-    m_Weight: 0
-  - m_Path: Model/Root/OralArms/OralArm_0/OralArm_0_1
-    m_Weight: 0
-  - m_Path: Model/Root/OralArms/OralArm_0/OralArm_0_1/OralArm_0_2
-    m_Weight: 0
-  - m_Path: Model/Root/OralArms/OralArm_1
-    m_Weight: 0
-  - m_Path: Model/Root/OralArms/OralArm_1/OralArm_1_1
-    m_Weight: 0
-  - m_Path: Model/Root/OralArms/OralArm_1/OralArm_1_1/OralArm_1_2
-    m_Weight: 0
-  - m_Path: Model/Root/OralArms/OralArm_2
-    m_Weight: 0
-  - m_Path: Model/Root/OralArms/OralArm_2/OralArm_2_1
-    m_Weight: 0
-  - m_Path: Model/Root/OralArms/OralArm_2/OralArm_2_1/OralArm_2_2
-    m_Weight: 0
-  - m_Path: Model/Root/OralArms/OralArm_3
-    m_Weight: 0
-  - m_Path: Model/Root/OralArms/OralArm_3/OralArm_3_1
-    m_Weight: 0
-  - m_Path: Model/Root/OralArms/OralArm_3/OralArm_3_1/OralArm_3_2
-    m_Weight: 0
-  - m_Path: Model/Root/TentacleL
-    m_Weight: 0
-  - m_Path: Model/Root/TentacleL/TentacleL_1
-    m_Weight: 0
-  - m_Path: Model/Root/TentacleL/TentacleL_1/TentacleL_2
-    m_Weight: 0
-  - m_Path: Model/Root/TentacleL/TentacleL_1/TentacleL_2/TentacleL_Tip
-    m_Weight: 0
-  - m_Path: Model/Root/TentacleL/TentacleL_1/TentacleL_2/TentacleL_Tip/Hitbox_TentacleL
-    m_Weight: 0
-  - m_Path: Model/Root/TentacleR
-    m_Weight: 0
-  - m_Path: Model/Root/TentacleR/TentacleR_1
-    m_Weight: 0
-  - m_Path: Model/Root/TentacleR/TentacleR_1/TentacleR_2
-    m_Weight: 0
-  - m_Path: Model/Root/TentacleR/TentacleR_1/TentacleR_2/TentacleR_Tip
-    m_Weight: 0
-  - m_Path: Model/Root/TentacleR/TentacleR_1/TentacleR_2/TentacleR_Tip/Hitbox_TentacleR
-    m_Weight: 0

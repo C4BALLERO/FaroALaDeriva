@@ -1,0 +1,392 @@
+{
+  "source": "ArtSource/Tripo/MedusaMadre_RH/MedusaMadre_Tripo_March.fbx",
+  "tripoModel": "01a242bd-27ae-7ead-8db1-843ddc40b760",
+  "tripoImported": "01a242bc-8652-7ea1-909c-b25564307bdd",
+  "scale": 13.5,
+  "z0": 0.18174,
+  "fps": 30,
+  "bones": [
+    "Root",
+    "Bell",
+    "tripo_Root",
+    "bone_1",
+    "bone_2",
+    "bone_3",
+    "bone_4",
+    "bone_5",
+    "bone_6",
+    "bone_7",
+    "bone_8",
+    "bone_9",
+    "bone_10",
+    "bone_11",
+    "bone_12",
+    "bone_13",
+    "bone_14",
+    "bone_15",
+    "bone_16",
+    "bone_17",
+    "bone_18",
+    "bone_19",
+    "bone_20",
+    "bone_21",
+    "bone_22",
+    "bone_23",
+    "mt_A3_Tip",
+    "bone_24",
+    "bone_25",
+    "bone_26",
+    "bone_27",
+    "bone_28",
+    "bone_29",
+    "bone_30",
+    "bone_31",
+    "bone_32",
+    "bone_33",
+    "bone_34",
+    "bone_35",
+    "bone_36",
+    "bone_37",
+    "bone_38",
+    "bone_39",
+    "bone_40",
+    "tripo_Head_0",
+    "bone_42",
+    "bone_43",
+    "bone_44",
+    "tripo_Spine_0",
+    "bone_46",
+    "bone_47",
+    "bone_48",
+    "bone_49",
+    "bone_50",
+    "bone_51",
+    "bone_52",
+    "bone_53",
+    "bone_54",
+    "bone_55",
+    "bone_56",
+    "bone_57",
+    "bone_58",
+    "bone_59",
+    "bone_60",
+    "bone_61",
+    "bone_62",
+    "bone_63",
+    "bone_64",
+    "bone_65",
+    "bone_66",
+    "bone_67",
+    "bone_68",
+    "bone_69",
+    "bone_70",
+    "bone_71",
+    "bone_72",
+    "bone_73",
+    "bone_74",
+    "bone_75",
+    "bone_76",
+    "bone_77",
+    "bone_78",
+    "bone_79",
+    "bone_80",
+    "bone_81",
+    "bone_82",
+    "bone_83",
+    "bone_84",
+    "bone_85",
+    "bone_86",
+    "bone_87",
+    "bone_88",
+    "bone_89",
+    "bone_90",
+    "bone_91",
+    "bone_92",
+    "bone_93",
+    "Bell_Rim_0",
+    "Bell_Rim_1",
+    "Bell_Rim_2",
+    "Bell_Rim_3",
+    "Bell_Rim_4",
+    "Bell_Rim_5",
+    "Bell_Rim_6",
+    "Bell_Rim_7",
+    "mt_A6_0",
+    "mt_A6_1",
+    "mt_A6_2",
+    "mt_A6_3",
+    "mt_A6_4",
+    "Tentacle_00",
+    "Tentacle_00_1",
+    "Tentacle_00_2",
+    "Tentacle_01",
+    "Tentacle_01_1",
+    "Tentacle_01_2",
+    "Spikes",
+    "Core"
+  ],
+  "tripoBones": 94,
+  "addedBones": [
+    "Root",
+    "Bell",
+    "Spikes",
+    "Core",
+    "Bell_Rim_0",
+    "Bell_Rim_1",
+    "Bell_Rim_2",
+    "Bell_Rim_3",
+    "Bell_Rim_4",
+    "Bell_Rim_5",
+    "Bell_Rim_6",
+    "Bell_Rim_7",
+    "mt_A6_0",
+    "mt_A6_1",
+    "mt_A6_2",
+    "mt_A6_3",
+    "mt_A6_4",
+    "mt_A3_Tip",
+    "Tentacle_00",
+    "Tentacle_00_1",
+    "Tentacle_00_2",
+    "Tentacle_01",
+    "Tentacle_01_1",
+    "Tentacle_01_2"
+  ],
+  "deformBones": 74,
+  "whips": {
+    "A1": [
+      "bone_1",
+      "bone_2",
+      "bone_3",
+      "bone_4",
+      "bone_5",
+      "bone_6"
+    ],
+    "A2": [
+      "bone_10",
+      "bone_11",
+      "bone_12",
+      "bone_13",
+      "bone_14",
+      "bone_15",
+      "bone_16",
+      "bone_17"
+    ],
+    "A3": [
+      "bone_18",
+      "bone_19",
+      "bone_20",
+      "bone_21",
+      "bone_22",
+      "bone_23",
+      "mt_A3_Tip"
+    ],
+    "A4": [
+      "bone_32",
+      "bone_33",
+      "bone_34",
+      "bone_35",
+      "bone_36"
+    ],
+    "A5": [
+      "bone_64",
+      "bone_65",
+      "bone_66",
+      "bone_67",
+      "bone_68",
+      "bone_69",
+      "bone_70",
+      "bone_71"
+    ],
+    "A6": [
+      "mt_A6_0",
+      "mt_A6_1",
+      "mt_A6_2",
+      "mt_A6_3",
+      "mt_A6_4"
+    ]
+  },
+  "curtain": {
+    "C1": [
+      "bone_25",
+      "bone_26",
+      "bone_27",
+      "bone_28"
+    ],
+    "C2": [
+      "bone_29",
+      "bone_30",
+      "bone_31"
+    ],
+    "C3": [
+      "tripo_Spine_0",
+      "bone_46",
+      "bone_47",
+      "bone_48",
+      "bone_49"
+    ],
+    "C4": [
+      "bone_51",
+      "bone_52",
+      "bone_53",
+      "bone_54",
+      "bone_55",
+      "bone_56"
+    ],
+    "Tentacle_00": [
+      "Tentacle_00",
+      "Tentacle_00_1",
+      "Tentacle_00_2"
+    ],
+    "Tentacle_01": [
+      "Tentacle_01",
+      "Tentacle_01_1",
+      "Tentacle_01_2"
+    ]
+  },
+  "rim": [
+    "Bell_Rim_0",
+    "Bell_Rim_1",
+    "Bell_Rim_2",
+    "Bell_Rim_3",
+    "Bell_Rim_4",
+    "Bell_Rim_5",
+    "Bell_Rim_6",
+    "Bell_Rim_7"
+  ],
+  "slam": {
+    "L": {
+      "whip": "A2",
+      "bone": "bone_16",
+      "joint": [
+        -2.08301,
+        9.70176,
+        3.19043
+      ],
+      "hitbox": [
+        -1.84447,
+        10.36423,
+        2.98186
+      ]
+    },
+    "R": {
+      "whip": "A3",
+      "bone": "bone_23",
+      "joint": [
+        2.39941,
+        9.43808,
+        3.34863
+      ],
+      "hitbox": [
+        2.04552,
+        10.24228,
+        3.03449
+      ]
+    }
+  },
+  "tris": {
+    "LOD0": 12999,
+    "LOD1": 5199
+  },
+  "eyes": [
+    [
+      -0.8,
+      6.35,
+      3.87743
+    ],
+    [
+      0.8,
+      6.35,
+      3.92548
+    ]
+  ],
+  "eyeRadius": 0.62,
+  "spikes": {
+    "fase1": 0.86,
+    "fase2": [
+      1.06,
+      1.18
+    ]
+  },
+  "core": {
+    "fase1": [
+      1.0,
+      1.06
+    ],
+    "fase2": [
+      1.1,
+      1.22
+    ]
+  },
+  "clips": [
+    {
+      "name": "MedusaMadre_Idle",
+      "frames": 120,
+      "loop": true,
+      "seconds": 4.0
+    },
+    {
+      "name": "MedusaMadre_Move",
+      "frames": 60,
+      "loop": true,
+      "seconds": 2.0
+    },
+    {
+      "name": "MedusaMadre_Attack",
+      "frames": 90,
+      "loop": false,
+      "seconds": 3.0
+    },
+    {
+      "name": "MedusaMadre_Summon",
+      "frames": 60,
+      "loop": false,
+      "seconds": 2.0
+    },
+    {
+      "name": "MedusaMadre_Hit",
+      "frames": 18,
+      "loop": false,
+      "seconds": 0.6
+    },
+    {
+      "name": "MedusaMadre_Stunned",
+      "frames": 72,
+      "loop": true,
+      "seconds": 2.4
+    },
+    {
+      "name": "MedusaMadre_PhaseChange",
+      "frames": 78,
+      "loop": false,
+      "seconds": 2.6
+    },
+    {
+      "name": "MedusaMadre_Die",
+      "frames": 96,
+      "loop": false,
+      "seconds": 3.2
+    },
+    {
+      "name": "MedusaMadre_Emerge",
+      "frames": 120,
+      "loop": false,
+      "seconds": 4.0
+    },
+    {
+      "name": "MedusaMadre_Fase1",
+      "frames": 120,
+      "loop": true,
+      "seconds": 4.0
+    },
+    {
+      "name": "MedusaMadre_Fase2",
+      "frames": 48,
+      "loop": true,
+      "seconds": 1.6
+    }
+  ],
+  "attackImpact": 1.0,
+  "attackWindowEnd": 2.4,
+  "summonRelease": 1.0
+}

@@ -1,0 +1,3119 @@
+fileFormatVersion: 2
+guid: 2d867ecc2c10f4343a94a835133cda8c
+ModelImporter:
+  serializedVersion: 24501
+  internalIDToNameTable: []
+  externalObjects: {}
+  materials:
+    materialImportMode: 0
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 3
+    animationRotationError: 0.3
+    animationPositionError: 0.3
+    animationScaleError: 0.3
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations:
+    - serializedVersion: 16
+      name: MedusaMadre_Attack
+      takeName: Model|MedusaMadre_Attack
+      internalID: -9183028442409707182
+      firstFrame: 0
+      lastFrame: 90
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 1
+      - path: MedusaMadre_LOD0
+        weight: 1
+      - path: MedusaMadre_LOD1
+        weight: 1
+      - path: Model
+        weight: 1
+      - path: Model/Root
+        weight: 1
+      - path: Model/Root/Bell
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5/bone_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8/bone_9
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16/bone_17
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23/mt_A3_Tip
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27/bone_28
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30/bone_31
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35/bone_36
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38/bone_39
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40/tripo_Head_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43/bone_44
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48/bone_49
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55/bone_56
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58/bone_59
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62/bone_63
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70/bone_71
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73/bone_74
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76/bone_77
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84/bone_85
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89/bone_90
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92/bone_93
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3/mt_A6_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1/Tentacle_00_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1/Tentacle_01_2
+        weight: 1
+      - path: Model/Root/Bell/Spikes
+        weight: 0
+      - path: Model/Root/Core
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: 2297718dcf92f5345b86b745ab5f3dc1, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: MedusaMadre_Die
+      takeName: Model|MedusaMadre_Die
+      internalID: -7419691817185201078
+      firstFrame: 0
+      lastFrame: 96
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 1
+      - path: MedusaMadre_LOD0
+        weight: 1
+      - path: MedusaMadre_LOD1
+        weight: 1
+      - path: Model
+        weight: 1
+      - path: Model/Root
+        weight: 1
+      - path: Model/Root/Bell
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5/bone_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8/bone_9
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16/bone_17
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23/mt_A3_Tip
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27/bone_28
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30/bone_31
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35/bone_36
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38/bone_39
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40/tripo_Head_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43/bone_44
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48/bone_49
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55/bone_56
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58/bone_59
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62/bone_63
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70/bone_71
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73/bone_74
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76/bone_77
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84/bone_85
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89/bone_90
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92/bone_93
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3/mt_A6_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1/Tentacle_00_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1/Tentacle_01_2
+        weight: 1
+      - path: Model/Root/Bell/Spikes
+        weight: 0
+      - path: Model/Root/Core
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: 2297718dcf92f5345b86b745ab5f3dc1, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: MedusaMadre_Emerge
+      takeName: Model|MedusaMadre_Emerge
+      internalID: -1325500694321249120
+      firstFrame: 0
+      lastFrame: 120
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 1
+      - path: MedusaMadre_LOD0
+        weight: 1
+      - path: MedusaMadre_LOD1
+        weight: 1
+      - path: Model
+        weight: 1
+      - path: Model/Root
+        weight: 1
+      - path: Model/Root/Bell
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5/bone_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8/bone_9
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16/bone_17
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23/mt_A3_Tip
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27/bone_28
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30/bone_31
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35/bone_36
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38/bone_39
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40/tripo_Head_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43/bone_44
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48/bone_49
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55/bone_56
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58/bone_59
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62/bone_63
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70/bone_71
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73/bone_74
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76/bone_77
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84/bone_85
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89/bone_90
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92/bone_93
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3/mt_A6_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1/Tentacle_00_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1/Tentacle_01_2
+        weight: 1
+      - path: Model/Root/Bell/Spikes
+        weight: 0
+      - path: Model/Root/Core
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: 2297718dcf92f5345b86b745ab5f3dc1, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: MedusaMadre_Fase1
+      takeName: Model|MedusaMadre_Fase1
+      internalID: 3022273392741894685
+      firstFrame: 0
+      lastFrame: 120
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: MedusaMadre_LOD0
+        weight: 0
+      - path: MedusaMadre_LOD1
+        weight: 0
+      - path: Model
+        weight: 0
+      - path: Model/Root
+        weight: 0
+      - path: Model/Root/Bell
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_1
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5/bone_6
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_7
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8/bone_9
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_10
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16/bone_17
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_18
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23/mt_A3_Tip
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_24
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27/bone_28
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30/bone_31
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_32
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35/bone_36
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_37
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38/bone_39
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_40
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_40/tripo_Head_0
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_42
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43/bone_44
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48/bone_49
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_50
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55/bone_56
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_57
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58/bone_59
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_60
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62/bone_63
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_64
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70/bone_71
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_72
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73/bone_74
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_75
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76/bone_77
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_78
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84/bone_85
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_86
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89/bone_90
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_91
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92/bone_93
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_0
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_1
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_2
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_3
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_4
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_5
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_6
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_7
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3/mt_A6_4
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1/Tentacle_00_2
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1/Tentacle_01_2
+        weight: 0
+      - path: Model/Root/Bell/Spikes
+        weight: 1
+      - path: Model/Root/Core
+        weight: 1
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: 2f059be77e668b845addfd072ba8aae4, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: MedusaMadre_Fase2
+      takeName: Model|MedusaMadre_Fase2
+      internalID: 751193409188726584
+      firstFrame: 0
+      lastFrame: 48
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: MedusaMadre_LOD0
+        weight: 0
+      - path: MedusaMadre_LOD1
+        weight: 0
+      - path: Model
+        weight: 0
+      - path: Model/Root
+        weight: 0
+      - path: Model/Root/Bell
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_1
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5/bone_6
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_7
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8/bone_9
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_10
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16/bone_17
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_18
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23/mt_A3_Tip
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_24
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27/bone_28
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30/bone_31
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_32
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35/bone_36
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_37
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38/bone_39
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_40
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_40/tripo_Head_0
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_42
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43/bone_44
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48/bone_49
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_50
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55/bone_56
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_57
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58/bone_59
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_60
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62/bone_63
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_64
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70/bone_71
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_72
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73/bone_74
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_75
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76/bone_77
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_78
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84/bone_85
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_86
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89/bone_90
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_91
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92/bone_93
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_0
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_1
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_2
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_3
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_4
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_5
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_6
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_7
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3/mt_A6_4
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1/Tentacle_00_2
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1
+        weight: 0
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1/Tentacle_01_2
+        weight: 0
+      - path: Model/Root/Bell/Spikes
+        weight: 1
+      - path: Model/Root/Core
+        weight: 1
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: 2f059be77e668b845addfd072ba8aae4, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: MedusaMadre_Hit
+      takeName: Model|MedusaMadre_Hit
+      internalID: 5729838581341383356
+      firstFrame: 0
+      lastFrame: 18
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 1
+      - path: MedusaMadre_LOD0
+        weight: 1
+      - path: MedusaMadre_LOD1
+        weight: 1
+      - path: Model
+        weight: 1
+      - path: Model/Root
+        weight: 1
+      - path: Model/Root/Bell
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5/bone_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8/bone_9
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16/bone_17
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23/mt_A3_Tip
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27/bone_28
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30/bone_31
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35/bone_36
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38/bone_39
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40/tripo_Head_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43/bone_44
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48/bone_49
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55/bone_56
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58/bone_59
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62/bone_63
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70/bone_71
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73/bone_74
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76/bone_77
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84/bone_85
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89/bone_90
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92/bone_93
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3/mt_A6_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1/Tentacle_00_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1/Tentacle_01_2
+        weight: 1
+      - path: Model/Root/Bell/Spikes
+        weight: 0
+      - path: Model/Root/Core
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: 2297718dcf92f5345b86b745ab5f3dc1, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: MedusaMadre_Idle
+      takeName: Model|MedusaMadre_Idle
+      internalID: 3530050092762957580
+      firstFrame: 0
+      lastFrame: 120
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 1
+      - path: MedusaMadre_LOD0
+        weight: 1
+      - path: MedusaMadre_LOD1
+        weight: 1
+      - path: Model
+        weight: 1
+      - path: Model/Root
+        weight: 1
+      - path: Model/Root/Bell
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5/bone_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8/bone_9
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16/bone_17
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23/mt_A3_Tip
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27/bone_28
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30/bone_31
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35/bone_36
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38/bone_39
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40/tripo_Head_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43/bone_44
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48/bone_49
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55/bone_56
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58/bone_59
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62/bone_63
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70/bone_71
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73/bone_74
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76/bone_77
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84/bone_85
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89/bone_90
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92/bone_93
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3/mt_A6_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1/Tentacle_00_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1/Tentacle_01_2
+        weight: 1
+      - path: Model/Root/Bell/Spikes
+        weight: 0
+      - path: Model/Root/Core
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: 2297718dcf92f5345b86b745ab5f3dc1, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: MedusaMadre_Move
+      takeName: Model|MedusaMadre_Move
+      internalID: -5670334095299041027
+      firstFrame: 0
+      lastFrame: 60
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 1
+      - path: MedusaMadre_LOD0
+        weight: 1
+      - path: MedusaMadre_LOD1
+        weight: 1
+      - path: Model
+        weight: 1
+      - path: Model/Root
+        weight: 1
+      - path: Model/Root/Bell
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5/bone_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8/bone_9
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16/bone_17
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23/mt_A3_Tip
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27/bone_28
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30/bone_31
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35/bone_36
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38/bone_39
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40/tripo_Head_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43/bone_44
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48/bone_49
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55/bone_56
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58/bone_59
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62/bone_63
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70/bone_71
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73/bone_74
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76/bone_77
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84/bone_85
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89/bone_90
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92/bone_93
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3/mt_A6_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1/Tentacle_00_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1/Tentacle_01_2
+        weight: 1
+      - path: Model/Root/Bell/Spikes
+        weight: 0
+      - path: Model/Root/Core
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: 2297718dcf92f5345b86b745ab5f3dc1, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: MedusaMadre_PhaseChange
+      takeName: Model|MedusaMadre_PhaseChange
+      internalID: -8304899196004547153
+      firstFrame: 0
+      lastFrame: 78
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 1
+      - path: MedusaMadre_LOD0
+        weight: 1
+      - path: MedusaMadre_LOD1
+        weight: 1
+      - path: Model
+        weight: 1
+      - path: Model/Root
+        weight: 1
+      - path: Model/Root/Bell
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5/bone_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8/bone_9
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16/bone_17
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23/mt_A3_Tip
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27/bone_28
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30/bone_31
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35/bone_36
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38/bone_39
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40/tripo_Head_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43/bone_44
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48/bone_49
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55/bone_56
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58/bone_59
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62/bone_63
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70/bone_71
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73/bone_74
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76/bone_77
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84/bone_85
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89/bone_90
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92/bone_93
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3/mt_A6_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1/Tentacle_00_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1/Tentacle_01_2
+        weight: 1
+      - path: Model/Root/Bell/Spikes
+        weight: 0
+      - path: Model/Root/Core
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: 2297718dcf92f5345b86b745ab5f3dc1, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: MedusaMadre_Stunned
+      takeName: Model|MedusaMadre_Stunned
+      internalID: 3956618357064200553
+      firstFrame: 0
+      lastFrame: 72
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 1
+      - path: MedusaMadre_LOD0
+        weight: 1
+      - path: MedusaMadre_LOD1
+        weight: 1
+      - path: Model
+        weight: 1
+      - path: Model/Root
+        weight: 1
+      - path: Model/Root/Bell
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5/bone_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8/bone_9
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16/bone_17
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23/mt_A3_Tip
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27/bone_28
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30/bone_31
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35/bone_36
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38/bone_39
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40/tripo_Head_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43/bone_44
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48/bone_49
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55/bone_56
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58/bone_59
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62/bone_63
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70/bone_71
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73/bone_74
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76/bone_77
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84/bone_85
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89/bone_90
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92/bone_93
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3/mt_A6_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1/Tentacle_00_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1/Tentacle_01_2
+        weight: 1
+      - path: Model/Root/Bell/Spikes
+        weight: 0
+      - path: Model/Root/Core
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: 2297718dcf92f5345b86b745ab5f3dc1, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: MedusaMadre_Summon
+      takeName: Model|MedusaMadre_Summon
+      internalID: 4949857476847227484
+      firstFrame: 0
+      lastFrame: 60
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 1
+      - path: MedusaMadre_LOD0
+        weight: 1
+      - path: MedusaMadre_LOD1
+        weight: 1
+      - path: Model
+        weight: 1
+      - path: Model/Root
+        weight: 1
+      - path: Model/Root/Bell
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_1/bone_2/bone_3/bone_4/bone_5/bone_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_7/bone_8/bone_9
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_10/bone_11/bone_12/bone_13/bone_14/bone_15/bone_16/bone_17
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_18/bone_19/bone_20/bone_21/bone_22/bone_23/mt_A3_Tip
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_25/bone_26/bone_27/bone_28
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_24/bone_29/bone_30/bone_31
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_32/bone_33/bone_34/bone_35/bone_36
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_37/bone_38/bone_39
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_40/tripo_Head_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_42/bone_43/bone_44
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/tripo_Spine_0/bone_46/bone_47/bone_48/bone_49
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_50/bone_51/bone_52/bone_53/bone_54/bone_55/bone_56
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_57/bone_58/bone_59
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_60/bone_61/bone_62/bone_63
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_64/bone_65/bone_66/bone_67/bone_68/bone_69/bone_70/bone_71
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_72/bone_73/bone_74
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_75/bone_76/bone_77
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_78/bone_79/bone_80/bone_81/bone_82/bone_83/bone_84/bone_85
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_86/bone_87/bone_88/bone_89/bone_90
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/bone_91/bone_92/bone_93
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_5
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_6
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Bell_Rim_7
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/mt_A6_0/mt_A6_1/mt_A6_2/mt_A6_3/mt_A6_4
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_00/Tentacle_00_1/Tentacle_00_2
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1
+        weight: 1
+      - path: Model/Root/Bell/tripo_Root/Tentacle_01/Tentacle_01_1/Tentacle_01_2
+        weight: 1
+      - path: Model/Root/Bell/Spikes
+        weight: 0
+      - path: Model/Root/Core
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: 2297718dcf92f5345b86b745ab5f3dc1, type: 2}
+      additiveReferencePoseFrame: 0
+    isReadable: 0
+  meshes:
+    lODScreenPercentages:
+    - 0.25
+    - 0.01
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 0
+    importPhysicalCameras: 1
+    importVisibility: 0
+    importBlendShapes: 0
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 1
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 2
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
