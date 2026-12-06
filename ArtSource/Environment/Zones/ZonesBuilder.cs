@@ -8,8 +8,8 @@
 //      fijas las pone FixedIslandsZona2Builder, F4-05) y ResourceNodeLayout_Zona2.asset (vetas de metal).
 //   4. Luz por fase de la Zona 2: LP_Z2_*.asset y DayNightLighting_Zona2.asset (tinte verdoso, niebla de noche #30484F).
 //   5. Oleadas de la Zona 2: Oleada_Z2_N6..N10.asset y WaveSchedule_Zona2.asset (Chispas, Trepadores y, si ya existe
-//      BebedorDeLuz.prefab (F4-07, BebedorBuilder), Bebedores de Luz; huecos sin prefab para el Ahogado F4-08 y el
-//      Capitán de Niebla F4-11).
+//      BebedorDeLuz.prefab (F4-07, BebedorBuilder), Bebedores de Luz y, si ya existe Ahogado.prefab (F4-08, AhogadoBuilder),
+//      Ahogados; hueco sin prefab para el Capitán de Niebla F4-11).
 //   6. Zonas: Zona1_AguasTranquilas.asset, Zona2_ArchipielagoHundido.asset y ZoneCatalog.asset.
 //   7. Mar.unity: ZoneDirector en el objeto IslandField (mismo NetworkObject de escena) con el catálogo.
 // No ejecuta ningún otro builder. Vive fuera de Assets/:
@@ -355,6 +355,13 @@ public static class ZonesBuilder
             ? new WaveBatch { label = "Bebedores de Luz", time = time, side = WaveSide.Random, spreadDegrees = 30f,
                 memberInterval = 0.6f, announce = true, groups = new List<WaveGroup> { G(bebedor, count) } }
             : Hole("Bebedores de Luz (hueco F4-07)", time, count);
+        // Ahogados (F4-08): con su prefab si ya existe (AhogadoBuilder); si no, el hueco de siempre
+        var ahogadoAsset = Load<GameObject>("Assets/_Game/Prefabs/Enemies/Ahogado.prefab");
+        var ahogado = ahogadoAsset != null ? ahogadoAsset.GetComponent<NetworkObject>() : null;
+        WaveBatch Drowned(float time, int count) => ahogado != null
+            ? new WaveBatch { label = "Ahogados", time = time, side = WaveSide.Random, spreadDegrees = 30f,
+                memberInterval = 0.6f, announce = true, groups = new List<WaveGroup> { G(ahogado, count) } }
+            : Hole("Ahogados (hueco F4-08)", time, count);
 
         var nights = new List<WaveData>
         {
@@ -363,27 +370,27 @@ public static class ZonesBuilder
                 B("Mezcla", 55f, WaveSide.OppositeOfPrevious, G(chispa, 5), G(trepador, 1)),
                 Drinkers(75f, 2),
                 B("Trepadores", 95f, WaveSide.Random, G(trepador, 2)),
-                Hole("Ahogados (hueco F4-08)", 110f, 1)),
+                Drowned(110f, 1)),
             Wave(7, "Las campanas hundidas suenan bajo el agua", false,
                 B("Enjambre", 15f, WaveSide.Random, G(chispa, 6)),
                 B("Mezcla", 50f, WaveSide.OppositeOfPrevious, G(chispa, 5), G(trepador, 2)),
                 Drinkers(70f, 2),
                 B("Cerco", 90f, WaveSide.AllAround, G(chispa, 4)),
-                Hole("Ahogados (hueco F4-08)", 100f, 2),
+                Drowned(100f, 2),
                 B("Trepadores", 120f, WaveSide.Random, G(trepador, 2))),
             Wave(8, "La Bruma huele a óxido", false,
                 B("Enjambre", 12f, WaveSide.Random, G(chispa, 6)),
                 B("Mezcla", 45f, WaveSide.OppositeOfPrevious, G(chispa, 6), G(trepador, 2)),
                 Drinkers(60f, 3),
                 B("Trepadores", 80f, WaveSide.Random, G(trepador, 3)),
-                Hole("Ahogados (hueco F4-08)", 95f, 2),
+                Drowned(95f, 2),
                 B("Cerco", 110f, WaveSide.AllAround, G(chispa, 6))),
             Wave(9, "Algo arrastra cadenas por el fondo", false,
                 B("Enjambre", 12f, WaveSide.Random, G(chispa, 7)),
                 B("Mezcla", 40f, WaveSide.OppositeOfPrevious, G(chispa, 6), G(trepador, 2)),
                 Drinkers(55f, 3),
                 B("Cerco", 75f, WaveSide.AllAround, G(chispa, 5)),
-                Hole("Ahogados (hueco F4-08)", 90f, 3),
+                Drowned(90f, 3),
                 B("Trepadores", 100f, WaveSide.Random, G(trepador, 3)),
                 B("Remate", 125f, WaveSide.OppositeOfPrevious, G(chispa, 6))),
             Wave(10, "Una vela negra se acerca entre la Bruma", true,
@@ -391,7 +398,7 @@ public static class ZonesBuilder
                 B("Mezcla", 60f, WaveSide.OppositeOfPrevious, G(chispa, 5), G(trepador, 2)),
                 Drinkers(80f, 2),
                 B("Trepadores", 105f, WaveSide.Random, G(trepador, 2)),
-                Hole("Ahogados (hueco F4-08)", 120f, 2))
+                Drowned(120f, 2))
         };
 
         var path = WaveDir + "/WaveSchedule_Zona2.asset";

@@ -27,8 +27,12 @@ namespace FaroALaDeriva.Enemies
     //   FaroALaDeriva.Enemies.EnemyDebug.SpawnBebedor(225, 20)     // host (editor): rumbo y distancia
     //   FaroALaDeriva.Enemies.EnemyDebug.Drinkers()                // cualquiera: fase, sitio, robado, bebe, combustible
     //   FaroALaDeriva.Enemies.EnemyDebug.ResetDrinkerStats()       // host: pone a cero lo robado/devuelto medido
+    // Ahogado (F4-08):
+    //   FaroALaDeriva.Enemies.EnemyDebug.SpawnAhogado(0)           // host (editor): sale del agua junto al faro, al norte
+    //   FaroALaDeriva.Enemies.EnemyDebug.Drowned()                 // cualquiera: fase, cubierta, objetivo, daño hecho
+    //   FaroALaDeriva.Enemies.EnemyDebug.ResetDrownedStats()       // host: pone a cero lo medido
     //   FaroALaDeriva.Enemies.EnemyDebug.SendToClones("Climbers")  // editor MPPM: lo ejecuta cada clon
-    //     (órdenes: List, Climbers, Drinkers, WallJitterStart, WallJitter, SpawnTrepador(a), Leave; en un clon las de
+    //     (órdenes: List, Climbers, Drinkers, Drowned, WallJitterStart, WallJitter, SpawnTrepador(a), Leave; en un clon las de
     //     host se rechazan. Leave: el clon sale de la partida y vuelve a entrar solo si el principal le reenvía el código)
     public static class EnemyDebug
     {
@@ -245,6 +249,51 @@ namespace FaroALaDeriva.Enemies
             return sb.ToString();
         }
 
+        // ---------- Ahogado (F4-08) ----------
+
+#if UNITY_EDITOR
+        public const string AhogadoPrefabPath = "Assets/_Game/Prefabs/Enemies/Ahogado.prefab";
+
+        // Host (solo editor): Ahogado por el rumbo dado; sale del agua junto al casco (la distancia no cuenta).
+        public static string SpawnAhogado(float bearingDegrees = 0f)
+        {
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<NetworkObject>(AhogadoPrefabPath);
+            return prefab == null ? "falta " + AhogadoPrefabPath : SpawnAtSea(prefab, bearingDegrees, 26f);
+        }
+#endif
+
+        // Estado de los Ahogados. En el host incluye la fase y el objetivo; en un cliente, lo que ve (red).
+        public static string Drowned()
+        {
+            var sb = new StringBuilder();
+            var state = LighthouseState.Instance;
+            var integrity = state != null && state.IsReady ? $"{state.Integrity:0.##}/{state.IntegrityMax:0}" : "-";
+            sb.AppendLine($"Integridad {integrity} · Ahogados salidos {AhogadoBehaviour.HostEmerged}, en cubierta {AhogadoBehaviour.HostBoardings} · " +
+                          $"golpes {AhogadoBehaviour.HostSlams} ({AhogadoBehaviour.HostPlayerHits} a guardafaros, {AhogadoBehaviour.HostPlayerDamage:0.#} de daño) · " +
+                          $"torre {AhogadoBehaviour.HostStructureHits} golpes, {AhogadoBehaviour.HostStructureDamage:0.##} de integridad");
+            Transform faro = state != null ? state.transform : null;
+            foreach (var brain in EnemyRegistry.All)
+            {
+                if (brain == null || brain.Object == null || !brain.Object.IsValid) continue;
+                if (!(brain.Behaviour is AhogadoBehaviour drowned)) continue;
+                var visual = brain.GetComponent<AhogadoVisual>();
+                var p = brain.transform.position;
+                var local = faro != null ? faro.InverseTransformPoint(p) : p;
+                var peer = brain.Runner.IsServer ? "host" : "cliente";
+                var detail = brain.HasStateAuthority ? drowned.Describe() : string.Empty;
+                sb.AppendLine($"  [{peer} tick {brain.Runner.Tick.Raw}] {brain.name} {brain.State} vida={brain.Health:F1}/{brain.MaxHealth:F0} " +
+                              $"saliendo={(visual != null && visual.IsEmerging)} plataforma={(brain.PlatformId.IsValid ? "faro" : "-")} " +
+                              $"pos=({p.x:F2},{p.y:F2},{p.z:F2}) local=({local.x:F2},{local.y:F2},{local.z:F2}) botín={brain.LootDropped} {detail}");
+            }
+            return sb.ToString();
+        }
+
+        public static string ResetDrownedStats()
+        {
+            AhogadoBehaviour.ResetHostStats();
+            return "estadísticas de los Ahogados a cero";
+        }
+
         public static string ResetDrinkerStats()
         {
             LightDrinkerBehaviour.ResetHostStats();
@@ -307,6 +356,7 @@ namespace FaroALaDeriva.Enemies
                     case "List": result = List(); break;
                     case "Climbers": result = Climbers(); break;
                     case "Drinkers": result = Drinkers(); break;
+                    case "Drowned": result = Drowned(); break;
                     case "WallJitterStart": result = WallJitter(true); break;
                     case "WallJitter": result = WallJitter(); break;
                     case "SpawnTrepador": result = SpawnTrepador(command.A); break;

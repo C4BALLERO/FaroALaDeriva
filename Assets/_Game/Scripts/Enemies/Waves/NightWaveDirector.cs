@@ -99,6 +99,10 @@ namespace FaroALaDeriva.Enemies.Waves
         private int _discarded;
         private int _peakActive;
 
+        // Host: modificador extra de la noche (gancho para los humores, F5-06: p. ej. "Marea alta" con perPrefab
+        // Ahogado ×2). Se aplica al empezar la siguiente oleada, encima del de WaveData. null = ninguno. Hoy nadie lo pone.
+        public WaveModifier ExtraModifier { get; set; }
+
         public WaveData CurrentWave => _wave;
         public float GrowthMultiplier => _growth;
         public IReadOnlyList<SpawnRecord> SpawnLog => _log;
@@ -205,8 +209,13 @@ namespace FaroALaDeriva.Enemies.Waves
             var seed = (field != null ? field.Seed : 0) * 7919 + night * 104729;
             var rng = new System.Random(seed);
             var modifier = _wave.modifier ?? new WaveModifier();
-            var multiplier = Mathf.Max(0f, modifier.countMultiplier) * _growth;
-            var timeScale = Mathf.Max(0.1f, modifier.timeScale);
+            var extra = ExtraModifier;
+            var multiplier = Mathf.Max(0f, modifier.countMultiplier) * _growth
+                             * (extra != null ? Mathf.Max(0f, extra.countMultiplier) : 1f);
+            var timeScale = Mathf.Max(0.1f, modifier.timeScale) * (extra != null ? Mathf.Max(0.1f, extra.timeScale) : 1f);
+            // Cantidad de un grupo: general × por tipo de eco (datos de la oleada y modificador extra del humor)
+            int GroupCount(WaveGroup g) => ScaledCount(g.count, multiplier * modifier.MultiplierFor(g.prefab)
+                                                               * (extra != null ? extra.MultiplierFor(g.prefab) : 1f));
             var previousBearing = (float)rng.NextDouble() * 360f;
 
             for (var b = 0; b < _wave.batches.Count; b++)
@@ -218,14 +227,14 @@ namespace FaroALaDeriva.Enemies.Waves
                 var count = 0;
                 foreach (var group in batch.groups)
                 {
-                    if (group != null && group.prefab != null) count += ScaledCount(group.count, multiplier);
+                    if (group != null && group.prefab != null) count += GroupCount(group);
                 }
                 var distance = batch.distance > 0f ? batch.distance : schedule.defaultSpawnDistance;
                 var index = 0;
                 foreach (var group in batch.groups)
                 {
                     if (group == null || group.prefab == null) continue;
-                    var n = ScaledCount(group.count, multiplier);
+                    var n = GroupCount(group);
                     for (var i = 0; i < n; i++, index++)
                     {
                         float bearing;

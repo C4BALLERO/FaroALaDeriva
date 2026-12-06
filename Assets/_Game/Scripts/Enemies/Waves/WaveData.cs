@@ -59,6 +59,16 @@ namespace FaroALaDeriva.Enemies.Waves
         }
     }
 
+    // Multiplicador de cantidad para un tipo de eco (humores, F5-06: "Marea alta" = más Ahogados).
+    [Serializable]
+    public class WavePrefabMultiplier
+    {
+        [Tooltip("Prefab de red del eco al que se aplica (Ahogado, Chispa...).")]
+        public NetworkObject prefab;
+        [Tooltip("Multiplica la cantidad de los grupos de ese prefab (se suma al countMultiplier general multiplicando).")]
+        [Min(0f)] public float countMultiplier = 1f;
+    }
+
     // Modificador de la noche: lo usarán los humores (F5-06) sin cambiar el formato. Hoy todo a 1.
     [Serializable]
     public class WaveModifier
@@ -69,6 +79,21 @@ namespace FaroALaDeriva.Enemies.Waves
         [Min(0.1f)] public float timeScale = 1f;
         [Tooltip("Etiqueta libre para el humor (F5-06). Sin efecto hoy.")]
         public string tag;
+        [Tooltip("Multiplicadores por tipo de eco (F4-08: gancho para el humor \"Marea alta: más Ahogados\", F5-06). " +
+                 "Vacío = nada cambia.")]
+        public List<WavePrefabMultiplier> perPrefab = new List<WavePrefabMultiplier>();
+
+        // Multiplicador de cantidad propio de 'prefab' (producto de todas sus entradas; 1 si no tiene).
+        public float MultiplierFor(NetworkObject prefab)
+        {
+            var result = 1f;
+            if (perPrefab == null || prefab == null) return result;
+            foreach (var entry in perPrefab)
+            {
+                if (entry != null && entry.prefab == prefab) result *= Mathf.Max(0f, entry.countMultiplier);
+            }
+            return result;
+        }
     }
 
     // Hueco del jefe de la noche (F3-14: Medusa Madre en la noche 5). Sin lógica: si hay prefab, sale como un eco más.

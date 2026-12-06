@@ -212,7 +212,8 @@ namespace FaroALaDeriva.Enemies
             {
                 return;
             }
-            _navigator.AddVelocity(velocity);
+            // Resistencia al empuje (EnemyData.knockbackScale; 1 = normal)
+            _navigator.AddVelocity(velocity * (data != null ? data.knockbackScale : 1f));
         }
 
         // ---------- API para comportamientos con OwnsMovement (host) ----------

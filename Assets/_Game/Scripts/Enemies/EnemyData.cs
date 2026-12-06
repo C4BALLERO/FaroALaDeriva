@@ -111,7 +111,8 @@ namespace FaroALaDeriva.Enemies
         [Tooltip("Mínimo de segundos entre dos avisos en la HUD del mismo Trepador (si cae y vuelve a subir).")]
         [Min(0f)] public float climbNoticeCooldown = 15f;
 
-        [Header("Asalto a la cubierta (Chispa de noche, ver DeckRaiderBehaviour; usa también swimSpeed y swimDepth)")]
+        [Header("Asalto a la cubierta (Chispa de noche, ver DeckRaiderBehaviour; usa también swimSpeed y swimDepth). " +
+                "El Ahogado usa deckLeapDuration y deckLeapApex para izarse por el borde")]
         [Tooltip("Duración del salto del agua a la cubierta por encima del borde.")]
         [Min(0.1f)] public float deckLeapDuration = 0.75f;
         [Tooltip("Altura máxima del salto (espacio local del faro). El borde llega a 2,2 m.")]
@@ -160,9 +161,29 @@ namespace FaroALaDeriva.Enemies
         [Tooltip("Aturdido o muerto en el aire baja a esta velocidad (m/s) hasta la cubierta o el mar.")]
         [Min(0f)] public float stunSinkSpeed = 0.6f;
 
+        [Header("Salida del agua y golpe de área (Ahogado, ver AhogadoBehaviour)")]
+        [Tooltip("Duración del clip Emerge (sube 2,2 m desde bajo el agua). La raíz no se mueve mientras tanto.")]
+        [Min(0f)] public float emergeDuration = 2.4f;
+        [Tooltip("Desde que empieza a salir hasta que se le puede dañar (antes sigue bajo el agua). Aturdir sí se puede.")]
+        [Min(0f)] public float emergeVulnerableAfter = 1.2f;
+        [Tooltip("Distancia desde la cara exterior del casco a la que sale del agua.")]
+        [Min(0f)] public float emergeHullGap = 1f;
+        [Tooltip("Profundidad de los pies bajo el nivel medio del mar al salir (espacio local del faro): sale con el agua a la cintura.")]
+        [Min(0f)] public float emergeDepth = 0.9f;
+        [Tooltip("Separación mínima (grados alrededor del faro) entre los puntos de salida de dos Ahogados.")]
+        [Min(0f)] public float emergeSpacingDegrees = 25f;
+        [Tooltip("Ancho del golpe delante de él (grados): daña a todos los guardafaros de la cubierta dentro del arco y del alcance.")]
+        [Range(10f, 360f)] public float attackArcDegrees = 120f;
+        [Tooltip("Daño a la integridad del faro por golpe cuando no hay guardafaros en la cubierta (golpea la torre).")]
+        [Min(0f)] public float structureDamage = 3f;
+        [Tooltip("Hueco entre su cuerpo y la pared de la torre al golpearla.")]
+        [Min(0f)] public float structureStandoff = 0.4f;
+
         [Header("Golpes, aturdido y muerte")]
         [Tooltip("Al recibir daño se queda quieto este tiempo (0 = no se frena).")]
         [Min(0f)] public float hitStaggerDuration = 0.15f;
+        [Tooltip("Resistencia al empuje de las armas: multiplica cada Knockback. 1 = normal, 0,15 = casi no se mueve (Ahogado).")]
+        [Range(0f, 1f)] public float knockbackScale = 1f;
         [Tooltip("Aturdido por defecto si Stun() no indica duración.")]
         [Min(0f)] public float stunDuration = 2f;
         [Tooltip("Resistencia al aturdido (haz, linterna, armas): multiplica cada aturdido. 1 = normal, 0,5 = la mitad, " +

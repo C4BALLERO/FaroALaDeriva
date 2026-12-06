@@ -58,7 +58,7 @@ MonoBehaviour:
     groups:
     - prefab: {fileID: 1227973741935905553, guid: d35c9326ca87c2f4897f867a55727514, type: 3}
       count: 4
-  - label: Ahogados (hueco F4-08)
+  - label: Ahogados
     time: 100
     side: 0
     spreadDegrees: 30
@@ -66,7 +66,7 @@ MonoBehaviour:
     memberInterval: 0.6
     announce: 1
     groups:
-    - prefab: {fileID: 0}
+    - prefab: {fileID: 416095005985576706, guid: 4c4c1fe3d7aeeaf4583042dd99a4d8cf, type: 3}
       count: 2
   - label: Trepadores
     time: 120
@@ -88,3 +88,4 @@ MonoBehaviour:
     countMultiplier: 1
     timeScale: 1
     tag: 
+    perPrefab: []
