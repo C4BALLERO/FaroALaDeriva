@@ -18,6 +18,10 @@
 // obsoletos con el modelo de Blender). Idempotente. Vive fuera de Assets/:
 //   unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Characters/Guardafaro/GuardafaroTripoSetup.cs" --entry "GuardafaroTripoSetup.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 300
 // Despues: GuardafaroTripoVerify.cs (misma carpeta).
+// Rubber Hose (RH-06, 2026-12-06): los materiales llevan contorno de tinta y sombra dura (_GUARDAFARO_OUTLINE,
+// _GUARDAFARO_TOON) y la raiz del prefab base AttackSquashStretch (aplasta y estira Model en el golpe). La normal suave del
+// contorno (UV3) la escribe al importar Assets/_Game/Scripts/Player/Editor/GuardafaroOutlineNormals.cs. Para aplicar solo
+// esto, sin tocar importador, controller ni esqueleto: --entry "GuardafaroTripoSetup.RunRubberHose".
 
 using System.Collections.Generic;
 using System.IO;
@@ -120,6 +124,58 @@ public static class GuardafaroTripoSetup
         for (int i = 0; i < Variants.Length; i++) UpdateVariant(Variants[i].id, mats[i], log);
         AssetDatabase.SaveAssets();
         return log + "OK";
+    }
+
+    // Solo Rubber Hose: reimporta el FBX (normal suave en UV3), materiales P1..P4 y AttackSquashStretch en el prefab base.
+    // No toca el importador, el controller, la mascara, el esqueleto ni las variantes.
+    public static string RunRubberHose()
+    {
+        if (EditorApplication.isPlaying || EditorApplication.isCompiling) return "ABORT: el Editor esta en Play o compilando";
+        var log = new System.Text.StringBuilder();
+        if (!File.Exists(JsonPath)) return "ABORT: falta " + JsonPath;
+        AssetDatabase.ImportAsset(ShaderPath, ImportAssetOptions.ForceUpdate);
+        AssetDatabase.ImportAsset(FbxPath, ImportAssetOptions.ForceUpdate);
+        UpdateMaterials(LoadMeta(), log);
+        AssetDatabase.SaveAssets();
+        var root = PrefabUtility.LoadPrefabContents(BasePrefab);
+        try
+        {
+            var err = AddSquash(root, log);
+            if (err != null) return log + "ABORT: " + err;
+            PrefabUtility.SaveAsPrefabAsset(root, BasePrefab);
+        }
+        finally { PrefabUtility.UnloadPrefabContents(root); }
+        AssetDatabase.SaveAssets();
+        return log + "OK";
+    }
+
+    // Rubber Hose: contorno de tinta #211923 y sombra dura (mismos valores que Chispa Gris y Trepador en Eco_Niebla)
+    public static void ApplyRubberHose(Material m)
+    {
+        m.SetFloat("_Outline", 1f); m.EnableKeyword("_GUARDAFARO_OUTLINE");
+        m.SetColor("_OutlineColor", new Color32(0x21, 0x19, 0x23, 0xFF));
+        m.SetFloat("_OutlineWidth", 0.006f);
+        m.SetFloat("_OutlineMaxWidth", 0.09f);
+        m.SetFloat("_Toon", 1f); m.EnableKeyword("_GUARDAFARO_TOON");
+        m.SetFloat("_ToonCut", 0.1f);
+        m.SetFloat("_ToonShade", 0.35f);
+        m.SetFloat("_ToonLit", 0.75f);   // sin el coseno de Lambert: con 1 el abrigo se satura de dia (6,7 % de pixeles frente a 1,2 %)
+        m.SetFloat("_ToonDetail", 0.25f);
+    }
+
+    // Rubber Hose: AttackSquashStretch en la raiz (junto al Animator), escalando Model
+    static string AddSquash(GameObject root, System.Text.StringBuilder log)
+    {
+        var model = root.transform.Find("Model");
+        if (model == null) return "el prefab base no tiene Model";
+        var type = System.Type.GetType("FaroALaDeriva.Player.AttackSquashStretch, Assembly-CSharp");
+        if (type == null) return "no existe AttackSquashStretch (Assets/_Game/Scripts/Player/AttackSquashStretch.cs)";
+        var c = root.GetComponent(type) ?? root.AddComponent(type);
+        var so = new SerializedObject(c);
+        so.FindProperty("target").objectReferenceValue = model;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        log.AppendLine("AttackSquashStretch en " + root.name + " (Model)");
+        return null;
     }
 
     // ---------- texturas ----------
@@ -260,12 +316,13 @@ public static class GuardafaroTripoSetup
             m.SetColor("_EmissionColor", Color.black);
             m.SetFloat("_Surface", 0f); m.SetFloat("_Cull", 2f); m.SetFloat("_ZWrite", 1f);
             m.SetFloat("_ReceiveShadows", 1f);
+            ApplyRubberHose(m);
             m.renderQueue = -1;
             m.enableInstancing = false;
             EditorUtility.SetDirty(m);
             mats[i] = m;
         }
-        log.AppendLine("Materiales: GuardafaroTripo_P1..P4 (" + shader.name + "), referencias de luminancia " + meta.tint.coat.ToString("0.0000") + " / " + meta.tint.hat.ToString("0.0000"));
+        log.AppendLine("Materiales: GuardafaroTripo_P1..P4 (" + shader.name + ", contorno y sombra dura), referencias de luminancia " + meta.tint.coat.ToString("0.0000") + " / " + meta.tint.hat.ToString("0.0000"));
         return mats;
     }
 
@@ -449,6 +506,8 @@ public static class GuardafaroTripoSetup
             anim.runtimeAnimatorController = ac;
             anim.applyRootMotion = false;
             anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            var squashErr = AddSquash(root, log);
+            if (squashErr != null) return squashErr;
             PrefabUtility.SaveAsPrefabAsset(root, BasePrefab);
             log.AppendLine("Prefab base guardado (" + root.GetComponentsInChildren<Transform>(true).Length + " transforms, Model " + model.localEulerAngles.ToString("F1") + ")");
             return null;

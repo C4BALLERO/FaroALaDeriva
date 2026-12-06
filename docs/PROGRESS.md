@@ -11,6 +11,8 @@ tags: [faro, progreso]
 
 ## Estado actual
 
+- **RH-10 · Biblioteca de bosque (Codex):** 42 FBX independientes, 18 superficies repetibles a 1024 px y materiales alternativos URP Lit. Unity reconoció los 42 modelos con todas sus referencias de material y color resueltas. Archivos en `Assets/_Game/Art/Bosque`, paquete en `ArtSource/Bosque`.
+
 - **RH-09 · Vegetación costera (Codex, completada):** ocho variantes de malla redondeadas, helecho de Tripo y brisa en palmeras y arbustos. Prueba local: 13 helechos; captura [[brisa-costera.gif]]. Modelo de Studio: 01a242b0-7e75-713b-bb11-b030ff9cf07e. Detalles en [[Dirección Rubber Hose]].
 
 - **Dirección Rubber Hose (4 dic):** [[Dirección Rubber Hose]] contiene responsables, dependencias y entregables RH-01 a RH-08. Codex integró UI, iconos, materiales de mundo y cabrestante de Tripo. Personajes, animaciones y efectos quedan preparados para Claude. QA visual en progreso.
@@ -143,7 +145,7 @@ tags: [faro, progreso]
 - [~] **F4-07** `@ia` Enemigo Bebedor de Luz (roba combustible). *(hecho, qa pendiente; probado sin red y en MPPM host + clon; ver [[Bebedor de Luz]])*
 - [~] **F4-08** `@ia` Enemigo Ahogado (sale del agua, lento y resistente). *(hecho, qa pendiente; probado sin red y en MPPM host + clon; ver [[Ahogado]])*
 - [~] **F4-09** `@red` Trampas: púas y redes colocables en plataformas del faro. *(hecho, qa pendiente; probado sin red y en MPPM host + clon con entrada tardía y faro navegando; ver [[Trampas]])*
-- [ ] **F4-10** `@red` Armas: bengalas (área) y ballesta de cristal.
+- [~] **F4-10** `@red` Armas: bengalas (área) y ballesta de cristal.
 - [ ] **F4-11** `@ia` Jefe 2: El Capitán de Niebla (noche 10).
 - [ ] **F4-12** `@ia` El Tío: altar con ofrendas → bendición temporal por una noche; robarle → noche más dura.
 - [ ] **F4-13** `@red` Guardado al amanecer (host): faro, inventarios, noche, semilla. Cargar partida desde el menú.
@@ -298,3 +300,4 @@ Detalle de cada día en `devlog/` (una nota por fecha, ej. [[2026-10-29]]).
 | 2026-12-06 | F4-08 | enemigos-ia (qa pendiente) | Ahogado: sale del agua junto al casco, se iza a la cubierta y persigue al guardafaros más cercano o golpea la torre si no hay nadie; vida 160, lento, golpe de área de 20, casi no se le empuja. En las oleadas de las noches 6–10 y con gancho para el humor Marea alta. Probado sin red y en MPPM host + clon. |
 | 2026-12-06 | RH-06 (Medusa Madre) | personajes (qa pendiente) | Medusa Madre sustituida por la medusa rosa con espinas de Tripo, rigada en Tripo Studio (aquatic, 94 huesos + 24 para campana, látigos y cortina) con la onda de `preset:aquatic:march` en Move. 12.999 tris (LOD1 5.199). Pulso de la campana, tentáculos ondulantes y ataque con látigos: anticipación hasta 0,55 s, impacto a 1,0 s como antes, rebote hasta 3,0 s. Fases, capas, máscaras y parámetros iguales; Rubber Hose en los dos materiales. Verify 0 errores, Play sin red, 4 capturas `rh-medusa-madre-*`. Para qa: `Hitbox_TentacleL/R` cambian de ruta (nadie las busca por ruta) y `MedusaMadreVerify.cs`/`MedusaMadreBlenderSetup.cs` quedan obsoletos (no ejecutar el setup viejo). También se generaron en Tripo El Tío (bípedo, sit/idle/laugh) y Vela (ave) para la parte 4 (`ArtSource/Tripo/ElTio_RH`, `Vela_RH`). |
 | 2026-12-06 | F4-09 | red-gameplay (qa pendiente) | Trampas de púas y red: se fabrican en el Taller y se colocan en una rejilla de la cubierta con vista previa; el host valida y las crea como objetos de red que viajan con el faro. Púas dañan y la red aturde a los ecos de cubierta, con usos y desgaste visible. Probado sin red y en MPPM host + clon (entrada tardía, faro navegando). |
+| 2026-12-06 | RH-06 (Guardafaro) | personajes (qa pendiente) | Guardafaro de Tripo al estilo Rubber Hose: el shader `Guardafaro Tinte` gana contorno de tinta #211923 (pasada `InkOutline` extruida por normales suaves en UV3, escritas por el AssetPostprocessor `GuardafaroOutlineNormals`) y sombra dura con `_ToonLit` 0,75 para que el abrigo no se queme. Tinte por jugador y mapa normal intactos. `AttackSquashStretch` (visual, en LateUpdate) aplasta y estira `Model` en el golpe sin tocar clip, impacto (0,225 s), red ni sockets. Verify 0 errores, capturas `rh-guardafaro-*`. No lleva ojos en cuña ni guantes de tres dedos: es una calavera con manos de hueso. Tripo no se usó aquí (ya es modelo de Tripo; retexturizar rompía la máscara de tinte). Para qa: prueba completa en partida pendiente; en ese momento había un error de compilación ajeno, `PlayerCombat.cs(38,18) CS0260`, de F4-09. |

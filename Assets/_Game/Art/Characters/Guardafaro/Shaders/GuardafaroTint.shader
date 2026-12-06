@@ -3,6 +3,17 @@
 // (GuardafaroTintInput.hlsl): el abrigo (R de _TintMask) y el sombrero (G) toman _CoatColor / _HatColor escalados por la
 // luminancia del color horneado (/ _CoatRef, _HatRef), asi conservan el desgaste, las costuras y la sombra de la textura.
 // Un material por variante (SRP Batcher, sin MaterialPropertyBlock). Lo genera GuardafaroTripoSetup.cs.
+// Rubber Hose (2026-12-06, RH-06; docs/Dirección Rubber Hose.md). Dos opciones independientes, apagadas por defecto:
+//   _GUARDAFARO_OUTLINE (_Outline): contorno de tinta #211923 por casco invertido en la pasada "InkOutline"
+//     (UniversalForwardOnly, Cull Front), con el mismo grosor en pantalla que Eco_Niebla.shader: _OutlineWidth (fraccion
+//     de media pantalla) hasta _OutlineMaxWidth en clip (a lo lejos adelgaza). Extruye por la NORMAL SUAVE del canal UV3,
+//     guardada en el espacio tangente de cada vertice (asi sigue al skinning) por GuardafaroOutlineNormals.cs al importar
+//     el FBX; sin ese canal usa la normal de la malla. Ver GuardafaroTintOutline.hlsl.
+//   _GUARDAFARO_TOON (_Toon): sombra dura de un solo corte (N.L = _ToonCut) en la luz principal y en las adicionales;
+//     _ToonShade / _ToonLit = luz en la parte en sombra / iluminada (sin el coseno de Lambert la cara iluminada recibe toda
+//     la luz: _ToonLit < 1 la acerca al brillo medio de antes); la sombra proyectada tambien se corta. El corte usa la normal de la malla
+//     mezclada con la del mapa normal (_ToonDetail). Ver GuardafaroTintToon.hlsl.
+// El tinte por jugador y el _NORMALMAP no cambian.
 Shader "FaroALaDeriva/Guardafaro Tinte"
 {
     // Keep properties of StandardSpecular shader for upgrade reasons.
@@ -16,6 +27,17 @@ Shader "FaroALaDeriva/Guardafaro Tinte"
         _HatColor("Sombrero", Color) = (0.4784314, 0.1333333, 0.09803922, 1)
         _CoatRef("Luminancia media del abrigo (lineal)", Float) = 0.05
         _HatRef("Luminancia media del sombrero (lineal)", Float) = 0.05
+
+        [Header(Rubber Hose)]
+        [Toggle(_GUARDAFARO_OUTLINE)] _Outline("Contorno de tinta (casco invertido)", Float) = 0
+        _OutlineColor("Tinta del contorno", Color) = (0.1294118, 0.09803922, 0.1372549, 1) // #211923
+        _OutlineWidth("Grosor del contorno (fraccion de media pantalla)", Range(0, 0.02)) = 0.006
+        _OutlineMaxWidth("Grosor maximo en clip (adelgaza a lo lejos)", Range(0, 0.3)) = 0.09
+        [Toggle(_GUARDAFARO_TOON)] _Toon("Sombra dura de un corte", Float) = 0
+        _ToonCut("Corte de la sombra (N.L)", Range(-1, 1)) = 0.1
+        _ToonShade("Luz en la parte en sombra", Range(0, 1)) = 0.35
+        _ToonLit("Luz en la parte iluminada", Range(0, 1.5)) = 1
+        _ToonDetail("Mapa normal en el corte (0 malla, 1 mapa)", Range(0, 1)) = 0.25
 
         _Cutoff("Alpha Clipping", Range(0.0, 1.0)) = 0.5
 
@@ -95,10 +117,11 @@ Shader "FaroALaDeriva/Guardafaro Tinte"
             // -------------------------------------
             // Shader Stages
             #pragma vertex LitPassVertexSimple
-            #pragma fragment LitPassFragmentSimple
+            #pragma fragment GuardafaroLitFragment
 
             // -------------------------------------
             // Material Keywords
+            #pragma shader_feature_local_fragment _GUARDAFARO_TOON
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local_fragment _EMISSION
             #pragma shader_feature_local _RECEIVE_SHADOWS_OFF
@@ -161,6 +184,34 @@ Shader "FaroALaDeriva/Guardafaro Tinte"
             // Includes
             #include "GuardafaroTintInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitForwardPass.hlsl"
+            #include "GuardafaroTintToon.hlsl"
+            ENDHLSL
+        }
+
+        // Contorno de tinta (Rubber Hose, _GUARDAFARO_OUTLINE; ver cabecera). URP la dibuja con los opacos, despues de
+        // UniversalForward; sin la opcion, el vertice saca los triangulos del volumen de recorte.
+        Pass
+        {
+            Name "InkOutline"
+            Tags
+            {
+                "LightMode" = "UniversalForwardOnly"
+            }
+
+            Cull Front
+            ZWrite On
+            ZTest LEqual
+            Blend One Zero
+
+            HLSLPROGRAM
+            #pragma target 2.0
+            #pragma vertex InkPassVertex
+            #pragma fragment InkPassFragment
+            #pragma shader_feature_local _GUARDAFARO_OUTLINE
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+
+            #include "GuardafaroTintInput.hlsl"
+            #include "GuardafaroTintOutline.hlsl"
             ENDHLSL
         }
 

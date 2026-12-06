@@ -6,6 +6,10 @@
 //     Idle, Walk, Run y golpe), guardafaro-tripo-poses.png (nado, remo, sentado, timon, golpe, Hit, Die) y
 //     guardafaro-tripo-herramientas.png (las 7 herramientas y armas en Hand_R_Socket: reposo arriba, impacto abajo).
 //     Misma linea de comando con --entry "GuardafaroTripoVerify.Capture".
+//   CaptureRubberHose (RH-06): rh-guardafaro-dia.png y rh-guardafaro-noche.png (4 colores con herramienta en la mano,
+//     contorno de tinta y sombra dura; de noche en Idle, Walk, Run e impacto del golpe con el estirado).
+// Rubber Hose (RH-06): Run comprueba tambien la pasada InkOutline, las opciones _GUARDAFARO_OUTLINE/_GUARDAFARO_TOON de
+// los 4 materiales, la normal suave (UV3) de los 2 LOD, AttackSquashStretch en el prefab base y su curva en el golpe.
 
 using System.Collections.Generic;
 using System.IO;
@@ -35,6 +39,14 @@ public static class GuardafaroTripoVerify
         "Assets/_Game/Prefabs/Weapons/Linterna_Visual.prefab",
     };
 
+    // GUID del controller y del FBX: no deben cambiar
+    const string ControllerGuid = "51cdae294e8e6764b98084991a5aa632";
+    static readonly string[] RhTools =
+    {
+        "Assets/_Game/Prefabs/Tools/Hacha_Visual.prefab", "Assets/_Game/Prefabs/Tools/Pico_Visual.prefab",
+        "Assets/_Game/Prefabs/Weapons/RemoGarrote_Visual.prefab", "Assets/_Game/Prefabs/Weapons/EspadaFaro_Visual.prefab",
+    };
+
     static System.Text.StringBuilder sb;
     static int errors;
 
@@ -54,6 +66,7 @@ public static class GuardafaroTripoVerify
         CheckClips();
         CheckPrefabs();
         CheckMaterials();
+        CheckRubberHose(ac);
         Simulate(ac);
         sb.AppendLine("ERRORES: " + errors);
         return sb.ToString();
@@ -128,8 +141,10 @@ public static class GuardafaroTripoVerify
             var anim = go.GetComponent<Animator>();
             Check(anim != null && anim.runtimeAnimatorController != null && anim.runtimeAnimatorController.name == "GuardafaroTripo" && anim.avatar == avatar && !anim.applyRootMotion && anim.cullingMode == AnimatorCullingMode.CullUpdateTransforms, go.name + ": Animator");
             Check(go.GetComponent("CharacterAnimationEvents") != null, go.name + ": sin CharacterAnimationEvents");
+            var squash = go.GetComponent("AttackSquashStretch");
+            Check(squash != null && new SerializedObject(squash).FindProperty("target").objectReferenceValue == go.transform.Find("Model"), go.name + ": AttackSquashStretch en la raiz con target = Model");
             foreach (var c in go.GetComponentsInChildren<Component>(true))
-                Check(c != null && (c is Transform || c is Animator || c is SkinnedMeshRenderer || c is LODGroup || c.GetType().Name == "CharacterAnimationEvents"), go.name + ": componente inesperado " + (c == null ? "(script perdido)" : c.GetType().Name + " en " + c.name));
+                Check(c != null && (c is Transform || c is Animator || c is SkinnedMeshRenderer || c is LODGroup || c.GetType().Name == "CharacterAnimationEvents" || c.GetType().Name == "AttackSquashStretch"), go.name + ": componente inesperado " + (c == null ? "(script perdido)" : c.GetType().Name + " en " + c.name));
             Check(go.GetComponentsInChildren<Collider>(true).Length == 0, go.name + ": tiene colliders");
             var smrs = go.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             Check(smrs.Length == 2, go.name + ": renderers " + smrs.Length);
@@ -185,6 +200,70 @@ public static class GuardafaroTripoVerify
         sb.AppendLine("Materiales: " + string.Join(" ", cols.Select(c => "#" + ColorUtility.ToHtmlStringRGB(c))));
     }
 
+    // ---------- Rubber Hose (RH-06) ----------
+    static void CheckRubberHose(AnimatorController ac)
+    {
+        Check(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(ac)) == ControllerGuid, "GuardafaroTripo.controller: GUID cambiado");
+        var shader = Shader.Find("FaroALaDeriva/Guardafaro Tinte");
+        Check(shader != null && ShaderUtil.GetShaderMessageCount(shader) == 0, "shader con errores o avisos");
+        if (shader == null) return;
+        int ink = -1;
+        for (int i = 0; i < shader.passCount; i++) if (shader.FindPassTagValue(i, new UnityEngine.Rendering.ShaderTagId("LightMode")).name == "UniversalForwardOnly") ink = i;
+        Check(ink >= 0, "falta la pasada InkOutline (UniversalForwardOnly)");
+        var kw = shader.keywordSpace.keywordNames;
+        Check(kw.Contains("_GUARDAFARO_OUTLINE") && kw.Contains("_GUARDAFARO_TOON") && kw.Contains("_NORMALMAP"), "keywords del shader: " + string.Join(",", kw));
+        foreach (var id in Ids)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>(Art + "Materials/GuardafaroTripo_" + id + ".mat");
+            if (m == null) continue;
+            Check(m.IsKeywordEnabled("_GUARDAFARO_OUTLINE") && m.GetFloat("_Outline") == 1f, id + ": contorno apagado");
+            Check(m.IsKeywordEnabled("_GUARDAFARO_TOON") && m.GetFloat("_Toon") == 1f, id + ": sombra dura apagada");
+            Check(m.IsKeywordEnabled("_NORMALMAP"), id + ": sin _NORMALMAP");
+            Check("#" + ColorUtility.ToHtmlStringRGB(m.GetColor("_OutlineColor")) == "#211923", id + ": tinta " + ColorUtility.ToHtmlStringRGB(m.GetColor("_OutlineColor")));
+            Check(Mathf.Abs(m.GetFloat("_OutlineWidth") - 0.006f) < 1e-4f && m.GetFloat("_OutlineMaxWidth") > 0f, id + ": grosor del contorno");
+            Check(Mathf.Abs(m.GetFloat("_ToonCut") - 0.1f) < 1e-3f && Mathf.Abs(m.GetFloat("_ToonShade") - 0.35f) < 1e-3f && Mathf.Abs(m.GetFloat("_ToonLit") - 0.75f) < 1e-3f, id + ": corte, sombra o luz del toon");
+            Check(m.GetShaderPassEnabled("UniversalForwardOnly") && m.renderQueue == 2000, id + ": pasada del contorno desactivada o cola " + m.renderQueue);
+        }
+
+        // Normal suave del contorno (UV3, espacio tangente): presente, unitaria e igual en todas las copias de un vertice
+        foreach (var mesh in AssetDatabase.LoadAllAssetsAtPath(Art + "GuardafaroTripo.fbx").OfType<Mesh>())
+        {
+            Check(mesh.GetVertexAttributeDimension(UnityEngine.Rendering.VertexAttribute.TexCoord3) == 3, mesh.name + ": sin normal suave en UV3 (GuardafaroOutlineNormals)");
+            var uv = new List<Vector3>(); mesh.GetUVs(3, uv);
+            if (uv.Count != mesh.vertexCount) { Check(false, mesh.name + ": UV3 con " + uv.Count + " de " + mesh.vertexCount); continue; }
+            var v = mesh.vertices; var n = mesh.normals; var t = mesh.tangents;
+            var os = new Vector3[v.Length];
+            int bad = 0;
+            for (int i = 0; i < v.Length; i++)
+            {
+                if (Mathf.Abs(uv[i].magnitude - 1f) > 0.01f) { bad++; os[i] = n[i]; continue; }
+                var nn = n[i].normalized; var tt = (Vector3)t[i]; tt = (tt - nn * Vector3.Dot(nn, tt)).normalized;
+                var bb = Vector3.Cross(nn, tt) * (t[i].w >= 0f ? 1f : -1f);
+                os[i] = (tt * uv[i].x + bb * uv[i].y + nn * uv[i].z).normalized;
+            }
+            float worst = 0f; int hard = 0;
+            foreach (var g in Enumerable.Range(0, v.Length).GroupBy(i => v[i]).Where(g => g.Count() > 1))
+            {
+                var f = g.First();
+                if (g.Any(i => Vector3.Angle(n[i], n[f]) > 1f)) hard++;
+                foreach (var i in g) worst = Mathf.Max(worst, Vector3.Angle(os[i], os[f]));
+            }
+            Check(bad == 0, mesh.name + ": " + bad + " normales suaves no unitarias");
+            Check(worst < 1f, mesh.name + ": el contorno se abriria (copias con normales suaves a " + worst.ToString("0.0") + " grados)");
+            sb.AppendLine(mesh.name + ": normal suave en UV3, " + hard + " aristas duras cerradas (max " + worst.ToString("0.00") + " grados entre copias)");
+        }
+
+        // Curva del golpe: aplasta en la anticipacion, estira en el impacto (45 %) y vuelve a 1 al final
+        var type = System.Type.GetType("FaroALaDeriva.Player.AttackSquashStretch, Assembly-CSharp");
+        Check(type != null, "no existe AttackSquashStretch");
+        if (type != null)
+        {
+            var curve = type.GetMethod("Curve");
+            float C(float x) => (float)curve.Invoke(null, new object[] { x });
+            Check(C(0.32f) < -0.9f && C(0.45f) > 0.9f && C(0.62f) < 0f && C(0f) == 0f && C(0.9f) == 0f && C(1f) == 0f, "curva de AttackSquashStretch");
+        }
+    }
+
     // ---------- simulacion del Animator ----------
     static void Simulate(AnimatorController ac)
     {
@@ -230,17 +309,28 @@ public static class GuardafaroTripoVerify
             // Golpe caminando: piernas en Locomotion, mano arriba en la anticipacion
             a.SetFloat("Speed", 0f); Step(0.6f);
             a.SetTrigger("Attack"); Step(0.08f); Expect("Attack", "golpe", 1); Expect("Idle", "golpe");
-            float bestUp = -9; string hitInfo = "";
+            float bestUp = -9, bestUpT = 0, sqMin = 9, sqImpact = 0; string hitInfo = "";
+            var squash = (MonoBehaviour)inst.GetComponent("AttackSquashStretch");
+            var apply = squash != null ? squash.GetType().GetMethod("Apply") : null;
+            var model = inst.transform.Find("Model");
+            float baseY = model.localScale.y;
             for (int i = 0; i < 42; i++)
             {
                 a.Update(0.01f);
+                apply?.Invoke(squash, null);   // LateUpdate no corre en el editor
                 var info = a.GetCurrentAnimatorStateInfo(1);
-                if (info.IsName("Attack") && Mathf.Abs(info.normalizedTime - 0.45f) < 0.012f) hitInfo = "herramienta +Z " + socket.forward.ToString("F2") + ", mano " + socket.position.ToString("F2");
-                bestUp = Mathf.Max(bestUp, socket.position.y);
+                float sy = model.localScale.y / baseY;
+                if (info.IsName("Attack") && Mathf.Abs(info.normalizedTime - 0.45f) < 0.012f) { hitInfo = "herramienta +Z " + socket.forward.ToString("F2") + ", mano " + socket.position.ToString("F2"); sqImpact = sy; }
+                if (socket.position.y > bestUp) { bestUp = socket.position.y; bestUpT = info.IsName("Attack") ? info.normalizedTime : -1; }
+                sqMin = Mathf.Min(sqMin, sy);
             }
-            sb.AppendLine("Golpe: mano a " + bestUp.ToString("F2") + " m en la anticipacion; impacto: " + hitInfo);
+            sb.AppendLine("Golpe: mano a " + bestUp.ToString("F2") + " m en la anticipacion (" + (bestUpT * 100f).ToString("0") + " % del clip); impacto: " + hitInfo);
+            sb.AppendLine("Golpe (Rubber Hose): alto de Model x" + sqMin.ToString("0.000") + " en la anticipacion, x" + sqImpact.ToString("0.000") + " en el impacto");
             Check(bestUp > 1.5f, "el golpe no sube la mano");
+            Check(apply != null && sqMin < 0.96f && sqImpact > 1.04f, "AttackSquashStretch no aplasta y estira en el golpe");
             Step(0.6f); Expect("Empty", "fin del golpe", 1);
+            apply?.Invoke(squash, null);
+            Check(Mathf.Abs(model.localScale.y - baseY) < 1e-4f, "Model no vuelve a su escala despues del golpe");
             a.SetFloat("Speed", 4f); Step(0.3f); a.SetTrigger("Attack"); Step(0.1f); Expect("Attack", "golpe corriendo", 1); Expect("Locomotion", "golpe corriendo"); Step(0.6f);
             a.SetFloat("Speed", 0f); Step(0.4f);
             a.SetTrigger("Hit"); Step(0.1f); Expect("Hit", "Hit", 1); Step(1.8f); Expect("Empty", "fin de Hit", 1);
@@ -393,6 +483,71 @@ public static class GuardafaroTripoVerify
     {
         foreach (var o in st.objs) if (o != null) Object.DestroyImmediate(o);
         EditorSceneManager.ClosePreviewScene(st.scene);
+    }
+
+    static void Squash(Animator a)
+    {
+        var c = (MonoBehaviour)a.GetComponent("AttackSquashStretch");
+        if (c != null) c.GetType().GetMethod("Apply").Invoke(c, null);
+    }
+
+    static void Hold(Animator a, string toolPath)
+    {
+        var socket = a.GetComponentsInChildren<Transform>(true).First(t => t.name == "Hand_R_Socket");
+        var tool = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(toolPath));
+        tool.transform.SetParent(socket, false);
+        tool.transform.localPosition = Vector3.zero; tool.transform.localRotation = Quaternion.identity;
+    }
+
+    // Rubber Hose (RH-06): los 4 colores con herramienta, de dia (frente 3/4 y espalda) y de noche (en movimiento)
+    public static string CaptureRubberHose()
+    {
+        var log = new System.Text.StringBuilder();
+        var amb = (RenderSettings.ambientMode, RenderSettings.ambientLight);
+        try
+        {
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = Hex("#9FB4BC");
+            var st = NewStage(false);
+            st.objs[0].transform.rotation = Quaternion.Euler(38f, 50f, 0f);   // sol de lado y por delante: se ve el corte de la sombra
+            var an = new List<Animator>();
+            for (int i = 0; i < 4; i++) { var a = Guard(st, Ids[i], new Vector3((i - 1.5f) * 1.4f, 0, 0), 205f - i * 12f); Hold(a, RhTools[i]); an.Add(a); }
+            st.cam.fieldOfView = 30f;
+            st.cam.transform.position = new Vector3(0, 1.7f, -8.4f); st.cam.transform.LookAt(new Vector3(0, 1.0f, 0));
+            foreach (var a in an) Pose(a, "Idle", 0.2f);
+            Object.DestroyImmediate(Shot(st, 320, 160));   // calentamiento: la primera escena sale sin las variantes nuevas del shader
+            var front = Shot(st, 1600, 720);
+            // primer plano de las caras (para ver que el contorno no tapa la calavera)
+            st.cam.fieldOfView = 9f;
+            st.cam.transform.position = new Vector3(0, 1.6f, -8.4f); st.cam.transform.LookAt(new Vector3(0, 1.5f, 0));
+            var faces = Shot(st, 1600, 420);
+            log.AppendLine(Save(Stack(front, faces), "rh-guardafaro-dia.png") + " (arriba cuerpo entero, abajo caras)");
+            Close(st);
+
+            RenderSettings.ambientLight = Hex("#2C3E5C");
+            st = NewStage(true);
+            var poses = new (string state, float t, int layer, System.Action<Animator> set)[]
+            {
+                ("Idle", 0.2f, 0, null), ("Locomotion", 0.3f, 0, x => x.SetFloat("Speed", 1.2f)),
+                ("Attack", 0.32f, 1, null), ("Attack", 0.45f, 1, null),
+            };
+            for (int i = 0; i < 4; i++)
+            {
+                var a = Guard(st, Ids[i], new Vector3((i - 1.5f) * 1.5f, 0, 0), i % 2 == 0 ? 160f : 115f);
+                Hold(a, RhTools[i]);
+                var p = poses[i];
+                Pose(a, p.state, p.t, p.layer, p.set == null ? (System.Action)null : () => p.set(a));
+                Squash(a);
+            }
+            st.cam.fieldOfView = 30f;
+            st.cam.transform.position = new Vector3(0, 1.8f, -9f); st.cam.transform.LookAt(new Vector3(0, 1.0f, 0));
+            log.AppendLine(Save(Shot(st, 1600, 800), "rh-guardafaro-noche.png") + " (Idle, Walk, anticipacion y impacto del golpe)");
+            Close(st);
+        }
+        finally
+        {
+            RenderSettings.ambientMode = amb.ambientMode; RenderSettings.ambientLight = amb.ambientLight;
+        }
+        return log.ToString();
     }
 
     public static string Capture()

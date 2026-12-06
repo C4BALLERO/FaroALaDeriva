@@ -938,6 +938,7 @@ GameObject:
   - component: {fileID: 4610047407561650872}
   - component: {fileID: 8346720452539061364}
   - component: {fileID: 2182344930577207230}
+  - component: {fileID: 1374898577090578388}
   m_Layer: 0
   m_Name: Guardafaro_Visual
   m_TagString: Untagged
@@ -995,6 +996,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed043d8ad27209a48afb51e782929e73, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.CharacterAnimationEvents
+--- !u!114 &1374898577090578388
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8391703917835356030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 620d41bc5b9fa884d8382d217f32cf02, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Player.AttackSquashStretch
+  target: {fileID: 2360537819422152571}
+  amount: 0.06
+  layerName: UpperBody
+  stateName: Attack
 --- !u!1 &8436450641834189605
 GameObject:
   m_ObjectHideFlags: 0

@@ -19,6 +19,13 @@ CBUFFER_START(UnityPerMaterial)
     half4 _HatColor;
     half _CoatRef;
     half _HatRef;
+    half4 _OutlineColor;
+    float _OutlineWidth;
+    float _OutlineMaxWidth;
+    half _ToonCut;
+    half _ToonShade;
+    half _ToonLit;
+    half _ToonDetail;
     UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 

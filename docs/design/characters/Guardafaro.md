@@ -7,8 +7,8 @@ modelo: tripo
 tris: 4199
 tris_lod1: 1800
 fecha: 2026-11-04
-actualizado: 2026-11-29
-tags: [personaje, jugador, guardafaro, tripo]
+actualizado: 2026-12-06
+tags: [personaje, jugador, guardafaro, tripo, rubber-hose]
 ---
 
 # Guardafaro
@@ -20,7 +20,49 @@ tags: [personaje, jugador, guardafaro, tripo]
 
 ![[guardafaro-tripo.png]]
 
-Los 4 guardafaros de día (de izquierda a derecha, jugadores 1 a 4), de frente arriba y de espaldas abajo. Captura de Unity con `GuardafaroTripoVerify.Capture`.
+Los 4 guardafaros de día (de izquierda a derecha, jugadores 1 a 4), de frente arriba y de espaldas abajo. Captura de Unity con `GuardafaroTripoVerify.Capture`, anterior al estilo Rubber Hose.
+
+## Estilo Rubber Hose
+
+> [!info] RH-06 (2026-12-06)
+> El guardafaro pasa al estilo de dibujo animado de [[Dirección Rubber Hose]] **sobre el mismo modelo de Tripo**. Las referencias son [[Chispa Gris]] y [[Trepador]]. Mismo contrato: mismos prefabs (mismos GUID), Animator, clips, parámetros, `Hand_R_Socket` y tinte por jugador.
+
+![[rh-guardafaro-dia.png]]
+
+De día, los 4 colores con herramienta en la mano (hacha, pico, remo-garrote y espada de faro). Arriba el cuerpo entero y abajo un primer plano: el contorno rodea la silueta y las piezas que se solapan (sombrero, cuello, brazos, mochila) y no tapa la calavera.
+
+![[rh-guardafaro-noche.png]]
+
+De noche: quieto, andando, anticipación del golpe (aplastado) e impacto (estirado). El contorno de tinta separa la figura del fondo azul.
+
+**Qué cambia**
+
+- **Contorno de tinta `#211923`.** Es una pasada nueva del shader "Guardafaro Tinte", `InkOutline`: un casco invertido (Cull Front) con el mismo grosor en pantalla que los ecos.
+  - `_OutlineWidth` 0,006 (fracción de media pantalla, unos 3 px a 1080p) hasta `_OutlineMaxWidth` 0,09 en clip: a lo lejos adelgaza.
+  - Se activa con la opción `_Outline` (keyword `_GUARDAFARO_OUTLINE`). Sin ella, la pasada no dibuja nada.
+  - Recibe la niebla de la escena, como el cuerpo.
+- **Normales suaves para el casco.** El modelo tiene unas 70 aristas duras (LOD0: 70, LOD1: 74) y muchas costuras de UV: extruyendo por la normal de la malla, el casco se abriría ahí.
+  - Al importar `GuardafaroTripo.fbx`, `GuardafaroOutlineNormals` (`Assets/_Game/Scripts/Player/Editor/`, un AssetPostprocessor) escribe en **UV3** la normal media de todas las copias de cada vértice, ponderada por el ángulo.
+  - Va en el espacio tangente del propio vértice. La GPU deforma la normal y la tangente con el skinning, pero no las UV: así el contorno sigue a la animación.
+  - `GuardafaroTripoVerify` comprueba que las copias de un vértice tienen la misma normal suave (máximo 0,02°).
+- **Sombra dura de un corte.** Opción `_Toon` (keyword `_GUARDAFARO_TOON`), en la pasada principal y para todas las luces (también la linterna):
+  - Corte en N·L = 0,1 (`_ToonCut`). La parte en sombra recibe el 35 % de la luz principal (`_ToonShade`) y la iluminada el 75 % (`_ToonLit`).
+  - Sin el coseno de Lambert, con el 100 % el abrigo se saturaba de día: el 6,7 % de los píxeles quemados, frente al 1,2 % de antes. Con el 75 % queda en el 1,1 %.
+  - La sombra proyectada también se corta en seco.
+  - El corte usa la normal de la malla con un 25 % del mapa normal (`_ToonDetail`): las formas grandes mandan y los pliegues se notan un poco.
+- **El tinte por jugador, el mapa normal (`_NORMALMAP`) y las texturas no cambian.** Los 4 materiales `GuardafaroTripo_P*` tienen las dos opciones activas.
+- **Anticipación y recuperación del golpe.** Componente `AttackSquashStretch` (`Assets/_Game/Scripts/Player/`) en la raíz del prefab base, junto al Animator. Las variantes lo heredan.
+  - Lee el estado `Attack` de la capa UpperBody y escala `Model` desde los pies, con el volumen constante.
+  - Aplasta un 6 % en la anticipación, con la herramienta arriba (32 % del clip; la mano llega a lo más alto al 34 %).
+  - Estira un 6 % en el impacto (45 %), rebota un poco (62 %) y vuelve a 1 al 85 %.
+  - El clip **no cambia**: dura 0,5 s y el evento `AttackImpact` sigue a 0,225 s. Tampoco cambian `PlayerAnimator`, las colisiones ni la red: es solo visual, local y en `LateUpdate`. Probado en Play.
+
+**Qué no se ha hecho**
+
+- **Ojos ovalados con pupila en cuña y guantes de tres dedos:** no encajan con este modelo. Es una calavera con las cuencas vacías, y las manos son de hueso, con el puño derecho horneado en la malla para agarrar las herramientas. Para añadirlos habría que cambiar la malla y la textura, y rehacer la máscara de tinte, el horneado y el Avatar. Eso arriesga el Humanoid, los clips y `Hand_R_Socket`.
+- **Extremidades en arco:** no se han retocado (opcional).
+- **Retexturizar en Tripo** hacia un color más plano: no se ha usado. La máscara de tinte sale de detectar el rojo del abrigo en la textura de Tripo, y el mapa normal se hornea desde el original. Una textura nueva obliga a rehacer las dos cosas en Blender y a validar otra vez la máscara de los 4 colores. El look plano ya lo dan la sombra dura y el contorno.
+- **Alma:** `Guardafaro_Alma.mat` sigue en Simple Lit transparente, sin contorno. El casco es opaco y se vería como una silueta negra dentro del fantasma.
 
 ## Silueta
 
@@ -100,13 +142,13 @@ El Alma en la cubierta del faro (partida sin conexión).
 
 | Prefab | Qué es |
 | --- | --- |
-| `Assets/_Game/Prefabs/Characters/Guardafaro_Visual.prefab` | Base (mismo GUID). Raíz `Guardafaro_Visual` con el `Animator` (Avatar Humanoid y `GuardafaroTripo.controller`) y `CharacterAnimationEvents`. Hijo `Model` con el esqueleto de Tripo, `Guardafaro_LOD0` y `Guardafaro_LOD1` (`SkinnedMeshRenderer`, `SkinQuality.Bone4`, raíz `Hips`; los mismos objetos de antes) y el `LOD Group`. |
+| `Assets/_Game/Prefabs/Characters/Guardafaro_Visual.prefab` | Base (mismo GUID). Raíz `Guardafaro_Visual` con el `Animator` (Avatar Humanoid y `GuardafaroTripo.controller`), `CharacterAnimationEvents` y `AttackSquashStretch` (Rubber Hose). Hijo `Model` con el esqueleto de Tripo, `Guardafaro_LOD0` y `Guardafaro_LOD1` (`SkinnedMeshRenderer`, `SkinQuality.Bone4`, raíz `Hips`; los mismos objetos de antes) y el `LOD Group`. |
 | `Guardafaro_Visual_P1_Rojo` … `P4_Hueso` | Variantes (mismos GUID). Solo cambian el material de los 2 renderers. |
 
 `PlayerConfig.visualVariants`, `Player.prefab` y `Mar.unity` no cambian.
 
 ```
-Guardafaro_Visual            (Animator Humanoid, sin root motion, Cull Update Transforms; CharacterAnimationEvents)
+Guardafaro_Visual            (Animator Humanoid, sin root motion, Cull Update Transforms; CharacterAnimationEvents, AttackSquashStretch)
 └─ Model                     (LOD Group)
    ├─ Guardafaro_LOD0        (4.199 tris)
    ├─ Guardafaro_LOD1        (1.800 tris)
@@ -177,7 +219,7 @@ Animator Controller: `Assets/_Game/Art/Characters/Guardafaro/Animations/Guardafa
 | Idle | El punto más bajo de la malla, entre −0,003 y −0,002 m |
 | Andar | Entre −0,017 y −0,004 m |
 | Correr a 4 m/s | Entre −0,010 y 0,038 m |
-| Golpe | La mano sube a 1,90 m en la anticipación |
+| Golpe | La mano sube a 1,90 m en la anticipación (1,80 m con el aplastado de `AttackSquashStretch`, al 34 % del clip); `Model` a ×0,94 de alto en la anticipación y ×1,06 en el impacto |
 | SwimIdle | Hombros a 1,43–1,47 m y cabeza a 1,73 m como mínimo (agua a 1,3 m) |
 | Swim | Hombros a 1,48–1,53 m y cabeza a 1,77 m |
 | Row y Sit | Cadera a 0,38 m de la raíz |
@@ -264,7 +306,8 @@ Modelo del usuario generado en Tripo (`ArtSource/Tripo/Guardafaro/`, ver `ArtSou
 2. **Unity:**
    `unity command "script run" --file "C:/Games/FaroALaDeriva/ArtSource/Characters/Guardafaro/GuardafaroTripoSetup.cs" --entry "GuardafaroTripoSetup.Run" --project-path "C:/Games/FaroALaDeriva" --caller plugin --skill unity-cli --timeout 300`
    Configura las texturas y el importador (Avatar Humanoid), los materiales, la máscara, el controller, el prefab base y las variantes. Se puede repetir.
-3. **Comprobación:** `GuardafaroTripoVerify.cs` (entrada `GuardafaroTripoVerify.Run`; debe terminar en `ERRORES: 0`). Las capturas de esta ficha salen de la entrada `GuardafaroTripoVerify.Capture`.
+3. **Comprobación:** `GuardafaroTripoVerify.cs` (entrada `GuardafaroTripoVerify.Run`; debe terminar en `ERRORES: 0`). Las capturas de esta ficha salen de las entradas `GuardafaroTripoVerify.Capture` y `GuardafaroTripoVerify.CaptureRubberHose` (`rh-guardafaro-*`).
+   - Solo el estilo Rubber Hose, sin tocar el importador ni el controller: entrada `GuardafaroTripoSetup.RunRubberHose`. Reimporta el FBX (normal suave en UV3), actualiza los materiales y pone `AttackSquashStretch` en el prefab base. `GuardafaroTripoSetup.Run` también lo hace.
 4. **Revisión en Blender** (opcional): `gt_review.py` sobre el `.blend` (4 colores, máscara, LOD1, mano, hoja de poses) y `gt_sheet.py` / `gt_inspect.py` para mirar el FBX de Tripo.
 
 | Script | Qué hace |
