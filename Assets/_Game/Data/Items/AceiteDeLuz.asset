@@ -18,5 +18,5 @@ MonoBehaviour:
     linterna."
   category: 0
   maxStack: 50
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 8e9a5be6b7c749379fc2c01b79ff4562, type: 3}
   placeholderColor: {r: 1, g: 0.7882353, b: 0.23529412, a: 1}

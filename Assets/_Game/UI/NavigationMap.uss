@@ -3,11 +3,11 @@
    por código (NavigationMapConfig). */
 
 .hud-root {
-    --sea-deep: #14211F;
-    --sea-shallow: #1D302D;
-    --land-fixed: #6E7F45;
+    --sea-deep: #153A42;
+    --sea-shallow: #216F73;
+    --land-fixed: #7BC853;
     --land-procedural: #8A7A52;
-    --sand: #C2A878;
+    --sand: #FFCD74;
     --lamp: #FFD34D;
     --warn: #E5B272;
 }

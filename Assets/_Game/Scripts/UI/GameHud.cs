@@ -284,6 +284,7 @@ namespace FaroALaDeriva.UI
                 _helmsman.OnHelmChanged += HandleHelmChanged;
             }
             LighthouseNavigation.OnLocalNotice += HandleNavigationNotice;
+            LighthouseState.OnTioPactConfirmed += HandlePact;
             LighthouseNavigation.OnCourseChanged += HandleCourseChanged;
             EnemyLoot.OnLocalLootReceived += HandleLootReceived;
             TrepadorBehaviour.OnClimbStarted += HandleClimbStarted;
@@ -363,6 +364,7 @@ namespace FaroALaDeriva.UI
                 _helmsman.OnHelmChanged -= HandleHelmChanged;
             }
             LighthouseNavigation.OnLocalNotice -= HandleNavigationNotice;
+            LighthouseState.OnTioPactConfirmed -= HandlePact;
             LighthouseNavigation.OnCourseChanged -= HandleCourseChanged;
             EnemyLoot.OnLocalLootReceived -= HandleLootReceived;
             TrepadorBehaviour.OnClimbStarted -= HandleClimbStarted;
@@ -576,6 +578,10 @@ namespace FaroALaDeriva.UI
         }
 
         // Respuesta del host a una orden del timonel (solo en su instancia).
+        private void HandlePact(bool theft) => _notices.Push(theft
+            ? "Robo en la mina · +25 % de consumo esta noche"
+            : "Bendición del Tío · −25 % de consumo esta noche", theft ? NoticeKind.Bad : NoticeKind.Good);
+
         private void HandleNavigationNotice(NavNotice notice)
         {
             var text = NavigationMessages.Local(texts, notice, LighthouseNavigation.Instance, out var kind, out var push);

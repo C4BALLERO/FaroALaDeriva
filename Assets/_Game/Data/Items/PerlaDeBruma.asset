@@ -18,5 +18,5 @@ MonoBehaviour:
     nivel.'
   category: 0
   maxStack: 50
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 47b29afa640a4306b9bdb3f36047cfec, type: 3}
   placeholderColor: {r: 0.8509804, g: 0.8235294, b: 0.9019608, a: 1}

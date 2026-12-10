@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed5e37a8c72b8b142a460655409e0582, type: 3}
+  m_Name: CapitanNiebla_Data
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Enemies.Bosses.CapitanNieblaData
+  standDistance: 14
+  emergeDepth: 2.2
+  emergeDuration: 2.4
+  firstAttackDelay: 1.5
+  slashStart: {x: 2.2, y: 1.4, z: 8.2}
+  bellOffset: {x: 0, y: 6, z: 0}
+  bellRadius: 2.2
+  summonOrigin: {x: 0, y: 3, z: 1.5}
+  summonReleaseTime: 1
+  summonDuration: 2
+  summonPrefab: {fileID: 0}
+  maxSummonedAlive: 4
+  phase1:
+    attackGap: {x: 3, y: 4}
+    driftSpeed: 1.4
+    driftDegrees: {x: 20, y: 40}
+    slashDamage: 30
+    slashImpactTime: 0.88
+    slashDuration: 1.6
+    slashRadius: 1.6
+    slashLength: 3
+    slashIntegrity: 1
+    doubleSlashChance: 0
+    summonCount: 2
+    summonCooldown: 16
+    maxSummonedAlive: 4
+  phase2:
+    attackGap: {x: 1.8, y: 2.6}
+    driftSpeed: 2
+    driftDegrees: {x: 25, y: 50}
+    slashDamage: 35
+    slashImpactTime: 0.8
+    slashDuration: 1.4
+    slashRadius: 1.9
+    slashLength: 3.5
+    slashIntegrity: 1
+    doubleSlashChance: 0
+    summonCount: 3
+    summonCooldown: 14
+    maxSummonedAlive: 4

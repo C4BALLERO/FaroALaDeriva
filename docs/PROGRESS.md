@@ -11,6 +11,20 @@ tags: [faro, progreso]
 
 ## Estado actual
 
+- **UI-Menu-02 · En progreso · Codex.** Entrada, movimiento reducido y foco en `MainMenuView.Presentation.cs`, `MainMenuView.cs`, `HarborButtonMotion.cs` y `GuardiaNocturna.shader`.
+- **FX-Tio-02 · En progreso · Codex.** Confirmación audiovisual compartida en `TioAltarSite.cs` y `GameHud.cs`.
+- **HUD-02 · En progreso · Codex.** Cambios de inventario y selección en `HudHotbar.cs` y `Hud.uss`. Comparativa de Bootstrap en `docs/adjuntos`.
+
+- **UI-Menu-01 · Completada (Codex).** Cuatro pictogramas y respuesta elástica al foco, la pulsación y la confirmación en el menú de Bootstrap. Verificados los cuatro botones en Play, la apertura y cierre de la guía y el cambio de volumen.
+- **FX-Tio-01 · En progreso (Codex).** Pulso de luz de 0,8 s en las velas para la ofrenda o el robo, conectado al estado compartido del altar. Compilación completada. Pendiente revisión visual en la mina.
+- **UI-Prompt-01 · Completada (Codex).** Guía reutilizable en [[Prompt-menu-y-game-feel]].
+
+- **F4-06 · Integración del Tío completada por Codex (7 dic).** La Mina del Tío incorpora el prefab animado bajo `Ancla_Tio`. El constructor de islas conserva este montaje. Verificado en partida local con un jugador, 8 islas, 50 nodos y el controlador `ElTio` en el altar. Entrada directa de depuración. **F4-12 · Pendiente:** interacción de ofrendas y bendiciones.
+
+- **BOS-01 · Completada · Codex · prioridad alta.** Revisados la biblioteca RH-10 y los puntos de colocación del helecho en las islas.
+- **BOS-02 · Completada · Codex · prioridad alta · depende de BOS-01.** Seis prefabs de sotobosque en `Assets/_Game/Art/Environment/Resources/Sotobosque`. `IslandGenerator.cs` los distribuye entre los arbustos con selección determinista.
+- **BOS-03 · Completada · Codex · prioridad alta · depende de BOS-02.** Partida local en Play, escena Mar. Se contaron ocho instancias activas con Renderer entre cinco variantes. El césped quedó disponible entre las seis variantes cargadas.
+
 - **RH-10 · Biblioteca de bosque (Codex):** 42 FBX independientes, 18 superficies repetibles a 1024 px y materiales alternativos URP Lit. Unity reconoció los 42 modelos con todas sus referencias de material y color resueltas. Archivos en `Assets/_Game/Art/Bosque`, paquete en `ArtSource/Bosque`.
 
 - **RH-09 · Vegetación costera (Codex, completada):** ocho variantes de malla redondeadas, helecho de Tripo y brisa en palmeras y arbustos. Prueba local: 13 helechos; captura [[brisa-costera.gif]]. Modelo de Studio: 01a242b0-7e75-713b-bb11-b030ff9cf07e. Detalles en [[Dirección Rubber Hose]].
@@ -145,9 +159,9 @@ tags: [faro, progreso]
 - [~] **F4-07** `@ia` Enemigo Bebedor de Luz (roba combustible). *(hecho, qa pendiente; probado sin red y en MPPM host + clon; ver [[Bebedor de Luz]])*
 - [~] **F4-08** `@ia` Enemigo Ahogado (sale del agua, lento y resistente). *(hecho, qa pendiente; probado sin red y en MPPM host + clon; ver [[Ahogado]])*
 - [~] **F4-09** `@red` Trampas: púas y redes colocables en plataformas del faro. *(hecho, qa pendiente; probado sin red y en MPPM host + clon con entrada tardía y faro navegando; ver [[Trampas]])*
-- [~] **F4-10** `@red` Armas: bengalas (área) y ballesta de cristal.
-- [ ] **F4-11** `@ia` Jefe 2: El Capitán de Niebla (noche 10).
-- [ ] **F4-12** `@ia` El Tío: altar con ofrendas → bendición temporal por una noche; robarle → noche más dura.
+- [~] **F4-10** `@red` Armas: bengalas (área) y ballesta de cristal. *(hecho: FlareData, CrossbowData, ThrownFlare, ThrownFlareVisual, CrossbowBoltVisual, PlayerCombat.Ranged, assets y prefabs creados, CombatConfig.asset referencia Bengala_Flare y BallestaCristal_Crossbow; qa pendiente: compilar y probar en MPPM 2 instancias)*
+- [~] **F4-11** `@ia` Jefe 2: El Capitán de Niebla (noche 10). *(hecho código: CapitanNieblaData, CapitanNieblaBehaviour, CapitanNieblaVisual + Editor/CapitanNieblaBuilder.cs; falta ejecutar en Unity: menú Faro a la Deriva > Builders > Capitán de Niebla (F4-11) para crear BossData/EnemyData, ensamblar Prefabs/Enemies/CapitanDeNiebla.prefab y asignarlo en Oleada_Z2_N10.boss; luego Tools > Fusion > Rebuild Prefab Table fuera de Play; qa pendiente)*
+- [~] **F4-12** `@ia` Implementación y prueba local completadas por Codex. Antes de la noche, E en el altar ofrece 2 metales; con un pico seleccionado roba 1 metal. Una decisión compartida al día modifica en −25 % o +25 % el consumo nocturno del faro. Prueba en la mina con un jugador: objetivo adquirido a 1,2 m, coste 4→2 y consumo 60→45; al cambiar de día volvió a 60. Robo 2→3 y consumo 60→75. Repetir la interacción no volvió a cobrar ni a entregar. Pendiente QA multijugador con dos jugadores y entrada tardía.
 - [ ] **F4-13** `@red` Guardado al amanecer (host): faro, inventarios, noche, semilla. Cargar partida desde el menú.
 - [ ] **F4-14** `@red` Reconexión: un jugador que se cae puede volver a la misma sesión.
 - [ ] **F4-15** `@qa` Prueba de hito con 2 instancias. *Hecho cuando:* se guarda en Zona 2, se cierra, se carga y se sigue jugando.
@@ -169,9 +183,9 @@ tags: [faro, progreso]
 
 ## F6 — UI, audio, pulido y entrega (3 dic – 10 dic)
 
-- [ ] **F6-01** `@ui` HUD final: vida, estamina, barra rápida, indicador del faro (combustible, integridad, reloj).
-- [ ] **F6-02** `@ui` Ventana final de inventario + crafteo unificada.
-- [ ] **F6-03** `@ui` Menús: principal, lobby (personaje y color), pausa, ajustes (audio, gráficos, controles), victoria/derrota.
+- [~] **F6-01** `@ui` HUD final: vida, estamina, barra rápida, indicador del faro (combustible, integridad, reloj). *(hecho código: HudLighthouse.cs, Hud.uxml panel lighthouse-indicator, Hud.uss estilos, UiTexts etiquetas, GameHud.bind/tick; qa pendiente en Unity: verificar que compila y que el panel se ve arriba a la derecha)*
+- [~] **F6-02** `@ui` Ventana final de inventario + crafteo unificada. *(ya existe: InventoryWindow + CraftingPanel en la misma ventana, Hud.uxml líneas 77-97; necesita pulido visual y qa)*
+- [ ] **F6-03** `@ui` Menús: principal, lobby (personaje y color), pausa, ajustes (audio, gráficos, controles), victoria/derrota. *(menú principal existe en Bootstrap/MainMenuView; faltan pausa, ajustes, victoria/derrota)*
 - [ ] **F6-04** `@ui` Avisos en pantalla e indicadores de compañeros.
 - [ ] **F6-05** `@audio` Música dinámica (día, atardecer, combate, jefes) y sonidos clave (campana, susurros, haz).
 - [ ] **F6-06** `@audio` Efectos visuales: niebla final, impactos del haz, muerte de ecos, bendiciones del Tío, encendido del Primer Faro.
@@ -301,3 +315,6 @@ Detalle de cada día en `devlog/` (una nota por fecha, ej. [[2026-10-29]]).
 | 2026-12-06 | RH-06 (Medusa Madre) | personajes (qa pendiente) | Medusa Madre sustituida por la medusa rosa con espinas de Tripo, rigada en Tripo Studio (aquatic, 94 huesos + 24 para campana, látigos y cortina) con la onda de `preset:aquatic:march` en Move. 12.999 tris (LOD1 5.199). Pulso de la campana, tentáculos ondulantes y ataque con látigos: anticipación hasta 0,55 s, impacto a 1,0 s como antes, rebote hasta 3,0 s. Fases, capas, máscaras y parámetros iguales; Rubber Hose en los dos materiales. Verify 0 errores, Play sin red, 4 capturas `rh-medusa-madre-*`. Para qa: `Hitbox_TentacleL/R` cambian de ruta (nadie las busca por ruta) y `MedusaMadreVerify.cs`/`MedusaMadreBlenderSetup.cs` quedan obsoletos (no ejecutar el setup viejo). También se generaron en Tripo El Tío (bípedo, sit/idle/laugh) y Vela (ave) para la parte 4 (`ArtSource/Tripo/ElTio_RH`, `Vela_RH`). |
 | 2026-12-06 | F4-09 | red-gameplay (qa pendiente) | Trampas de púas y red: se fabrican en el Taller y se colocan en una rejilla de la cubierta con vista previa; el host valida y las crea como objetos de red que viajan con el faro. Púas dañan y la red aturde a los ecos de cubierta, con usos y desgaste visible. Probado sin red y en MPPM host + clon (entrada tardía, faro navegando). |
 | 2026-12-06 | RH-06 (Guardafaro) | personajes (qa pendiente) | Guardafaro de Tripo al estilo Rubber Hose: el shader `Guardafaro Tinte` gana contorno de tinta #211923 (pasada `InkOutline` extruida por normales suaves en UV3, escritas por el AssetPostprocessor `GuardafaroOutlineNormals`) y sombra dura con `_ToonLit` 0,75 para que el abrigo no se queme. Tinte por jugador y mapa normal intactos. `AttackSquashStretch` (visual, en LateUpdate) aplasta y estira `Model` en el golpe sin tocar clip, impacto (0,225 s), red ni sockets. Verify 0 errores, capturas `rh-guardafaro-*`. No lleva ojos en cuña ni guantes de tres dedos: es una calavera con manos de hueso. Tripo no se usó aquí (ya es modelo de Tripo; retexturizar rompía la máscara de tinte). Para qa: prueba completa en partida pendiente; en ese momento había un error de compilación ajeno, `PlayerCombat.cs(38,18) CS0260`, de F4-09. |
+| 2026-12-09 | F6-01 | ui (orquestador) | Indicador del faro (combustible, integridad, reloj del ciclo) en el HUD: `HudLighthouse.cs`, panel en `Hud.uxml` (arriba a la derecha), estilos en `Hud.uss`, textos en `UiTexts.cs`, bind/tick en `GameHud.cs`. Código escrito, no comprobado en Unity (no se puede ejecutar batchmode con el Editor abierto). |
+| 2026-12-09 | F6-02 | ui (orquestador) | Ventana inventario + crafteo ya existe (`InventoryWindow` + `CraftingPanel` en `Hud.uxml` líneas 77-97). Necesita pulido visual y qa. |
+| 2026-12-09 | F4-10/F4-11/F4-12 | ui/red/ia | Código escrito, assets creados. Falta ejecutar en Unity: Builder del Capitán de Niebla, Rebuild Prefab Table, qa MPPM 2 instancias. |

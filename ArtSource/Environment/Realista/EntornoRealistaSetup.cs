@@ -355,6 +355,8 @@ public static class EntornoRealistaSetup
             {
                 var filter = piece.GetComponent<MeshFilter>();
                 if (filter == null || filter.sharedMesh == null) continue;
+                // Las variantes redondeadas ya llevan materiales y colisión de la isla.
+                if (AssetDatabase.GetAssetPath(filter.sharedMesh).StartsWith("Assets/_Game/Art/Environment/Islands/Fixed/Meshes/Fija_")) continue;
                 var key = IslandRocks.Keys.FirstOrDefault(k => filter.sharedMesh.name == k
                     || filter.sharedMesh.name == IslandRocks[k].fbx + "_LOD0");
                 if (key == null) return $"{name}/{piece.name}: malla desconocida {filter.sharedMesh.name}";
@@ -378,6 +380,8 @@ public static class EntornoRealistaSetup
             {
                 var filter = piece.GetComponent<MeshFilter>();
                 if (filter == null || filter.sharedMesh == null) continue;
+                // Las variantes redondeadas ya llevan materiales y colisión de la isla.
+                if (AssetDatabase.GetAssetPath(filter.sharedMesh).StartsWith("Assets/_Game/Art/Environment/Islands/Fixed/Meshes/Fija_")) continue;
                 var key = IslandPalms.Keys.FirstOrDefault(k => filter.sharedMesh.name == k
                     || filter.sharedMesh.name == IslandPalms[k] + "_LOD0");
                 if (key == null) return $"{name}/{piece.name}: malla de palmera desconocida {filter.sharedMesh.name}";

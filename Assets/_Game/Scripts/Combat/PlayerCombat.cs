@@ -34,8 +34,9 @@ namespace FaroALaDeriva.Combat
     // (autoridad de input, en un tick hacia delante) lee el flanco del clic con GetInput y pide al host por RPC colocarla
     // en la casilla que muestra la previsualización local (TrapPlacementPreview). El host valida (lleva la trampa en la
     // mano, está sobre la cubierta, alcance, casilla libre, límite), gasta una unidad y hace Runner.Spawn (DeckTrap).
+    // F4-10: con una bengala o una ballesta seleccionada, el clic la lanza o la dispara (PlayerCombat.Ranged.cs).
     [RequireComponent(typeof(PlayerInventory))]
-    public class PlayerCombat : NetworkBehaviour, IPrimaryActionRouter
+    public partial class PlayerCombat : NetworkBehaviour, IPrimaryActionRouter
     {
         [SerializeField] private CombatConfig config;
 
@@ -118,6 +119,7 @@ namespace FaroALaDeriva.Combat
         {
             _changes = GetChangeDetector(ChangeDetector.Source.SimulationState);
             _attackReader = GetPropertyReader<int>(nameof(AttackCount));
+            _rangedReader = GetPropertyReader<int>(nameof(RangedCount));
             if (config == null)
             {
                 Debug.LogError("[Combate] PlayerCombat sin CombatConfig.", this);
@@ -205,6 +207,10 @@ namespace FaroALaDeriva.Combat
             if (!Cooldown.ExpiredOrNotRunning(Runner))
             {
                 return; // golpe de arma en curso
+            }
+            if (TryHandleRanged(viewYaw))
+            {
+                return; // F4-10: bengala o ballesta en la mano
             }
             var weapon = SelectedWeapon;
             if (weapon == null)
@@ -533,8 +539,19 @@ namespace FaroALaDeriva.Combat
 
         public override void Render()
         {
+#if UNITY_EDITOR
+            if (HasInputAuthority)
+            {
+                RangedWeaponDebug.PumpMppmCommands();
+            }
+#endif
             foreach (var change in _changes.DetectChanges(this, out var previous, out var current))
             {
+                if (change == nameof(RangedCount))
+                {
+                    DetectRangedUse(previous, current);
+                    continue;
+                }
                 if (change != nameof(AttackCount))
                 {
                     continue;

@@ -1,0 +1,400 @@
+{
+  "referencia": "HelechoCostero.fbx",
+  "triangulos_referencia": 2940,
+  "dimensiones_referencia_blender": [
+    0.39794921875,
+    0.95166015625,
+    0.99951171875
+  ],
+  "verde_muestreado_srgb": [
+    117.7652587890625,
+    169.62217712402344,
+    137.2065887451172
+  ],
+  "modelos": [
+    {
+      "modelo": "ArbolGrande_01",
+      "triangulos": 5818,
+      "altura_m": 9.162,
+      "materiales": [
+        "CortezaA",
+        "FrondaB",
+        "FrondaA"
+      ]
+    },
+    {
+      "modelo": "ArbolGrande_02",
+      "triangulos": 6532,
+      "altura_m": 9.706,
+      "materiales": [
+        "CortezaA",
+        "FrondaB",
+        "FrondaA"
+      ]
+    },
+    {
+      "modelo": "ArbolGrande_03",
+      "triangulos": 7246,
+      "altura_m": 10.879,
+      "materiales": [
+        "CortezaA",
+        "FrondaB",
+        "FrondaA"
+      ]
+    },
+    {
+      "modelo": "ArbolMediano_01",
+      "triangulos": 5818,
+      "altura_m": 5.563,
+      "materiales": [
+        "CortezaA",
+        "FrondaB",
+        "FrondaA"
+      ]
+    },
+    {
+      "modelo": "ArbolMediano_02",
+      "triangulos": 6532,
+      "altura_m": 5.893,
+      "materiales": [
+        "CortezaA",
+        "FrondaA",
+        "FrondaB"
+      ]
+    },
+    {
+      "modelo": "ArbolMediano_03",
+      "triangulos": 7246,
+      "altura_m": 6.605,
+      "materiales": [
+        "CortezaA",
+        "FrondaA",
+        "FrondaB"
+      ]
+    },
+    {
+      "modelo": "ArbolJoven_01",
+      "triangulos": 5818,
+      "altura_m": 2.89,
+      "materiales": [
+        "CortezaA",
+        "FrondaA",
+        "FrondaB"
+      ]
+    },
+    {
+      "modelo": "ArbolJoven_02",
+      "triangulos": 6532,
+      "altura_m": 3.062,
+      "materiales": [
+        "CortezaB",
+        "FrondaA",
+        "FrondaB"
+      ]
+    },
+    {
+      "modelo": "ArbolJoven_03",
+      "triangulos": 7246,
+      "altura_m": 3.432,
+      "materiales": [
+        "CortezaA",
+        "FrondaA",
+        "FrondaB"
+      ]
+    },
+    {
+      "modelo": "RocaGrande_01",
+      "triangulos": 248,
+      "altura_m": 0.963,
+      "materiales": [
+        "PiedraB"
+      ]
+    },
+    {
+      "modelo": "RocaGrande_02",
+      "triangulos": 248,
+      "altura_m": 2.191,
+      "materiales": [
+        "PiedraA"
+      ]
+    },
+    {
+      "modelo": "RocaGrande_03",
+      "triangulos": 496,
+      "altura_m": 2.013,
+      "materiales": [
+        "PiedraA"
+      ]
+    },
+    {
+      "modelo": "RocaMediana_01",
+      "triangulos": 248,
+      "altura_m": 0.517,
+      "materiales": [
+        "PiedraA"
+      ]
+    },
+    {
+      "modelo": "RocaMediana_02",
+      "triangulos": 248,
+      "altura_m": 1.177,
+      "materiales": [
+        "PiedraB"
+      ]
+    },
+    {
+      "modelo": "RocaMediana_03",
+      "triangulos": 496,
+      "altura_m": 1.081,
+      "materiales": [
+        "PiedraB"
+      ]
+    },
+    {
+      "modelo": "RocaPequena_01",
+      "triangulos": 248,
+      "altura_m": 0.2,
+      "materiales": [
+        "PiedraA"
+      ]
+    },
+    {
+      "modelo": "RocaPequena_02",
+      "triangulos": 248,
+      "altura_m": 0.454,
+      "materiales": [
+        "PiedraA"
+      ]
+    },
+    {
+      "modelo": "RocaPequena_03",
+      "triangulos": 496,
+      "altura_m": 0.417,
+      "materiales": [
+        "PiedraB"
+      ]
+    },
+    {
+      "modelo": "RocaMusgosa_01",
+      "triangulos": 2816,
+      "altura_m": 0.895,
+      "materiales": [
+        "PiedraB",
+        "MusgoA",
+        "MusgoB",
+        "FrondaA",
+        "FrondaB"
+      ]
+    },
+    {
+      "modelo": "RocaMusgosa_02",
+      "triangulos": 2816,
+      "altura_m": 1.75,
+      "materiales": [
+        "PiedraB",
+        "MusgoB",
+        "MusgoA",
+        "FrondaA",
+        "FrondaB"
+      ]
+    },
+    {
+      "modelo": "RocaMusgosa_03",
+      "triangulos": 3064,
+      "altura_m": 1.683,
+      "materiales": [
+        "PiedraB",
+        "MusgoB",
+        "MusgoA",
+        "FrondaA",
+        "FrondaB"
+      ]
+    },
+    {
+      "modelo": "Arbusto_01",
+      "triangulos": 3696,
+      "altura_m": 0.383,
+      "materiales": [
+        "FrondaB",
+        "FrondaA"
+      ]
+    },
+    {
+      "modelo": "Arbusto_02",
+      "triangulos": 3904,
+      "altura_m": 0.408,
+      "materiales": [
+        "FrondaB",
+        "FrondaA"
+      ]
+    },
+    {
+      "modelo": "Arbusto_03",
+      "triangulos": 4112,
+      "altura_m": 0.523,
+      "materiales": [
+        "FrondaB",
+        "FrondaA"
+      ]
+    },
+    {
+      "modelo": "Cesped_01",
+      "triangulos": 1040,
+      "altura_m": 0.196,
+      "materiales": [
+        "CespedB",
+        "CespedA"
+      ]
+    },
+    {
+      "modelo": "Cesped_02",
+      "triangulos": 1248,
+      "altura_m": 0.228,
+      "materiales": [
+        "CespedA",
+        "CespedB"
+      ]
+    },
+    {
+      "modelo": "Cesped_03",
+      "triangulos": 1456,
+      "altura_m": 0.261,
+      "materiales": [
+        "CespedB",
+        "CespedA"
+      ]
+    },
+    {
+      "modelo": "PlantaSilvestre_01",
+      "triangulos": 2750,
+      "altura_m": 0.795,
+      "materiales": [
+        "FrondaB",
+        "FrondaA",
+        "BroteA",
+        "BroteB"
+      ]
+    },
+    {
+      "modelo": "PlantaSilvestre_02",
+      "triangulos": 2958,
+      "altura_m": 0.921,
+      "materiales": [
+        "FrondaA",
+        "FrondaB",
+        "BroteB",
+        "BroteA"
+      ]
+    },
+    {
+      "modelo": "PlantaSilvestre_03",
+      "triangulos": 3166,
+      "altura_m": 1.048,
+      "materiales": [
+        "FrondaB",
+        "FrondaA",
+        "BroteA",
+        "BroteB"
+      ]
+    },
+    {
+      "modelo": "BroteEnrollado_01",
+      "triangulos": 1826,
+      "altura_m": 0.83,
+      "materiales": [
+        "FrondaB",
+        "FrondaA"
+      ]
+    },
+    {
+      "modelo": "BroteEnrollado_02",
+      "triangulos": 2034,
+      "altura_m": 0.975,
+      "materiales": [
+        "FrondaA",
+        "FrondaB"
+      ]
+    },
+    {
+      "modelo": "BroteEnrollado_03",
+      "triangulos": 2242,
+      "altura_m": 1.12,
+      "materiales": [
+        "FrondaB",
+        "FrondaA"
+      ]
+    },
+    {
+      "modelo": "TroncoCaido_01",
+      "triangulos": 240,
+      "altura_m": 0.662,
+      "materiales": [
+        "CortezaA"
+      ]
+    },
+    {
+      "modelo": "TroncoCaido_02",
+      "triangulos": 290,
+      "altura_m": 1.139,
+      "materiales": [
+        "CortezaA"
+      ]
+    },
+    {
+      "modelo": "TroncoCaido_03",
+      "triangulos": 340,
+      "altura_m": 1.386,
+      "materiales": [
+        "CortezaA"
+      ]
+    },
+    {
+      "modelo": "RamaSeca_01",
+      "triangulos": 240,
+      "altura_m": 0.154,
+      "materiales": [
+        "CortezaA"
+      ]
+    },
+    {
+      "modelo": "RamaSeca_02",
+      "triangulos": 290,
+      "altura_m": 0.193,
+      "materiales": [
+        "CortezaB"
+      ]
+    },
+    {
+      "modelo": "RamaSeca_03",
+      "triangulos": 340,
+      "altura_m": 0.375,
+      "materiales": [
+        "CortezaB"
+      ]
+    },
+    {
+      "modelo": "Tocon_01",
+      "triangulos": 280,
+      "altura_m": 0.773,
+      "materiales": [
+        "CortezaA"
+      ]
+    },
+    {
+      "modelo": "Tocon_02",
+      "triangulos": 380,
+      "altura_m": 0.839,
+      "materiales": [
+        "CortezaA"
+      ]
+    },
+    {
+      "modelo": "Tocon_03",
+      "triangulos": 430,
+      "altura_m": 1.104,
+      "materiales": [
+        "CortezaA"
+      ]
+    }
+  ]
+}

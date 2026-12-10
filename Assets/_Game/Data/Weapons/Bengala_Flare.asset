@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531faf4cfd7ae834bbfc6de9c893fefb, type: 3}
+  m_Name: Bengala_Flare
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Combat.FlareData
+  item: {fileID: 11400000, guid: 3581c4dad395eca40a1cf74af674fc17, type: 2}
+  attackSpeed: 1.4
+  visualPrefab: {fileID: 3896299437773708617, guid: b88ed45c076d734429e07f774ea574a4, type: 3}
+  holdPosition: {x: 0, y: 0, z: 0}
+  holdEuler: {x: 0, y: 0, z: 0}
+  projectilePrefab: {fileID: 224021810455847905, guid: 94163af3fccc3424f98fff6db50c2af8, type: 3}
+  throwSpeed: 11
+  throwPitch: 35
+  gravity: 9.81
+  releaseHeight: 1.5
+  releaseForward: 0.4
+  throwCooldown: 0.8
+  fuseSeconds: 1.6
+  maxFlightSeconds: 4
+  burnSeconds: 8
+  radius: 4.5
+  halfHeight: 4
+  igniteDamage: 12
+  stunSeconds: 1.5
+  burnDamage: 4
+  burnPulseSeconds: 0.5
+  countsAsLight: 1
+  lightColor: {r: 1, g: 0.827451, b: 0.3019608, a: 1}
+  lightIntensity: 3.25
+  lightRange: 7
+  fadeSeconds: 0.6
+  linger: 0.8

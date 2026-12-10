@@ -35,7 +35,7 @@ namespace FaroALaDeriva.UI
 
         public int Count => _entries.Count;
 
-        public void Push(string text, NoticeKind kind)
+        public void Push(string text, NoticeKind kind, Sprite icon = null)
         {
             if (string.IsNullOrEmpty(text))
             {
@@ -60,6 +60,13 @@ namespace FaroALaDeriva.UI
             var label = new Label(text) { pickingMode = PickingMode.Ignore };
             label.AddToClassList("notice");
             label.AddToClassList("outlined");
+            if (icon != null)
+            {
+                label.AddToClassList("notice--item");
+                var picture = new Image { sprite = icon, pickingMode = PickingMode.Ignore };
+                picture.AddToClassList("notice-item-icon");
+                label.Add(picture);
+            }
             if (kind == NoticeKind.Good)
             {
                 label.AddToClassList("notice--good");

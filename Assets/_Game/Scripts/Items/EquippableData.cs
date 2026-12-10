@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace FaroALaDeriva.Items
 {
-    // Base común de lo que el guardafaros lleva en la mano al seleccionarlo en la barra rápida: armas
-    // (WeaponData, F3-07) y herramientas (ToolData, F2-07). Enlaza el item de inventario con su modelo
-    // (Hand_R_Socket) y la velocidad del clip de golpe. Los números propios (daño, tipo de herramienta...)
-    // van en cada clase derivada.
     public abstract class EquippableData : ScriptableObject
     {
         [Header("Item")]

@@ -1,0 +1,9 @@
+# Prompt para ampliar el menú y el game feel de Faro a la Deriva
+
+Trabaja en el proyecto Unity Faro a la Deriva. Abre Bootstrap y juega una partida antes de editar. Lee docs/PROGRESS.md, revisa los cambios locales y registra el ID, responsable, estado y archivos del bloque que tomes. Usa la dirección Rubber Hose de los años treinta del juego y su vocabulario visual de faro, bruma, aceite y mar.
+
+1. En el menú principal, conserva las acciones de crear sala, unirse con código, sonido y controles. Revisa cómo funcionan con ratón, teclado y mando. Dibuja pictogramas legibles a 32 px, con tinta ciruela y relleno cálido. Conserva las etiquetas de texto y comprueba que el nombre, el código y los mensajes de error siguen siendo legibles.
+2. Anima la entrada del menú, el foco, la pulsación y la confirmación como estados distintos. Usa anticipación breve y recuperación elástica. Mantén estable el área de interacción y usa tiempo independiente de la simulación. Incluye una opción de movimiento reducido antes de introducir desplazamientos amplios o bucles intensos.
+3. Lleva el mismo lenguaje a una acción jugable por bloque. Empieza por el altar del Tío. Al aceptar una ofrenda, coordina el gesto del personaje, un destello cálido de las velas, un sonido corto y el cambio en el HUD. Para el robo, usa otro gesto y otro ritmo. Activa los efectos tras la confirmación del host, una sola vez, incluso si dos jugadores interactúan simultáneamente.
+4. Para el inventario y el HUD, reutiliza los sprites del proyecto. Distingue obtención, gasto y selección mediante silueta, posición y texto además del color. Respeta el ajuste de sonido y evita tapar al jugador o su objetivo.
+5. Entrega cada bloque funcionando en Play. Prueba navegación por foco, pulsaciones rápidas, sonidos silenciados, entrada y salida de sesión, 1280 × 720 y 1920 × 1080. Compara capturas antes y después, registra qué comprobaste realmente y deja las verificaciones pendientes en el tablero.

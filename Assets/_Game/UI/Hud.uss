@@ -7,17 +7,17 @@
     top: 0;
     right: 0;
     bottom: 0;
-    --wood-dark: #3E2A1C;
-    --wood-mid: #5A3B26;
-    --wood-light: #8A5E3C;
-    --wood-light-hover: #9C6B45;
-    --wood-well: #2A1D13;
-    --brass: #8F7650;
-    --brass-bright: #B9A27A;
-    --text-main: #F3E9D2;
-    --text-soft: #BFB29A;
-    --health: #D2483A;
-    --stamina: #4FB3A2;
+    --wood-dark: #251B24;
+    --wood-mid: #44323B;
+    --wood-light: #80503C;
+    --wood-light-hover: #965637;
+    --wood-well: #19161B;
+    --brass: #CC9547;
+    --brass-bright: #FFD877;
+    --text-main: #FFF0CA;
+    --text-soft: #E7D7BE;
+    --health: #F96755;
+    --stamina: #47D8BC;
     --good: #8FCB7A;
     --bad: #E58A72;
     font-size: 18px;
@@ -31,8 +31,8 @@
 /* ---------- Paneles de madera y latón ---------- */
 
 .panel {
-    background-color: rgba(62, 42, 28, 0.94);
-    border-width: 3px;
+    background-color: rgba(41, 30, 39, 0.97);
+    border-width: 1px;
     border-color: var(--brass);
     border-radius: 6px;
     padding: 10px 14px;
@@ -41,7 +41,7 @@
 .rivet {
     position: absolute;
     width: 8px;
-    height: 8px;
+    height: 3px;
     border-radius: 4px;
     background-color: var(--brass-bright);
     border-width: 1px;
@@ -181,6 +181,12 @@
     height: 88px;
 }
 
+.item-slot--occupied {
+    background-color: #40313C;
+    border-color: #92664D;
+    border-bottom-width: 3px;
+}
+
 .item-slot:hover {
     border-color: var(--brass);
 }
@@ -188,7 +194,7 @@
 .item-slot--selected {
     border-width: 3px;
     border-color: var(--brass-bright);
-    background-color: #4A3424;
+    background-color: #34524E;
 }
 
 .item-slot--selected:hover {
@@ -245,7 +251,9 @@
     color: var(--text-main);
     -unity-text-outline-width: 1px;
     -unity-text-outline-color: rgba(10, 6, 3, 1);
-    padding: 0;
+    padding: 0 4px;
+    background-color: #102025;
+    border-radius: 3px;
 }
 
 .slot-key {
@@ -319,6 +327,11 @@
     -unity-text-outline-color: rgba(10, 6, 3, 0.9);
 }
 
+/* ---------- Barra de comida (abajo a la derecha, se apilan hacia arriba) ---------- */
+
+.bar-fill--fuel { background-color: var(--brass); }
+.bar-fill--integrity { background-color: var(--health); }
+
 /* ---------- Avisos breves (abajo a la derecha, se apilan hacia arriba) ---------- */
 
 .notices {
@@ -331,9 +344,12 @@
 }
 
 .notice {
+    max-width: 100%;
+    white-space: normal;
+    -unity-text-align: middle-left;
     margin-top: 6px;
     padding: 7px 14px;
-    background-color: rgba(42, 29, 19, 0.92);
+    background-color: rgba(13, 29, 33, 0.92);
     border-left-width: 5px;
     border-color: var(--brass);
     border-radius: 4px;
@@ -372,14 +388,15 @@
     align-items: center;
     margin-bottom: 10px;
     padding-bottom: 8px;
-    border-bottom-width: 2px;
-    border-color: var(--wood-mid);
+    border-bottom-width: 1px;
+    border-color: var(--brass);
 }
 
 .window-title {
     flex-grow: 1;
     font-size: 28px;
-    -unity-font-style: bold;
+    letter-spacing: 1px;
+    -unity-font-style: bold-and-italic;
 }
 
 .window-subtitle {
@@ -393,6 +410,10 @@
 }
 
 .section-label {
+    border-left-width: 3px;
+    border-left-color: var(--brass);
+    padding-left: 8px;
+    letter-spacing: 1px;
     font-size: 17px;
     -unity-font-style: bold;
     color: var(--brass-bright);
@@ -616,7 +637,7 @@
 }
 
 .vela-box {
-    background-color: rgba(42, 29, 19, 0.95);
+    background-color: rgba(13, 29, 33, 0.95);
     border-color: var(--brass-bright);
     padding: 12px 16px 10px 16px;
 }
@@ -692,7 +713,7 @@
     width: 18px;
     height: 18px;
     margin-left: -9px;
-    background-color: rgba(42, 29, 19, 0.95);
+    background-color: rgba(13, 29, 33, 0.95);
     border-right-width: 3px;
     border-bottom-width: 3px;
     border-color: var(--brass-bright);
@@ -702,3 +723,40 @@
 .vela-bubble--docked .vela-tail {
     display: none;
 }
+
+.wood-button, .item-slot {
+    transition-property: background-color, border-color;
+    transition-duration: 120ms;
+}
+
+.wood-button:focus {
+    border-color: var(--brass-bright);
+}
+
+.panel, .window, .tooltip, .vela-box, .notice {
+    border-width: 4px;
+    border-radius: 16px;
+    border-color: #171218;
+}
+.window-header {
+    border-bottom-width: 3px;
+    border-color: #FFC34C;
+}
+.wood-button, .keycap {
+    border-radius: 12px;
+    border-width: 3px;
+    border-color: #19151B;
+}
+.item-slot {
+    border-radius: 12px;
+}
+.item-slot--selected, .item-slot--drop-target {
+    border-color: #FFDA75;
+    background-color: #643E31;
+}
+.notice--good { border-left-color: #47D8BC; }
+.notice--bad { border-left-color: #FF7666; }
+
+.notice--item { padding-left: 38px; }
+.notice-item-icon { position: absolute; width: 26px; height: 26px; left: 5px; top: 1px; }
+.item-slot--hotbar.item-slot--selected { translate: 0 -5px; border-bottom-width: 5px; }

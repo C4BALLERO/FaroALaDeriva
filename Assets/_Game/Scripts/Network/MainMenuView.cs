@@ -6,7 +6,7 @@ namespace FaroALaDeriva.Network
 {
     // Menú mínimo provisional (uGUI): Nombre (opcional), Crear partida / Unirse con código.
     // Solo pinta el estado del NetworkLauncher; la UI definitiva es de @ui.
-    public class MainMenuView : MonoBehaviour
+    public partial class MainMenuView : MonoBehaviour
     {
         [SerializeField] private NetworkLauncher launcher;
 
@@ -25,6 +25,31 @@ namespace FaroALaDeriva.Network
 
         [Header("Común")]
         [SerializeField] private Text statusText;
+
+        private void Awake()
+        {
+            foreach (var field in new[] { nameInput, codeInput })
+            {
+                if (field != null && field.placeholder != null)
+                    field.placeholder.color = new Color32(75, 83, 79, 255);
+            }
+
+            foreach (var button in new[] { createButton, joinButton, leaveButton })
+            {
+                if (button == null) continue;
+                if (button.targetGraphic != null)
+                    button.targetGraphic.color = Color.white;
+                var colors = button.colors;
+                colors.normalColor = new Color32(80, 42, 56, 255);
+                colors.highlightedColor = colors.selectedColor = new Color32(138, 63, 46, 255);
+                colors.pressedColor = new Color32(45, 28, 41, 255);
+                colors.fadeDuration = 0.12f;
+                button.colors = colors;
+                var caption = button.GetComponentInChildren<Text>(true);
+                if (caption != null) caption.color = new Color32(246, 240, 220, 255);
+            }
+            BuildFrontMenu();
+        }
 
         private void OnEnable()
         {

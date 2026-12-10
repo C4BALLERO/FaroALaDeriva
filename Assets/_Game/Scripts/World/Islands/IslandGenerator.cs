@@ -144,8 +144,9 @@ namespace FaroALaDeriva.World.Islands
                 }
                 if (combineStatic)
                 {
-                    StaticBatchingUtility.Combine(island.gameObject);
+                    CombineScenery(island.gameObject);
                 }
+                PlantFerns(island.gameObject);
                 summary.Append($" [{index}] c=({placements[i].Center.x:F1},{placements[i].Center.y:F1}) r={placements[i].Radius:F1}");
             }
             result.Hash = hash.Value;
@@ -176,7 +177,7 @@ namespace FaroALaDeriva.World.Islands
             var pieces = new List<GameObject>();
             foreach (var piece in root.GetComponentsInChildren<IslandPiece>(true))
             {
-                pieces.Add(piece.gameObject);
+                if (!UsesBreeze(piece.Kind)) pieces.Add(piece.gameObject);
                 if (piece.TryGetComponent<MeshFilter>(out var filter) && filter.sharedMesh != null)
                 {
                     triangles += CountTriangles(filter.sharedMesh);
@@ -195,6 +196,7 @@ namespace FaroALaDeriva.World.Islands
             {
                 StaticBatchingUtility.Combine(pieces.ToArray(), root);
             }
+            PlantFerns(root);
             return island;
         }
 
@@ -845,6 +847,58 @@ namespace FaroALaDeriva.World.Islands
             return go;
         }
 
+        private static bool UsesBreeze(IslandPieceKind kind)
+        {
+            return kind == IslandPieceKind.Palm || kind == IslandPieceKind.Bush;
+        }
+
+        // Cada planta necesita su pivote original para que el viento deje las raíces quietas.
+        private static void CombineScenery(GameObject root)
+        {
+            var batch = new List<GameObject>();
+            foreach (var filter in root.GetComponentsInChildren<MeshFilter>())
+            {
+                if (!filter.TryGetComponent<IslandPiece>(out var piece) || !UsesBreeze(piece.Kind))
+                    batch.Add(filter.gameObject);
+            }
+            if (batch.Count != 0) StaticBatchingUtility.Combine(batch.ToArray(), root);
+        }
+
+        private static GameObject fernPrefab;
+        private static GameObject[] woodlandPrefabs;
+
+        private static void PlantFerns(GameObject root)
+        {
+            if (fernPrefab == null) fernPrefab = Resources.Load<GameObject>("HelechoCostero");
+            if (woodlandPrefabs == null)
+            {
+                woodlandPrefabs = Resources.LoadAll<GameObject>("Sotobosque");
+                System.Array.Sort(woodlandPrefabs, (a, b) => string.CompareOrdinal(a.name, b.name));
+            }
+            int variant = Mathf.Abs(Mathf.RoundToInt(root.transform.position.x + root.transform.position.z));
+
+            int index = 0;
+            foreach (var piece in root.GetComponentsInChildren<IslandPiece>())
+            {
+                if (piece.Kind != IslandPieceKind.Bush) continue;
+                int slot = index++ % 3;
+                var prefab = fernPrefab;
+                if (slot == 2) continue;
+                if (slot == 1)
+                {
+                    if (woodlandPrefabs.Length == 0) continue;
+                    prefab = woodlandPrefabs[variant++ % woodlandPrefabs.Length];
+                }
+                if (prefab == null) continue;
+                var decoration = Object.Instantiate(prefab, piece.transform, false);
+                float angle = index * 137.5f;
+                decoration.transform.localRotation = Quaternion.Euler(0, angle, 0);
+                var bounds = piece.GetComponent<MeshFilter>().sharedMesh.bounds;
+                float clearance = Mathf.Max(bounds.extents.x, bounds.extents.z) + .44f;
+                decoration.transform.localPosition = decoration.transform.localRotation * new Vector3(clearance, 0, 0);
+                decoration.transform.localScale = Vector3.one * (.78f + (index % 5) * .08f);
+            }
+        }
         private static int CountTriangles(Mesh mesh)
         {
             var count = 0;

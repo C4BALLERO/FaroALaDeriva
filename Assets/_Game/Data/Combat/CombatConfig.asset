@@ -18,12 +18,17 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 23bae42feab52c146aa58056ed4a6c8a, type: 2}
   lightWeapons:
   - {fileID: 11400000, guid: 7b491106990e9b946b2e78d9499acf26, type: 2}
+  flares:
+  - {fileID: 11400000, guid: 9a7003d5aae918d4589cbb5018e32dda, type: 2}
+  crossbows:
+  - {fileID: 11400000, guid: c70f141a813cd314799ad762738be7b6, type: 2}
+  maxActiveFlares: 4
   verticalReach: 1.4
   chestHeight: 1
   threatRangeMargin: 1.5
   threatArcMargin: 40
   giveStarterWeapon: 1
-  starterWeapon: {fileID: 11400000, guid: 3c6d8734c7c85f741817464d0d0092f4, type: 2}
+  starterWeapon: {fileID: 11400000, guid: 48368a87c0870944e9f29b79345e78b5, type: 2}
   starterSlot: 0
   giveTestHarpoon: 0
   testHarpoon: {fileID: 11400000, guid: cd46c32468e267f4abab07b1dcf66ee3, type: 2}
@@ -39,4 +44,5 @@ MonoBehaviour:
   noticeSeconds: 1.2
   noticeFontSize: 20
   logLightWeapons: 1
+  logRangedWeapons: 1
   traps: {fileID: 11400000, guid: 273d1bc77e31ce24f866aa9c0345f7ab, type: 2}

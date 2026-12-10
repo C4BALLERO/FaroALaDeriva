@@ -66,6 +66,7 @@ namespace FaroALaDeriva.UI
             Item = stack.IsEmpty ? null : item;
             var empty = stack.IsEmpty;
             var hasIcon = !empty && item != null && item.Icon != null;
+            EnableInClassList("item-slot--occupied", !empty);
 
             _swatch.style.display = empty || hasIcon ? DisplayStyle.None : DisplayStyle.Flex;
             _icon.style.display = hasIcon ? DisplayStyle.Flex : DisplayStyle.None;
@@ -82,6 +83,7 @@ namespace FaroALaDeriva.UI
                 _name.text = item != null ? ItemVisuals.ShortName(item) : $"#{stack.ItemId}";
             }
             _count.text = !empty && stack.Count > 1 ? stack.Count.ToString() : string.Empty;
+            _count.style.display = _count.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
         }
     }
 

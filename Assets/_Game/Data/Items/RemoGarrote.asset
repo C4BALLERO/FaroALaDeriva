@@ -18,5 +18,5 @@ MonoBehaviour:
     ecos."
   category: 3
   maxStack: 1
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 23531b9d327f42e48093aaf01ace4bc7, type: 3}
   placeholderColor: {r: 0.627451, g: 0.4392157, b: 0.24705882, a: 1}

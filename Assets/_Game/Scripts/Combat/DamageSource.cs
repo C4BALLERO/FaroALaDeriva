@@ -13,7 +13,9 @@ namespace FaroALaDeriva.Combat
         Melee,       // armas cuerpo a cuerpo del jugador (F3-07)
         LightBeam,   // haz del faro (F3-01): atacante = NetworkObject del faro, no da botín
         Bruma,       // la Bruma inunda el faro apagado (F3-09): atacante = NetworkObject del faro
-        Trap         // trampas de la cubierta (F4-09): atacante = NetworkObject de la trampa, no da botín
+        Trap,        // trampas de la cubierta (F4-09): atacante = NetworkObject de la trampa, no da botín
+        Flare,       // bengala lanzada (F4-10): atacante = jugador que la lanzó (da botín si remata)
+        Crossbow     // virote de la ballesta (F4-10): atacante = jugador que disparó
     }
 
     // Quién y dónde hizo el daño. Solo vive en el host durante la llamada: no se sincroniza.

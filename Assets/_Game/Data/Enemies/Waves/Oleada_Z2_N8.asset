@@ -85,7 +85,7 @@ MonoBehaviour:
     side: 0
     distance: 14
   modifier:
-    countMultiplier: 1
+    countMultiplier: 1.8
     timeScale: 1
     tag: 
     perPrefab: []

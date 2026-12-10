@@ -18,5 +18,5 @@ MonoBehaviour:
     buen alcance."
   category: 3
   maxStack: 1
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a4a53f5ffd4c4541b61d1f20334b7e3a, type: 3}
   placeholderColor: {r: 0.6627451, g: 0.7058824, b: 0.74509805, a: 1}

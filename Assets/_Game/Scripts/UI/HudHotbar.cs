@@ -1,4 +1,5 @@
 using FaroALaDeriva.Inventory;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -16,6 +17,9 @@ namespace FaroALaDeriva.UI
         private PlayerInventory _inventory;
         private int _selected = -1;
         private float _hideNameAt;
+        private Dictionary<ushort, int> previous = new Dictionary<ushort, int>();
+        private Dictionary<ushort, int> current = new Dictionary<ushort, int>();
+        private bool hasSnapshot;
 
         public HudHotbar(VisualElement root, UiTexts texts, HudConfig config)
         {
@@ -44,6 +48,7 @@ namespace FaroALaDeriva.UI
             _inventory.OnInventoryChanged += Refresh;
             _inventory.OnSelectedSlotChanged += HandleSelected;
             _selected = -1;
+            hasSnapshot = false;
             Refresh();
             HandleSelected(_inventory.SelectedSlot);
         }
@@ -65,11 +70,40 @@ namespace FaroALaDeriva.UI
                 return;
             }
             var db = _inventory.Database;
+            current.Clear();
+            for (int i = 0; i < PlayerInventory.SlotCount; i++)
+            {
+                var stack = _inventory.GetSlot(i);
+                if (stack.IsEmpty) continue;
+                current.TryGetValue(stack.ItemId, out int total);
+                current[stack.ItemId] = total + stack.Count;
+            }
+            if (hasSnapshot && db != null)
+            {
+                foreach (var entry in current)
+                {
+                    previous.TryGetValue(entry.Key, out int before);
+                    Report(entry.Key, entry.Value - before);
+                }
+                foreach (var entry in previous)
+                    if (!current.ContainsKey(entry.Key)) Report(entry.Key, -entry.Value);
+            }
+            (previous, current) = (current, previous);
+            hasSnapshot = true;
             for (var i = 0; i < _slots.Length; i++)
             {
                 var stack = _inventory.GetSlot(i);
                 _slots[i].Set(stack, db != null ? db.Get(stack.ItemId) : null);
             }
+        }
+
+        private void Report(ushort id, int delta)
+        {
+            var item = _inventory.Database.Get(id);
+            if (delta == 0 || item == null) return;
+            string action = delta > 0 ? "Recibido" : "Retirado";
+            GameHud.Instance?.Notices?.Push($"{action} · {Mathf.Abs(delta)} {item.DisplayName}",
+                delta > 0 ? NoticeKind.Good : NoticeKind.Neutral, item.Icon);
         }
 
         private void HandleSelected(int slot)

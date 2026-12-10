@@ -18,5 +18,5 @@ MonoBehaviour:
     m\xE1s por golpe."
   category: 1
   maxStack: 1
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 82bbeed78387492489a207abf9bf4fce, type: 3}
   placeholderColor: {r: 0.47843137, g: 0.5294118, b: 0.5803922, a: 1}

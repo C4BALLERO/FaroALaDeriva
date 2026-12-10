@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 810a56c3b440a1341a041dd50dcd38e2, type: 3}
   m_Name: DayNightConfig
   m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.DayNight.DayNightConfig
-  dawnSeconds: 60
-  daySeconds: 480
-  duskSeconds: 60
-  nightSeconds: 300
+  dawnSeconds: 15
+  daySeconds: 120
+  duskSeconds: 15
+  nightSeconds: 120
   startPhase: 0
-  nightsPerZone: 5
+  nightsPerZone: 3
   zoneCount: 3
   nightWarningSeconds: 30
   speedMultiplier: 1

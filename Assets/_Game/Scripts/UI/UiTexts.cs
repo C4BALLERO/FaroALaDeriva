@@ -132,6 +132,22 @@ namespace FaroALaDeriva.UI
         public string lighthouseRelit = "El faro vuelve a brillar";
         public string lighthouseCollapse = "El faro se derrumba";
 
+        [Header("Indicador del faro (F6-01)")]
+        [Tooltip("Etiqueta del indicador de combustible del faro.")]
+        public string lighthouseFuelLabel = "Combustible";
+        [Tooltip("Etiqueta del indicador de integridad del faro.")]
+        public string lighthouseIntegrityLabel = "Integridad";
+        [Tooltip("Etiqueta del reloj del ciclo día/noche.")]
+        public string lighthouseClockLabel = "Reloj";
+        [Tooltip("{0} = combustible, {1} = máximo.")]
+        public string lighthouseFuelFormat = "{0} / {1}";
+        [Tooltip("{0} = integridad, {1} = máximo.")]
+        public string lighthouseIntegrityFormat = "{0} / {1}";
+        [Tooltip("{0} = fase del ciclo (Amanecer, Día, Atardecer, Noche).")]
+        public string lighthouseClockFormat = "{0}";
+        [Tooltip("Formato del tiempo restante en la fase actual. {0} = segundos.")]
+        public string lighthouseTimeLeftFormat = "{0} s";
+
         [Header("Avisos: derrota (F3-09)")]
         [Tooltip("Faro apagado de noche: la Bruma empieza a dañar a quien esté en el faro.")]
         public string brumaFlood = "La Bruma inunda el faro";

@@ -36,6 +36,19 @@ namespace FaroALaDeriva.Lighthouse
         [SerializeField] private LighthouseConfig config;
 
         [Networked] public float Fuel { get; private set; }
+        // Día positivo: bendición del Tío. Día negativo: robo en la mina.
+        [Networked] public int TioPactDay { get; private set; }
+
+        internal void HostRecordTioPact(int night, bool theft)
+        {
+            if (!HasStateAuthority || Mathf.Abs(TioPactDay) == night) return;
+            TioPactDay = theft ? -night : night;
+            RPC_TioPactConfirmed(theft);
+        }
+        public static event Action<bool> OnTioPactConfirmed;
+
+        [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+        private void RPC_TioPactConfirmed(bool theft) => OnTioPactConfirmed?.Invoke(theft);
         [Networked] public float Integrity { get; private set; }
         // Luz encendida (hay combustible). Se apaga al llegar a 0 y se vuelve a encender al recargar.
         [Networked] public NetworkBool Lit { get; private set; }
@@ -89,9 +102,11 @@ namespace FaroALaDeriva.Lighthouse
                 if (config == null) return 0f;
                 var cycle = DayNightCycle.Instance;
                 // F4-04: la zona es la del mar en la que está el faro (sin ZoneDirector, la del ciclo)
-                return cycle != null && cycle.IsReady
-                    ? config.FuelForNight(World.Zones.ZoneDirector.CurrentZoneOr(cycle.Zone), cycle.IsBossNight)
-                    : config.fuelPerNight;
+                if (cycle == null || !cycle.IsReady) return config.fuelPerNight;
+                var fuel = config.FuelForNight(World.Zones.ZoneDirector.CurrentZoneOr(cycle.Zone), cycle.IsBossNight);
+                if (TioPactDay == cycle.NightNumber) return fuel * 0.75f;
+                if (TioPactDay == -cycle.NightNumber) return fuel * 1.25f;
+                return fuel;
             }
         }
 
@@ -361,6 +376,7 @@ namespace FaroALaDeriva.Lighthouse
 
         private void ApplyNewGame()
         {
+            TioPactDay = 0;
             Initialized = 1;
             Fuel = Mathf.Clamp(config.fuelInitial, 0f, config.fuelMax);
             Integrity = Mathf.Clamp(config.integrityInitial, 0f, config.integrityMax);

@@ -245,6 +245,9 @@ namespace FaroALaDeriva.Inventory
             {
                 return false;
             }
+            if (Slots[slot].IsEmpty)
+            {
+            }
             LogChange($"quita {count} de {ItemName(itemId)} de la ranura {slot}");
             return true;
         }

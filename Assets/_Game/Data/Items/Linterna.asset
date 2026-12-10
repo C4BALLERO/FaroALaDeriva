@@ -18,5 +18,5 @@ MonoBehaviour:
     ecos. Gasta Aceite de Luz."
   category: 3
   maxStack: 1
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 8f08f598d3b6414aabb380f05f2f90b6, type: 3}
   placeholderColor: {r: 0.56078434, g: 0.4627451, b: 0.3137255, a: 1}

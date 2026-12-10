@@ -354,35 +354,11 @@ public static class FixedIslandsZona2Builder
         light.intensity = 2.2f;
         light.shadows = LightShadows.None;
         light.renderMode = LightRenderMode.Auto;
-        var placeholder = TioPlaceholder(anchor);
-        root.AddComponent<TioAltarSite>().EditorSetup("Z2_MinaTio_Altar", anchor, offering, light, placeholder);
+        var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Characters/ElTio_Visual.prefab");
+        if (model == null) throw new InvalidOperationException("Falta ElTio_Visual en la mina.");
+        PrefabUtility.InstantiatePrefab(model, anchor);
+        root.AddComponent<TioAltarSite>().EditorSetup("Z2_MinaTio_Altar", anchor, offering, light, null);
         return $"({anchor.position.x:F1}, {anchor.position.y:F2}, {anchor.position.z:F1}) local, visual {Tris(visual)} tris";
-    }
-
-    // Placeholder del Tío (F4-06): figura sentada, cuadrada, con cuernos y ojos naranjas. Primitivas sin collider.
-    static GameObject TioPlaceholder(Transform anchor)
-    {
-        var root = new GameObject("Tio_Placeholder");
-        root.transform.SetParent(anchor, false);
-        void Part(PrimitiveType type, string name, Vector3 pos, Vector3 scale, Vector3 euler, Material mat)
-        {
-            var go = GameObject.CreatePrimitive(type);
-            go.name = name;
-            Object.DestroyImmediate(go.GetComponent<Collider>());
-            go.transform.SetParent(root.transform, false);
-            go.transform.localPosition = pos;
-            go.transform.localScale = scale;
-            go.transform.localRotation = Quaternion.Euler(euler);
-            go.GetComponent<MeshRenderer>().sharedMaterial = mat;
-        }
-        Part(PrimitiveType.Cube, "Cuerpo", new Vector3(0f, 0.45f, 0f), new Vector3(0.85f, 0.9f, 0.6f), Vector3.zero, M["Tio"]);
-        Part(PrimitiveType.Cube, "Piernas", new Vector3(0f, 0.1f, 0.3f), new Vector3(0.8f, 0.25f, 0.55f), Vector3.zero, M["Tio"]);
-        Part(PrimitiveType.Sphere, "Cabeza", new Vector3(0f, 1.12f, 0.02f), new Vector3(0.48f, 0.5f, 0.46f), Vector3.zero, M["Tio"]);
-        Part(PrimitiveType.Capsule, "Cuerno_I", new Vector3(-0.2f, 1.45f, 0f), new Vector3(0.1f, 0.2f, 0.1f), new Vector3(0f, 0f, 28f), M["Tio"]);
-        Part(PrimitiveType.Capsule, "Cuerno_D", new Vector3(0.2f, 1.45f, 0f), new Vector3(0.1f, 0.2f, 0.1f), new Vector3(0f, 0f, -28f), M["Tio"]);
-        Part(PrimitiveType.Sphere, "Ojo_I", new Vector3(-0.1f, 1.16f, 0.22f), Vector3.one * 0.07f, Vector3.zero, M["TioOjos"]);
-        Part(PrimitiveType.Sphere, "Ojo_D", new Vector3(0.1f, 1.16f, 0.22f), Vector3.one * 0.07f, Vector3.zero, M["TioOjos"]);
-        return root;
     }
 
     static void AddBox(GameObject go, Vector3 center, Vector3 size)

@@ -137,6 +137,10 @@ PrefabInstance:
       value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 769778061398884651, guid: 59d7f9563986f884ab7905336ebf9867, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: ad2c6b56f5f4f0e47afda24df72d813d, type: 2}
+    - target: {fileID: 769778061398884651, guid: 59d7f9563986f884ab7905336ebf9867, type: 3}
       propertyPath: m_Quality
       value: 4
       objectReference: {fileID: 0}
@@ -175,7 +179,7 @@ PrefabInstance:
     - target: {fileID: 769778061398884651, guid: 59d7f9563986f884ab7905336ebf9867, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 1715dc283600aa7469ca4b3f5d74e056, type: 2}
+      objectReference: {fileID: 2100000, guid: 6687b9647bb717a4ebf2b0a35d9e408d, type: 2}
     - target: {fileID: 919132149155446097, guid: 59d7f9563986f884ab7905336ebf9867, type: 3}
       propertyPath: m_Name
       value: ElTio_Visual
@@ -269,6 +273,10 @@ PrefabInstance:
       value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 8047675235657119713, guid: 59d7f9563986f884ab7905336ebf9867, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: b5d68299100755d408005fab87f2c44b, type: 2}
+    - target: {fileID: 8047675235657119713, guid: 59d7f9563986f884ab7905336ebf9867, type: 3}
       propertyPath: m_Quality
       value: 4
       objectReference: {fileID: 0}
@@ -307,7 +315,7 @@ PrefabInstance:
     - target: {fileID: 8047675235657119713, guid: 59d7f9563986f884ab7905336ebf9867, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 1715dc283600aa7469ca4b3f5d74e056, type: 2}
+      objectReference: {fileID: 2100000, guid: 6687b9647bb717a4ebf2b0a35d9e408d, type: 2}
     - target: {fileID: 8786070958698891198, guid: 59d7f9563986f884ab7905336ebf9867, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

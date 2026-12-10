@@ -18,5 +18,5 @@ MonoBehaviour:
     b\xE1sico y los botes."
   category: 0
   maxStack: 50
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 286e2faf1e92450c9d784f182130e83e, type: 3}
   placeholderColor: {r: 0.5411765, g: 0.3529412, b: 0.23137255, a: 1}

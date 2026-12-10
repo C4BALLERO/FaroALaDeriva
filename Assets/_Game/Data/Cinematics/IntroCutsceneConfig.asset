@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cc0b3d073ee207479dbfcdd900f97a6, type: 3}
+  m_Name: IntroCutsceneConfig
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Cinematics.IntroCutsceneConfig
+  steps:
+  - text: FARO A LA DERIVA
+    duration: 3
+    particlePrefab: {fileID: 0}
+    particlePosition: {x: 0, y: 0, z: 0}
+    fadeText: 1
+  - text: El faro va a la deriva por la Bruma.
+    duration: 5
+    particlePrefab: {fileID: 0}
+    particlePosition: {x: 0, y: 0, z: 0}
+    fadeText: 1
+  - text: Si su luz se apaga, la Bruma nos traga.
+    duration: 5
+    particlePrefab: {fileID: 0}
+    particlePosition: {x: 0, y: 0, z: 0}
+    fadeText: 1
+  - text: "T\xFA eres el guardafaro. Sobrevive las noches."
+    duration: 5
+    particlePrefab: {fileID: 0}
+    particlePosition: {x: 0, y: 0, z: 0}
+    fadeText: 1
+  - text: "Mant\xE9n el encendido, llega a la Zona 2, enciende el Primer Faro."
+    duration: 6
+    particlePrefab: {fileID: 0}
+    particlePosition: {x: 0, y: 0, z: 0}
+    fadeText: 1
+  crossfadeSeconds: 1.5
+  skippable: 1
+  gameTitle: Faro a la Deriva

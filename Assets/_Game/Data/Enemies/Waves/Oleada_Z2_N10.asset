@@ -70,12 +70,12 @@ MonoBehaviour:
       count: 2
   boss:
     enabled: 1
-    prefab: {fileID: 0}
+    prefab: {fileID: 9160230377319331073, guid: 8372edb38b2a65c4c8e8c64e631285c8, type: 3}
     time: 150
     side: 0
     distance: 14
   modifier:
-    countMultiplier: 1
+    countMultiplier: 2.0
     timeScale: 1
     tag: 
     perPrefab: []

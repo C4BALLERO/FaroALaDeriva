@@ -11,7 +11,7 @@ namespace FaroALaDeriva.Combat
 {
     // Solo visual, en todas las instancias: cuelga del Hand_R_Socket del modelo lo que haya en la ranura seleccionada
     // si es equipable (EquippableData): un arma (CombatConfig.weapons, F3-07), un arma de luz (CombatConfig.lightWeapons,
-    // F3-08) o una herramienta (GatheringConfig.tools, F2-07). Inventario y SelectedSlot están en red, así que todos ven lo mismo.
+    // F3-08), una bengala o una ballesta (CombatConfig.flares/crossbows, F4-10) o una herramienta (GatheringConfig.tools, F2-07). Inventario y SelectedSlot están en red, así que todos ven lo mismo.
     // Lo oculta como Alma (CombatConfig.hideWeaponAsSoul). Una instancia por equipable, creada al primer uso y
     // reutilizada (se activa/desactiva).
     // Los modelos no tienen lógica ni colliders: el daño lo decide PlayerCombat y la recolección PlayerGatherer, en el host.
@@ -120,6 +120,17 @@ namespace FaroALaDeriva.Combat
             if (config.TryGetLightWeapon(itemId, out var lightWeapon))
             {
                 return lightWeapon;
+            }
+            // F4-10: bengala (la siguiente de la pila) y ballesta de cristal
+            var flare = config.GetFlare(itemId);
+            if (flare != null)
+            {
+                return flare;
+            }
+            var crossbow = config.GetCrossbow(itemId);
+            if (crossbow != null)
+            {
+                return crossbow;
             }
             if (gathering != null && gathering.TryGetTool(itemId, out var tool))
             {

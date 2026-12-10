@@ -63,6 +63,6 @@ MonoBehaviour:
     side: 0
     distance: 0
   modifier:
-    countMultiplier: 1
+    countMultiplier: 1.6
     timeScale: 1
     tag: 

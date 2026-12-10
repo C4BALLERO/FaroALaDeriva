@@ -16,6 +16,15 @@ namespace FaroALaDeriva.Combat
         [Tooltip("Armas de luz que se mantienen encendidas (F3-08: linterna). Un item es arma de luz si su id está aquí.")]
         public LightWeaponData[] lightWeapons = new LightWeaponData[0];
 
+        [Tooltip("F4-10: bengalas que se lanzan con el clic (consumibles). Un item es bengala si su id está aquí.")]
+        public FlareData[] flares = new FlareData[0];
+
+        [Tooltip("F4-10: ballestas que disparan virotes de luz con el clic. Un item es ballesta si su id está aquí.")]
+        public CrossbowData[] crossbows = new CrossbowData[0];
+
+        [Tooltip("F4-10: bengalas lanzadas a la vez en toda la partida (presupuesto de luces de style.md: ≤ 8 en total).")]
+        [Range(1, 8)] public int maxActiveFlares = 4;
+
         [Header("Forma del golpe (común)")]
         [Tooltip("Diferencia de altura máxima (m) entre el pecho del guardafaros y el centro del eco para alcanzarlo.")]
         [Min(0.1f)] public float verticalReach = 1.4f;
@@ -79,6 +88,9 @@ namespace FaroALaDeriva.Combat
         [Tooltip("El host escribe en consola al encender y apagar la linterna, cada Aceite gastado y los ecos aturdidos.")]
         public bool logLightWeapons = true;
 
+        [Tooltip("F4-10: el host escribe en consola cada bengala (lanzada, encendida, ecos) y cada virote.")]
+        public bool logRangedWeapons = true;
+
         [Header("Trampas (F4-09)")]
         [Tooltip("Trampas de la cubierta (Assets/_Game/Data/Traps/TrapConfig.asset). Con una trampa seleccionada en la " +
                  "barra rápida, el clic la coloca (PlayerCombat) en vez de atacar o recolectar.")]
@@ -86,11 +98,46 @@ namespace FaroALaDeriva.Combat
 
         private Dictionary<ushort, WeaponData> _byItemId;
         private Dictionary<ushort, LightWeaponData> _lightByItemId;
+        private Dictionary<ushort, FlareData> _flareByItemId;
+        private Dictionary<ushort, CrossbowData> _crossbowByItemId;
 
         private void OnEnable()
         {
+            ClearCaches();
+        }
+
+        private void ClearCaches()
+        {
             _byItemId = null;
             _lightByItemId = null;
+            _flareByItemId = null;
+            _crossbowByItemId = null;
+        }
+
+        // F4-10: bengala del item (null si no lo es).
+        public FlareData GetFlare(ushort itemId) => Lookup(flares, ref _flareByItemId, itemId);
+
+        // F4-10: ballesta del item (null si no lo es).
+        public CrossbowData GetCrossbow(ushort itemId) => Lookup(crossbows, ref _crossbowByItemId, itemId);
+
+        private static T Lookup<T>(T[] list, ref Dictionary<ushort, T> cache, ushort itemId) where T : EquippableData
+        {
+            if (itemId == ItemStack.EmptyId || list == null)
+            {
+                return null;
+            }
+            if (cache == null)
+            {
+                cache = new Dictionary<ushort, T>();
+                foreach (var entry in list)
+                {
+                    if (entry != null && entry.ItemId != ItemStack.EmptyId && !cache.ContainsKey(entry.ItemId))
+                    {
+                        cache.Add(entry.ItemId, entry);
+                    }
+                }
+            }
+            return cache.TryGetValue(itemId, out var found) ? found : null;
         }
 
         // Arma de luz del item (null si el item no es un arma de luz).
@@ -144,8 +191,7 @@ namespace FaroALaDeriva.Combat
 #if UNITY_EDITOR
         private void OnValidate()
         {
-            _byItemId = null;
-            _lightByItemId = null;
+            ClearCaches();
         }
 #endif
     }

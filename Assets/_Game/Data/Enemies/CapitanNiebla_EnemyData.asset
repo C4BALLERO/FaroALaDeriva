@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 737ef799053761b479b4bb3e09b05d32, type: 3}
+  m_Name: CapitanNiebla_EnemyData
+  m_EditorClassIdentifier: Assembly-CSharp::FaroALaDeriva.Enemies.EnemyData
+  displayName: "Capit\xE1n de Niebla"
+  visualPrefab: {fileID: 1252598215217140925, guid: f7f552c794edc474eb3fa32415722fe4, type: 3}
+  maxHealth: 900
+  bodyRadius: 0.6
+  bodyCenterHeight: 0.6
+  hurtboxRadius: 0.7
+  chaseSpeed: 2.5
+  patrolSpeed: 1
+  acceleration: 30
+  turnSpeed: 720
+  repathInterval: 0.25
+  patrolRadius: 4
+  patrolWait: {x: 1, y: 3}
+  detectionRadius: 10
+  loseTargetRadius: 16
+  requireLineOfSight: 1
+  eyeHeight: 0.35
+  senseInterval: 0.2
+  lostSightMemory: 3
+  unreachableGiveUp: 0.75
+  attackRange: 2.2
+  attackReach: 0.5
+  attackDamage: 30
+  attackImpactTime: 0.88
+  attackDuration: 1.6
+  attackCooldown: 3
+  attackCooldownJitter: 0.5
+  groupRingRadius: 0.9
+  groupMaxSimultaneousAttackers: 2
+  groupAttackStagger: 0.4
+  separationRadius: 0.8
+  separationStrength: 3
+  swimSpeed: 2
+  climbSpeed: 1.5
+  swimDepth: 0.3
+  grabDistance: 0.5
+  grabDuration: 0.35
+  wallAttackHeight: 1.8
+  wallProbeHeight: 0.5
+  wallFallbackRadius: 6.5
+  wallSpacingDegrees: 12
+  fallOnStun: 1
+  fallOutwardSpeed: 1.5
+  climbNoticeCooldown: 15
+  deckLeapDuration: 0.75
+  deckLeapApex: 3
+  deckRingApproach: 3
+  flySpeed: 3
+  flyHeight: 4
+  orbitRadius: 8
+  approachSectorDegrees: 35
+  descendDistance: 3.5
+  latchDistance: 0.6
+  latchDuration: 0.5
+  drinkMouthTarget: {x: 0, y: 1.15, z: 0.3}
+  drinkMouthOffset: {x: 0, y: 1.16, z: 1.23}
+  drinkSlots: 3
+  drinkSlotDegrees: 40
+  sipInterval: 0.6
+  fuelPerSip: 1
+  fuelCapacity: 15
+  stolenOilReturn: 0.75
+  fleeSpeed: 2.5
+  fleeDistance: 42
+  detachPushSpeed: 2
+  detachRecoverTime: 0.4
+  stunSinkSpeed: 0.6
+  emergeDuration: 2.4
+  emergeVulnerableAfter: 1.2
+  emergeHullGap: 1
+  emergeDepth: 0.9
+  emergeSpacingDegrees: 25
+  attackArcDegrees: 120
+  structureDamage: 3
+  structureStandoff: 0.4
+  hitStaggerDuration: 0.15
+  knockbackScale: 0.3
+  stunDuration: 2
+  stunDurationScale: 0
+  hitReactMinDamage: 0
+  deathDuration: 1.5
+  lootItem: {fileID: 11400000, guid: 77a9c9e0a1fc8e040bcac3f102109ecd, type: 2}
+  lootAmount: {x: 3, y: 3}
+  hitFlashDuration: 0.18
+  animatorSpeedDamping: 0.08
