@@ -1,5 +1,6 @@
 using System;
 using FaroALaDeriva.Combat;
+using FaroALaDeriva.Inventory;
 using Fusion;
 using UnityEngine;
 
@@ -54,6 +55,7 @@ namespace FaroALaDeriva.Player
         private PlayerHealth _health;
         private PlayerStamina _stamina;
         private PlayerMovement _movement;
+        private PlayerInventory _inventory;
         private ChangeDetector _changes;
 
         private void Awake()
@@ -61,6 +63,7 @@ namespace FaroALaDeriva.Player
             _health = GetComponent<PlayerHealth>();
             _stamina = GetComponent<PlayerStamina>();
             _movement = GetComponent<PlayerMovement>();
+            _inventory = GetComponent<PlayerInventory>();
         }
 
         public override void Spawned()
@@ -81,6 +84,8 @@ namespace FaroALaDeriva.Player
                 return;
             }
             State = PlayerLifeState.Soul;
+            // Perder todo el inventario personal al morir.
+            _inventory?.Clear();
             RespawnTimer = TickTimer.CreateFromSeconds(Runner, settings.soulRespawnDelay);
             Debug.Log($"[PlayerLife] {Object.InputAuthority} cae como Alma ({source}): reaparece en " +
                       $"{settings.soulRespawnDelay:F0} s (tick {Runner.Tick.Raw}).");

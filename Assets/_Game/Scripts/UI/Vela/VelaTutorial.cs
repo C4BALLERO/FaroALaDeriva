@@ -130,7 +130,7 @@ namespace FaroALaDeriva.UI
         public float Looked => _looked;
 
         public static bool IsDone(VelaTutorialConfig config) =>
-            config != null && PlayerPrefs.GetInt(config.donePrefsKey, 0) == 1;
+            false; // El tutorial siempre se muestra: nunca se guarda como completado
 
         // Para pruebas: borra la marca guardada (la siguiente partida vuelve a tener tutorial).
         public static void ResetSaved(VelaTutorialConfig config)
@@ -459,8 +459,6 @@ namespace FaroALaDeriva.UI
             _phase = StepPhase.Done;
             _line = null;
             _pointWhenArrived = false;
-            PlayerPrefs.SetInt(_config.donePrefsKey, 1);
-            PlayerPrefs.Save();
             if (_actor != null)
             {
                 _actor.SetScared(false);
